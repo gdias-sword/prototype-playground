@@ -1,6 +1,5 @@
 'use client';
 
-import { Button } from '@/design/components/button';
 import {
   ChevronRight,
   Gift,
@@ -9,15 +8,14 @@ import {
   Stethoscope,
   Watch,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
 import conditionBack from './assets/condition-back.webp';
 import conditionKnee from './assets/condition-knee.webp';
-import kitClosed from './assets/kit-closed.webp';
 import ptIntro from './assets/pt-intro.webp';
 import sessionCard from './assets/session-card.webp';
 import virtualPt from './assets/virtual-pt.webp';
-import { member, therapist, useDiscovery, type Tab } from './parts';
+import { member, therapist, type Tab } from './parts';
 
 const screens: Record<
   Exclude<Tab, 'home'>,
@@ -45,19 +43,13 @@ const screens: Record<
   },
 };
 
-export function LockedTab({
-  tab,
-  note,
-}: {
-  tab: Exclude<Tab, 'home'>;
-  note?: ReactNode;
-}) {
-  const { startAssessment } = useDiscovery();
+export function LockedTab({ tab }: { tab: Exclude<Tab, 'home'> }) {
   const screen = screens[tab];
+  const isReducedMotion = useReducedMotion();
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div className="pointer-events-none flex flex-1 flex-col gap-5 overflow-hidden mask-[linear-gradient(to_bottom,black_35%,transparent_80%)] px-5 pt-4 select-none">
+      <div className="pointer-events-none flex flex-1 flex-col gap-5 overflow-hidden mask-[linear-gradient(to_bottom,black_10%,transparent_45%)] px-5 pt-4 select-none">
         <p className="text-title-large-strong">{screen.title}</p>
         <div className="flex flex-col gap-3 opacity-50 grayscale-[0.4]">
           {tab === 'progress' && <ProgressPreview />}
@@ -69,37 +61,31 @@ export function LockedTab({
 
       <motion.div
         key={tab}
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="bg-background-neutral-default absolute inset-x-4 bottom-2 flex flex-col gap-4 rounded-3xl p-5 shadow-[0_8px_40px_rgb(0_0_0/0.12)]"
+        className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-8 text-center"
       >
-        <div className="flex items-center gap-4">
-          <div className="relative shrink-0">
-            <img
-              src={kitClosed.src}
-              alt=""
-              className="h-14 w-18 object-contain"
-            />
-            <span className="bg-background-neutral-default absolute right-0 bottom-0 flex size-6 items-center justify-center rounded-full shadow">
-              <Lock
-                className="text-foreground-neutral-faded size-3"
-                strokeWidth={2.5}
-              />
-            </span>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <p className="text-title-small-strong">{screen.unlock}</p>
-            <p className="text-body-medium-default text-foreground-neutral-faded">
-              {screen.detail}
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-col gap-2">
-          <Button size="large" onClick={startAssessment} className="w-full">
-            Start movement check · 3 min
-          </Button>
-          {note}
+        <motion.span
+          initial={{ scale: 0.8, rotate: 0 }}
+          animate={
+            isReducedMotion
+              ? { scale: 1 }
+              : { scale: 1, rotate: [0, -14, 12, -8, 5, 0] }
+          }
+          transition={{
+            scale: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+            rotate: { duration: 0.6, delay: 0.3, ease: 'easeOut' },
+          }}
+          className="bg-background-neutral-default flex size-14 origin-top items-center justify-center rounded-full shadow-[0_8px_24px_rgb(0_0_0/0.08)]"
+        >
+          <Lock className="text-foreground-neutral-subtle size-5" />
+        </motion.span>
+        <div className="flex flex-col gap-1">
+          <p className="text-title-small-strong">{screen.unlock}</p>
+          <p className="text-body-medium-default text-foreground-neutral-faded">
+            {screen.detail}
+          </p>
         </div>
       </motion.div>
     </div>

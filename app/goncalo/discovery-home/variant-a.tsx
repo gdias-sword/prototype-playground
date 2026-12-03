@@ -97,19 +97,7 @@ export function VariantA() {
           <WaitingPreviews />
         </main>
       ) : (
-        <LockedTab
-          tab={tab}
-          note={
-            <button
-              type="button"
-              onClick={openIntro}
-              className="text-body-medium-strong text-foreground-neutral-subtle flex h-10 cursor-pointer items-center justify-center gap-1.5"
-            >
-              <Play className="size-3.5" fill="currentColor" /> Not sure yet?
-              Watch a 2-min intro
-            </button>
-          }
-        />
+        <LockedTab tab={tab} />
       )}
       <TabBar active={tab} onSelect={setTab} />
     </div>

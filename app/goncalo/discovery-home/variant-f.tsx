@@ -175,19 +175,7 @@ export function VariantF() {
           <WaitingPreviews />
         </main>
       ) : (
-        <LockedTab
-          tab={tab}
-          note={
-            <button
-              type="button"
-              onClick={() => setIsPicking(true)}
-              className="text-body-medium-strong text-foreground-neutral-subtle flex h-10 cursor-pointer items-center justify-center gap-1.5"
-            >
-              <Bell className="size-3.5" /> Reminder set · {reminder.day},{' '}
-              {time}
-            </button>
-          }
-        />
+        <LockedTab tab={tab} />
       )}
       <TabBar active={tab} onSelect={setTab} />
 
