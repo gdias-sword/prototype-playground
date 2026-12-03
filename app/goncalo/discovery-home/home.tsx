@@ -20,10 +20,18 @@ import {
   useDiscovery,
   type Tab,
 } from './parts';
+import { KitGoal, KitStage, KitTray } from './welcome-kit';
 
 export type CardLayout = 'inset' | 'hero';
+export type KitPlacement = 'overlay' | 'tray' | 'stage' | 'goal';
 
-export function DiscoveryHomeScreen({ layout }: { layout: CardLayout }) {
+export function DiscoveryHomeScreen({
+  layout,
+  kit = 'overlay',
+}: {
+  layout: CardLayout;
+  kit?: KitPlacement;
+}) {
   const { openIntro, hasNotifications, enableNotifications } = useDiscovery();
   const [tab, setTab] = useState<Tab>('home');
   const isHero = layout === 'hero';
@@ -49,7 +57,11 @@ export function DiscoveryHomeScreen({ layout }: { layout: CardLayout }) {
             )}
           >
             {isHero ? (
-              <MovementCheckCard layout="hero" />
+              kit === 'stage' ? (
+                <KitStage />
+              ) : (
+                <MovementCheckCard layout="hero" />
+              )
             ) : (
               <div className="-mx-4 flex flex-col gap-2">
                 <StatusBar />
@@ -57,7 +69,13 @@ export function DiscoveryHomeScreen({ layout }: { layout: CardLayout }) {
                   Hi, {member.name}!
                 </p>
                 <div className="px-4">
-                  <MovementCheckCard layout="inset" />
+                  {kit === 'tray' ? (
+                    <KitTray />
+                  ) : kit === 'goal' ? (
+                    <KitGoal />
+                  ) : (
+                    <MovementCheckCard layout="inset" />
+                  )}
                 </div>
               </div>
             )}
