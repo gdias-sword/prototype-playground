@@ -1,16 +1,17 @@
 'use client';
 
-import { Button } from '@/design/components/button';
+import { pressable } from '@/design/components/button';
+import natalieAceves from '@/design/assets/specialists/natalie-aceves.webp';
 import { IconChevronRight } from '@/design/icons/chevron-right';
-import { IconGift } from '@/design/icons/gift';
-import { IconTimerClock } from '@/design/icons/timer-clock';
+import { IconPlay } from '@/design/icons/play';
 import { cn } from '@/design/utils';
+import { AnimatePresence, motion } from 'motion/react';
 import { useState, type ReactNode } from 'react';
-import academyKneePain from './assets/academy-knee-pain.webp';
+import academyProgram from './assets/academy-program.webp';
 import homeGlow from './assets/home-glow.webp';
-import movementCheck from './assets/movement-check.webp';
-import ptNatalie from './assets/pt-natalie.webp';
+import notificationsBell from './assets/notifications-bell.webp';
 import { LockedTab } from './locked-tabs';
+import { MovementCheckCard } from './movement-check-card';
 import {
   member,
   StatusBar,
@@ -23,7 +24,7 @@ import {
 export type CardLayout = 'inset' | 'hero';
 
 export function DiscoveryHomeScreen({ layout }: { layout: CardLayout }) {
-  const { openIntro } = useDiscovery();
+  const { openIntro, hasNotifications, enableNotifications } = useDiscovery();
   const [tab, setTab] = useState<Tab>('home');
   const isHero = layout === 'hero';
 
@@ -66,13 +67,13 @@ export function DiscoveryHomeScreen({ layout }: { layout: CardLayout }) {
                 image={
                   <span className="relative size-full bg-linear-to-b from-[#e0ecfd] to-white">
                     <img
-                      src={ptNatalie.src}
+                      src={natalieAceves.src}
                       alt=""
-                      className="size-full object-cover"
+                      className="size-full object-cover object-top"
                     />
                   </span>
                 }
-                title="Meet your Physical Therapist"
+                title="Meet your PT"
                 detail={`Get to know ${therapist.name}`}
                 onClick={openIntro}
               />
@@ -80,15 +81,42 @@ export function DiscoveryHomeScreen({ layout }: { layout: CardLayout }) {
                 image={
                   <span className="relative size-full">
                     <img
-                      src={academyKneePain.src}
+                      src={academyProgram.src}
                       alt=""
-                      className="absolute top-[-9.48%] left-0 h-[177.78%] w-full max-w-none"
+                      className="size-full object-cover object-top"
                     />
+                    <span className="absolute inset-0 m-auto flex size-8 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur">
+                      <IconPlay className="size-3.5" />
+                    </span>
                   </span>
                 }
-                title="What’s behind knee pain"
-                detail="A 3-min read from Sword Academy"
+                title="How your program works"
+                detail="A 2-min video from Sword Academy"
               />
+              <AnimatePresence initial={false}>
+                {!hasNotifications && (
+                  <motion.div
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                    className="flex flex-col"
+                  >
+                    <StartedCard
+                      image={
+                        <span className="flex size-full items-center justify-center bg-linear-to-b from-[#e0ecfd] to-white p-3">
+                          <img
+                            src={notificationsBell.src}
+                            alt=""
+                            className="size-full object-contain"
+                          />
+                        </span>
+                      }
+                      title="Turn on notifications"
+                      detail="Know when your plan is ready"
+                      onClick={enableNotifications}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </section>
           </main>
         </>
@@ -99,50 +127,6 @@ export function DiscoveryHomeScreen({ layout }: { layout: CardLayout }) {
         </>
       )}
       <TabBar active={tab} onSelect={setTab} />
-    </div>
-  );
-}
-
-function MovementCheckCard({ layout }: { layout: CardLayout }) {
-  const { startAssessment } = useDiscovery();
-  const isHero = layout === 'hero';
-
-  return (
-    <div
-      className={cn(
-        'relative isolate flex shrink-0 flex-col justify-end gap-4 overflow-hidden p-4 text-white',
-        isHero ? 'h-[400px] rounded-b-3xl' : 'h-[360px] rounded-2xl',
-      )}
-    >
-      <img
-        src={movementCheck.src}
-        alt=""
-        className={cn(
-          'absolute left-0 -z-1 h-[199.05%] w-full max-w-none',
-          isHero ? 'top-[-32.65%]' : 'top-[-37.7%]',
-        )}
-      />
-      <div className="absolute inset-0 -z-1 bg-linear-to-b from-transparent from-50% to-black" />
-      <span
-        className={cn(
-          'text-body-medium-strong text-foreground-neutral-default absolute left-4 flex items-center gap-1 rounded-2xl border border-white bg-linear-to-br from-white/80 from-28% to-white/64 to-72% px-2 py-1 shadow-[0_2px_8px_rgb(13_13_13/0.1)]',
-          isHero ? 'top-14' : 'top-4',
-        )}
-      >
-        <IconGift className="text-foreground-brand-default" />
-        Unlock your kit
-      </span>
-      <div className="flex flex-col gap-2">
-        <p className="text-title-large-strong leading-[30px]">
-          {isHero ? 'Show us how you’re moving' : 'Movement Assessment'}
-        </p>
-        <p className="text-body-large-subtle flex items-center gap-1 leading-[22px]">
-          <IconTimerClock /> 5 min
-        </p>
-      </div>
-      <Button size="large" onClick={startAssessment} className="w-full">
-        Start now
-      </Button>
     </div>
   );
 }
@@ -162,7 +146,10 @@ function StartedCard({
     <button
       type="button"
       onClick={onClick}
-      className="bg-background-neutral-default flex min-h-22 cursor-pointer items-stretch overflow-hidden rounded-2xl text-left shadow-[0_3px_6px_rgb(13_13_13/0.05)]"
+      className={cn(
+        pressable,
+        'bg-background-neutral-default flex min-h-22 cursor-pointer items-stretch overflow-hidden rounded-2xl text-left shadow-[0_3px_6px_rgb(13_13_13/0.05)]',
+      )}
     >
       <span className="bg-background-neutral-strong flex w-22 shrink-0 overflow-hidden rounded-l-2xl border-2 border-white">
         {image}
