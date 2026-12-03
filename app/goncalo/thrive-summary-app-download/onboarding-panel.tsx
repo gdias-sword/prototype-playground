@@ -1,10 +1,10 @@
 'use client';
 
 import { cn } from '@/design/utils';
-import loginCard from './assets/login-card.png';
-import meshGradient from './assets/thrive-mesh-gradient-01.png';
-import programCard from './assets/program-card.png';
-import welcomeKitCard from './assets/welcome-kit-card.png';
+import loginCard from './assets/login-card.webp';
+import meshGradient from './assets/thrive-mesh-gradient-01.webp';
+import programCard from './assets/program-card.webp';
+import welcomeKitCard from './assets/welcome-kit-card.webp';
 import { Rise } from './celebration';
 import { CardWash, KitCard, KitHero } from './kit-emphasis';
 

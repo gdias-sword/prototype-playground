@@ -1,6 +1,6 @@
 'use client';
 
-import welcomeKitBox from './assets/welcome-kit-box.png';
+import welcomeKitBox from './assets/welcome-kit-box.webp';
 import { PrimaryAction } from './extended-scenes';
 import { GET_KIT_LABEL } from './script';
 

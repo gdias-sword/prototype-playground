@@ -1,5 +1,5 @@
 import { cn } from '@/design/utils';
-import virtualPt from './assets/virtual-pt.png';
+import virtualPt from './assets/virtual-pt.webp';
 import { PT } from './script';
 
 const src = typeof virtualPt === 'string' ? virtualPt : virtualPt.src;

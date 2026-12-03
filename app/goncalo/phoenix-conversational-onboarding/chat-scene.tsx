@@ -2,7 +2,7 @@
 
 import { Mic, Plus, Settings } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import sessionCard from './assets/session-card.png';
+import sessionCard from './assets/session-card.webp';
 import { HomeIndicatorSpace } from './device-frame';
 import { PairSlot } from './care-team-scenes';
 import { LaurenPortrait } from './lauren-portrait';
