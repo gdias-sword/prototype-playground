@@ -7,9 +7,9 @@ import { IconPlay } from '@/design/icons/play';
 import { cn } from '@/design/utils';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState, type ReactNode } from 'react';
-import academyProgram from './assets/academy-program.webp';
 import homeGlow from './assets/home-glow.webp';
 import notificationsBell from './assets/notifications-bell.webp';
+import programGuide from './assets/program-guide.webp';
 import { LockedTab } from './locked-tabs';
 import { MovementCheckCard } from './movement-check-card';
 import {
@@ -81,7 +81,7 @@ export function DiscoveryHomeScreen({ layout }: { layout: CardLayout }) {
                 image={
                   <span className="relative size-full">
                     <img
-                      src={academyProgram.src}
+                      src={programGuide.src}
                       alt=""
                       className="size-full object-cover object-top"
                     />
@@ -90,8 +90,8 @@ export function DiscoveryHomeScreen({ layout }: { layout: CardLayout }) {
                     </span>
                   </span>
                 }
-                title="How your program works"
-                detail="A 2-min video from Sword Academy"
+                title="What’s behind knee pain"
+                detail="And how your program will ease it"
               />
               <AnimatePresence initial={false}>
                 {!hasNotifications && (
@@ -148,13 +148,13 @@ function StartedCard({
       onClick={onClick}
       className={cn(
         pressable,
-        'bg-background-neutral-default flex min-h-22 cursor-pointer items-stretch overflow-hidden rounded-2xl text-left shadow-[0_3px_6px_rgb(13_13_13/0.05)]',
+        'bg-background-neutral-default flex cursor-pointer items-start overflow-hidden rounded-2xl text-left shadow-[0_3px_6px_rgb(13_13_13/0.05)]',
       )}
     >
-      <span className="bg-background-neutral-strong flex w-22 shrink-0 overflow-hidden rounded-l-2xl border-2 border-white">
+      <span className="bg-background-neutral-strong flex aspect-4/5 w-22 shrink-0 overflow-hidden rounded-l-2xl border-2 border-white">
         {image}
       </span>
-      <span className="flex flex-1 items-center gap-4 p-4">
+      <span className="flex flex-1 items-center gap-4 self-stretch p-4">
         <span className="flex flex-1 flex-col gap-1 text-[16px] leading-[22px]">
           <span className="text-foreground-neutral-default font-semibold">
             {title}
