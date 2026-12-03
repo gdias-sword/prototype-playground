@@ -23,8 +23,8 @@ import ptIntro from './assets/pt-intro.webp';
 export const member = { name: 'Mary' };
 
 export const therapist = {
-  name: 'Lauren',
-  fullName: 'Lauren Moore, DPT',
+  name: 'Natalie',
+  fullName: 'Natalie Brooks, DPT',
 };
 
 export const rewards = [
