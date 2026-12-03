@@ -1,20 +1,14 @@
 'use client';
 
+import sideLungeFemale from '@/design/assets/exercises/side-lunge-female-caucasian-55.webp';
+import sideLunge from '@/design/assets/exercises/side-lunge-male-afro-american-55.webp';
 import { Button } from '@/design/components/button';
 import { cn } from '@/design/utils';
-import {
-  Bell,
-  CalendarPlus,
-  Check,
-  ChevronRight,
-  Play,
-  Shirt,
-  Smartphone,
-} from 'lucide-react';
+import { Bell, CalendarPlus, Check, ChevronRight, Play } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
-import assessmentMember from './assets/assessment-member.webp';
-import ptIntro from './assets/pt-intro.webp';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import prepPhone from './assets/prop-phone.webp';
+import virtualPt from './assets/virtual-pt.webp';
 import { LockedTab } from './locked-tabs';
 import {
   member,
@@ -72,45 +66,38 @@ export function VariantF() {
             <p className="text-title-large-strong">Hi, {member.name}!</p>
             <div className="relative isolate flex min-h-[320px] flex-col justify-end overflow-hidden rounded-3xl p-5 text-white">
               <img
-                src={assessmentMember.src}
+                src={sideLunge.src}
                 alt=""
-                className="absolute inset-0 -z-1 size-full object-cover object-[50%_8%]"
+                className="absolute inset-0 -z-1 size-full object-cover object-[52%_50%]"
               />
-              <div className="absolute inset-0 -z-1 bg-linear-to-t from-black/85 via-black/30 to-black/10" />
-              <button
-                type="button"
-                onClick={() => setIsPicking(true)}
-                className="text-body-small-strong mb-auto flex w-fit cursor-pointer items-center gap-1.5 rounded-full bg-white/20 py-1 pr-2 pl-2.5 backdrop-blur"
-              >
-                <Bell className="size-3" strokeWidth={3} />
-                Reminder · {reminder.day}, {time}
-                <ChevronRight className="size-3" strokeWidth={3} />
-              </button>
-              <p className="text-title-medium-strong">
-                Your movement check is set for {formatDay(reminder.day)}
-              </p>
+              <div className="absolute inset-0 -z-1 bg-linear-to-t from-black/75 via-black/10 to-transparent" />
+              <p className="text-title-medium-strong">Your movement check</p>
               <p className="text-body-medium-default opacity-90">
-                We’ll nudge you at {time}. Have 3 minutes now? Get your kit
-                sooner.
+                3 min · Unlocks your welcome kit
               </p>
-              <div className="mt-4 flex gap-2">
-                <Button
-                  size="large"
-                  onClick={startAssessment}
-                  className="flex-1"
-                >
-                  Do it now
-                </Button>
-                <Button
-                  size="large"
-                  variant="ghost"
-                  onClick={() => setIsPicking(true)}
-                  className="bg-white/20 text-white backdrop-blur hover:bg-white/30"
-                >
-                  Change time
-                </Button>
-              </div>
+              <Button size="large" onClick={startAssessment} className="mt-4">
+                Do it now
+              </Button>
             </div>
+            <button
+              type="button"
+              onClick={() => setIsPicking(true)}
+              className="bg-background-neutral-default flex cursor-pointer items-center gap-3 rounded-3xl p-3 pr-4 text-left shadow-[0_2px_12px_rgb(0_0_0/0.05)]"
+            >
+              <span className="bg-background-neutral-subtle text-foreground-neutral-default flex size-10 shrink-0 items-center justify-center rounded-full">
+                <Bell className="size-5" />
+              </span>
+              <span className="flex flex-1 flex-col">
+                <span className="text-body-medium-strong">Reminder set</span>
+                <span className="text-body-small-default text-foreground-neutral-faded">
+                  {reminder.day}, {time}
+                </span>
+              </span>
+              <span className="text-body-small-strong text-foreground-neutral-subtle flex items-center gap-0.5">
+                Change
+                <ChevronRight className="size-4" />
+              </span>
+            </button>
           </section>
 
           <section className="flex flex-col gap-3">
@@ -122,71 +109,66 @@ export function VariantF() {
                 So it takes just 3 minutes when the time comes
               </p>
             </div>
-            <div className="bg-background-neutral-default flex flex-col rounded-3xl p-2 shadow-[0_2px_12px_rgb(0_0_0/0.05)]">
-              <button
-                type="button"
+            <div className="flex flex-col gap-3">
+              <TaskCard
+                image={
+                  <span className="from-background-brand-faded/40 relative size-full bg-linear-to-b to-white">
+                    <img
+                      src={virtualPt.src}
+                      alt=""
+                      className="size-full object-cover object-top"
+                    />
+                    <Play
+                      className="absolute inset-0 m-auto size-5 text-white drop-shadow"
+                      fill="currentColor"
+                    />
+                  </span>
+                }
+                title="What to expect"
+                detail={`${therapist.name} · 2 min video`}
+                isDone={hasWatchedIntro}
                 onClick={openIntro}
-                className="flex cursor-pointer items-center gap-3 rounded-2xl p-2 text-left"
-              >
-                <span className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-[#dfe7f3]">
-                  <img
-                    src={ptIntro.src}
-                    alt=""
-                    className="size-full object-cover"
-                  />
-                  <Play
-                    className="absolute inset-0 m-auto size-4 text-white drop-shadow"
-                    fill="currentColor"
-                  />
-                </span>
-                <span className="flex flex-1 flex-col">
-                  <span className="text-body-medium-strong">
-                    Watch what to expect
-                  </span>
-                  <span className="text-body-small-default text-foreground-neutral-faded">
-                    {therapist.name} walks you through it · 2 min
-                  </span>
-                </span>
-                <PrepCheck isDone={hasWatchedIntro} />
-              </button>
+              />
               {[
                 {
                   id: 'space',
-                  icon: Smartphone,
-                  title: 'Find a spot to prop your phone',
-                  detail: 'About 2 meters of space in front of it',
+                  image: prepPhone.src,
+                  title: 'Prop up your phone',
+                  detail: '2 meters of space',
                 },
                 {
                   id: 'clothes',
-                  icon: Shirt,
-                  title: 'Wear something comfy',
-                  detail: 'So the camera can see how you move',
+                  image: sideLungeFemale.src,
+                  title: 'Wear comfy clothes',
+                  detail: 'Easy to move in',
                 },
-                {
-                  id: 'calendar',
-                  icon: CalendarPlus,
-                  title: 'Add it to your calendar',
-                  detail: `${reminder.day}, ${time}`,
-                },
-              ].map(({ id, icon: Icon, title, detail }) => (
-                <button
+              ].map(({ id, image, title, detail }) => (
+                <TaskCard
                   key={id}
-                  type="button"
+                  image={
+                    <img
+                      src={image}
+                      alt=""
+                      className="size-full object-cover"
+                    />
+                  }
+                  title={title}
+                  detail={detail}
+                  isDone={prepared.includes(id)}
                   onClick={() => handleTogglePrep(id)}
-                  className="flex cursor-pointer items-center gap-3 rounded-2xl p-2 text-left"
-                >
-                  <span className="bg-background-neutral-subtle text-foreground-neutral-faded flex size-12 shrink-0 items-center justify-center rounded-xl">
-                    <Icon className="size-5" />
-                  </span>
-                  <span className="flex flex-1 flex-col">
-                    <span className="text-body-medium-strong">{title}</span>
-                    <span className="text-body-small-default text-foreground-neutral-faded">
-                      {detail}
-                    </span>
-                  </span>
-                  <PrepCheck isDone={prepared.includes(id)} />
-                </button>
+                />
               ))}
+              <TaskCard
+                image={
+                  <span className="bg-background-brand-faded/40 text-foreground-brand-default flex size-full items-center justify-center">
+                    <CalendarPlus className="size-7" strokeWidth={1.5} />
+                  </span>
+                }
+                title="Add to calendar"
+                detail={`${reminder.day}, ${time}`}
+                isDone={prepared.includes('calendar')}
+                onClick={() => handleTogglePrep('calendar')}
+              />
             </div>
           </section>
 
@@ -222,6 +204,43 @@ export function VariantF() {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+function TaskCard({
+  image,
+  title,
+  detail,
+  isDone,
+  onClick,
+}: {
+  image: ReactNode;
+  title: string;
+  detail: string;
+  isDone: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="bg-background-neutral-default flex min-h-22 cursor-pointer items-stretch overflow-hidden rounded-2xl text-left shadow-[0_3px_6px_rgb(13_13_13/0.05)]"
+    >
+      <span className="bg-background-neutral-strong/60 flex w-22 shrink-0 overflow-hidden rounded-l-2xl border-2 border-white">
+        {image}
+      </span>
+      <span className="flex flex-1 items-center gap-3 p-3 pl-4">
+        <span className="flex flex-1 flex-col gap-1">
+          <span className="text-body-large-strong text-foreground-neutral-default">
+            {title}
+          </span>
+          <span className="text-body-large-subtle text-foreground-neutral-strong">
+            {detail}
+          </span>
+        </span>
+        <PrepCheck isDone={isDone} />
+      </span>
+    </button>
   );
 }
 

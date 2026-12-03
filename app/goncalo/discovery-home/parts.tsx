@@ -1,18 +1,12 @@
 'use client';
 
 import { Button } from '@/design/components/button';
+import { IconChartUp } from '@/design/icons/chart-up';
+import { IconChat } from '@/design/icons/chat';
+import { IconHome } from '@/design/icons/home';
+import { IconMediaCenter } from '@/design/icons/media-center';
 import { cn } from '@/design/utils';
-import {
-  ChartLine,
-  House,
-  Lock,
-  MessageCircle,
-  Pause,
-  Play,
-  UserRound,
-  Video,
-  X,
-} from 'lucide-react';
+import { Pause, Play, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   createContext,
@@ -20,8 +14,10 @@ import {
   useEffect,
   useState,
   type ReactNode,
+  type SVGProps,
 } from 'react';
 import assessmentMember from './assets/assessment-member.webp';
+import memberAvatar from './assets/member-avatar.webp';
 import ptIntro from './assets/pt-intro.webp';
 
 export const member = { name: 'Mary' };
@@ -166,11 +162,25 @@ export function StatusBar({ isInverse = false }: { isInverse?: boolean }) {
 }
 
 export const tabs = [
-  { id: 'home', icon: House },
-  { id: 'progress', icon: ChartLine },
-  { id: 'chat', icon: MessageCircle },
-  { id: 'library', icon: Video },
-  { id: 'profile', icon: UserRound },
+  { id: 'home', icon: IconHome },
+  { id: 'progress', icon: IconChartUp },
+  { id: 'chat', icon: IconChat },
+  {
+    id: 'library',
+    icon: (props: SVGProps<SVGSVGElement>) => (
+      <IconMediaCenter badge {...props} />
+    ),
+  },
+  {
+    id: 'profile',
+    icon: () => (
+      <img
+        src={memberAvatar.src}
+        alt=""
+        className="size-7 rounded-full object-cover"
+      />
+    ),
+  },
 ] as const;
 
 export type Tab = (typeof tabs)[number]['id'];
@@ -205,30 +215,25 @@ export function TabBar({
           </motion.p>
         )}
       </AnimatePresence>
-      <nav className="bg-background-neutral-default/90 flex h-16 items-center justify-between rounded-full px-2 shadow-[0_4px_24px_rgb(0_0_0/0.08)] backdrop-blur">
+      <nav className="flex items-center rounded-full border border-white bg-white/60 p-0.5 backdrop-blur-[15px]">
         {tabs.map(({ id, icon: Icon }) => (
           <button
             key={id}
             type="button"
+            aria-label={id}
             onClick={() =>
               onSelect ? onSelect(id) : id !== 'home' && setNotice(true)
             }
             className={cn(
-              'relative flex h-12 w-16 cursor-pointer items-center justify-center rounded-full transition-colors',
+              'relative flex h-11 flex-1 cursor-pointer items-center justify-center rounded-full transition-colors',
               id === active
-                ? 'bg-background-neutral-subtle text-foreground-neutral-default'
+                ? 'bg-background-neutral-default text-foreground-neutral-default'
                 : onSelect
-                  ? 'text-foreground-neutral-faded'
-                  : 'text-foreground-neutral-faded/50',
+                  ? 'text-foreground-neutral-default'
+                  : 'text-foreground-neutral-default/40',
             )}
           >
-            <Icon className="size-5" strokeWidth={id === active ? 2.4 : 1.8} />
-            {id !== 'home' && (
-              <Lock
-                className="absolute top-3 right-4 size-2.5"
-                strokeWidth={3}
-              />
-            )}
+            <Icon className="size-6" />
           </button>
         ))}
       </nav>
