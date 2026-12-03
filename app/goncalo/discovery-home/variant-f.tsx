@@ -18,7 +18,6 @@ import {
   useDiscovery,
   type Tab,
 } from './parts';
-import { WaitingPreviews } from './variant-a';
 
 const days = ['Today', 'Tomorrow', 'Sat 5 Dec', 'Sun 6 Dec', 'Mon 7 Dec'];
 const hours = Array.from({ length: 12 }, (_, index) => String(index + 1));
@@ -171,8 +170,6 @@ export function VariantF() {
               />
             </div>
           </section>
-
-          <WaitingPreviews />
         </main>
       ) : (
         <LockedTab tab={tab} />
