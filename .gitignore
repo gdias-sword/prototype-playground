@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local profile
 .playground
+
+# claude
+.claude/settings.local.json
