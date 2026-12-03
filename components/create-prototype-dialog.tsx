@@ -6,11 +6,14 @@ import {
 } from '@/playground/create';
 import { Button, buttonVariants } from '@/design/components/button';
 import { Input } from '@/design/components/input';
+import { RadioGroup, RadioGroupItem } from '@/design/components/radio-group';
 import { Textarea } from '@/design/components/textarea';
 import { cn } from '@/design/utils';
 import { labels, products } from '@/playground/products';
 import { Dialog } from '@base-ui/react/dialog';
-import { Plus } from 'lucide-react';
+import { Field } from '@base-ui/react/field';
+import { Fieldset } from '@base-ui/react/fieldset';
+import { Plus, X } from 'lucide-react';
 import { useActionState, useState } from 'react';
 
 const initialFormState: CreatePrototypeState = {};
@@ -53,32 +56,31 @@ function CreatePrototypeForm({
         rows={3}
         placeholder="One line about what you are exploring"
       />
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-body-medium-strong text-foreground-neutral-default">
-          Product
-        </legend>
-        <div className="grid grid-cols-3 gap-2">
-          {products.map((product) => (
-            <label
-              key={product}
-              data-product={product}
-              className="border-border-neutral-default has-checked:border-background-brand-default has-checked:ring-background-brand-default flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 has-checked:ring-2"
-            >
-              <input
-                type="radio"
-                name="product"
-                value={product}
-                defaultChecked={product === 'thrive'}
-                className="sr-only"
-              />
-              <span className="bg-background-brand-default size-2.5 rounded-full" />
-              <span className="text-body-medium-strong text-foreground-neutral-default">
-                {labels[product]}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <Field.Root name="product" className="flex flex-col gap-3">
+        <Fieldset.Root className="flex flex-col gap-3">
+          <Fieldset.Legend className="text-body-medium-strong text-foreground-neutral-default">
+            Product
+          </Fieldset.Legend>
+          <RadioGroup defaultValue="thrive" className="grid grid-cols-3 gap-2">
+            {products.map((product) => (
+              <label
+                key={product}
+                className="group/field-label border-border-neutral-default has-data-checked:border-background-brand-default has-data-checked:bg-background-brand-default/5 hover:bg-background-neutral-faded has-[:focus-visible]:border-background-brand-default has-[:focus-visible]:ring-background-brand-default flex w-full cursor-pointer rounded-xl border has-[:focus-visible]:ring-2"
+              >
+                <span
+                  data-slot="field"
+                  className="flex w-full items-center gap-2 py-3 pr-3 pl-4"
+                >
+                  <span className="text-body-medium-strong text-foreground-neutral-default flex-1">
+                    {labels[product]}
+                  </span>
+                  <RadioGroupItem value={product} />
+                </span>
+              </label>
+            ))}
+          </RadioGroup>
+        </Fieldset.Root>
+      </Field.Root>
       {state.error ? (
         <p
           className="text-body-small-default text-foreground-brand-strong"
@@ -87,22 +89,15 @@ function CreatePrototypeForm({
           {state.error}
         </p>
       ) : null}
-      <div className="flex flex-wrap gap-3">
-        <Button
-          type="submit"
-          variant="solid"
-          size="medium"
-          disabled={isPending}
-        >
-          {isPending ? 'Creating…' : 'Create prototype'}
-        </Button>
-        <Dialog.Close
-          type="button"
-          className={cn(buttonVariants({ variant: 'outline', size: 'medium' }))}
-        >
-          Cancel
-        </Dialog.Close>
-      </div>
+      <Button
+        type="submit"
+        variant="solid"
+        size="medium"
+        disabled={isPending}
+        className="w-full"
+      >
+        {isPending ? 'Creating…' : 'Create prototype'}
+      </Button>
     </form>
   );
 }
@@ -140,30 +135,30 @@ export function CreatePrototypeDialog(props: CreatePrototypeDialogProps) {
       <Dialog.Portal>
         <Dialog.Backdrop
           className={cn(
-            'bg-background-neutral-inverse/40 fixed inset-0 z-50 backdrop-blur-[2px] transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0',
+            'bg-background-neutral-inverse/40 fixed inset-0 z-50 backdrop-blur-[2px] transition-opacity duration-160 data-ending-style:opacity-0 data-starting-style:opacity-0',
           )}
         />
-        <Dialog.Viewport
+        <Dialog.Popup
           className={cn(
-            'fixed inset-0 z-50 flex items-center justify-center p-4',
+            'border-border-neutral-faded bg-background-neutral-default text-foreground-neutral-default fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border p-6 shadow-lg transition-[scale,opacity] duration-160 ease-out outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0',
           )}
         >
-          <Dialog.Popup
-            className={cn(
-              'border-border-neutral-faded bg-background-neutral-default text-foreground-neutral-default w-full max-w-md rounded-2xl border p-6 shadow-lg transition-transform duration-200 data-ending-style:scale-95 data-starting-style:scale-95',
-            )}
+          <Dialog.Title className="text-title-small-strong text-foreground-neutral-default pr-10">
+            New prototype
+          </Dialog.Title>
+          <Dialog.Close
+            aria-label="Close"
+            className="text-foreground-neutral-faded hover:bg-background-neutral-faded hover:text-foreground-neutral-default absolute top-4 right-4 flex size-8 items-center justify-center rounded-lg"
           >
-            <Dialog.Title className="text-title-small-strong text-foreground-neutral-default">
-              New prototype
-            </Dialog.Title>
-            <div className="mt-6">
-              <CreatePrototypeForm
-                key={formKey}
-                playgroundUsername={props.playgroundUsername}
-              />
-            </div>
-          </Dialog.Popup>
-        </Dialog.Viewport>
+            <X className="size-4" />
+          </Dialog.Close>
+          <div className="mt-6">
+            <CreatePrototypeForm
+              key={formKey}
+              playgroundUsername={props.playgroundUsername}
+            />
+          </div>
+        </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   );
