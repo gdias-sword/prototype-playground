@@ -4,8 +4,14 @@ import { cn } from '@/design/utils';
 import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cva, type VariantProps } from 'class-variance-authority';
 
+const pressable =
+  'transition-transform duration-150 ease-out motion-safe:active:not-disabled:not-data-disabled:scale-[0.97]';
+
 const buttonVariants = cva(
-  'inline-flex shrink-0 cursor-pointer items-center justify-center text-body-medium-strong whitespace-nowrap transition-all',
+  cn(
+    pressable,
+    'inline-flex shrink-0 cursor-pointer items-center justify-center text-body-medium-strong whitespace-nowrap transition-all',
+  ),
   {
     variants: {
       variant: {
@@ -45,4 +51,4 @@ function Button({
   );
 }
 
-export { Button, buttonVariants };
+export { Button, buttonVariants, pressable };
