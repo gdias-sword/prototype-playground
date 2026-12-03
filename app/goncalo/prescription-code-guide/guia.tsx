@@ -8,7 +8,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import guia from './assets/guia.png';
+import guia from './assets/guia.webp';
 import { codes, type CodeId, type CodeRegion } from './codes';
 
 function imageSrc(asset: string | { src: string }) {

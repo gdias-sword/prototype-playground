@@ -11,17 +11,17 @@ import {
   type RefObject,
 } from 'react';
 import arrowRight from './assets/ic-arrow-narrow-right.svg';
-import notifyLauren from './assets/notify-lauren.png';
+import notifyLauren from './assets/notify-lauren.webp';
 import phoneChrome from './assets/phone-chrome.svg';
-import pt1 from './assets/pts/pt-1.png';
-import pt2 from './assets/pts/pt-2.png';
-import pt3 from './assets/pts/pt-3.png';
-import pt4 from './assets/pts/pt-4.png';
-import pt5 from './assets/pts/pt-5.png';
-import pt6 from './assets/pts/pt-6.png';
-import pt7 from './assets/pts/pt-7.png';
-import pt8 from './assets/pts/pt-8.png';
-import sessionCard from './assets/session-card.png';
+import pt1 from './assets/pts/pt-1.webp';
+import pt2 from './assets/pts/pt-2.webp';
+import pt3 from './assets/pts/pt-3.webp';
+import pt4 from './assets/pts/pt-4.webp';
+import pt5 from './assets/pts/pt-5.webp';
+import pt6 from './assets/pts/pt-6.webp';
+import pt7 from './assets/pts/pt-7.webp';
+import pt8 from './assets/pts/pt-8.webp';
+import sessionCard from './assets/session-card.webp';
 import swordMark from './assets/sword-mark.svg';
 import { HomeIndicator, StatusBar } from './device-frame';
 import { PrimaryAction } from './extended-scenes';

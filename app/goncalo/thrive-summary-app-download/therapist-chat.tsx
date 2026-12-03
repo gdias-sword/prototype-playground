@@ -7,7 +7,7 @@ import chatBg from './assets/chat-bg.svg';
 import icAttach from './assets/ic-attach.svg';
 import icGear from './assets/ic-gear.svg';
 import icSend from './assets/ic-send.svg';
-import lauren from './assets/lauren.png';
+import lauren from './assets/lauren.webp';
 
 const MEMBER = 'Gonçalo';
 const REPLY = 'The last ones were the tough part.';

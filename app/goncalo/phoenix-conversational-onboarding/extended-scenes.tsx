@@ -14,8 +14,8 @@ import icClock from './assets/ic-clock.svg';
 import icSecurity from './assets/ic-security.svg';
 import icTagClock from './assets/ic-tag-clock.svg';
 import icWorld from './assets/ic-world.svg';
-import sessionCard from './assets/session-card.png';
-import welcomeKitBox from './assets/welcome-kit-box.png';
+import sessionCard from './assets/session-card.webp';
+import welcomeKitBox from './assets/welcome-kit-box.webp';
 import { GlassCheckRow, GlassChip, glassSurfaceClasses } from './glass';
 import {
   ACTIVITIES,
@@ -61,7 +61,7 @@ const PANEL_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const PANEL_CONTENT_MS = 800;
 const CAMERA_CONTINUE_FALLBACK_MS = 10_000;
 
-// welcome-kit-box.png is 1566×2052 with the open lid above the tray.
+// welcome-kit-box.webp is 1566×2052 with the open lid above the tray.
 // This window keeps the bands and the tray rim, so the lid stays clipped.
 const WELCOME_KIT_CROP = {
   sourceWidth: 1566,

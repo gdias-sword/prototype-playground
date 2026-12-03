@@ -11,10 +11,10 @@ import { cn } from '@/design/utils';
 import { ArrowRight, ChevronDown, Globe } from 'lucide-react';
 import { useState } from 'react';
 
-import card1 from '@/app/goncalo/image-ticker-quiz-hero/assets/card-1.png';
-import card2 from '@/app/goncalo/image-ticker-quiz-hero/assets/card-2.png';
-import card3 from '@/app/goncalo/image-ticker-quiz-hero/assets/card-3.png';
-import card4 from '@/app/goncalo/image-ticker-quiz-hero/assets/card-4.png';
+import card1 from '@/app/goncalo/image-ticker-quiz-hero/assets/card-1.webp';
+import card2 from '@/app/goncalo/image-ticker-quiz-hero/assets/card-2.webp';
+import card3 from '@/app/goncalo/image-ticker-quiz-hero/assets/card-3.webp';
+import card4 from '@/app/goncalo/image-ticker-quiz-hero/assets/card-4.webp';
 
 const bodyAreas = [
   ['Neck', 'Shoulder'],
