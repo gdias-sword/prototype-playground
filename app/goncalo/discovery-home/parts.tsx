@@ -165,15 +165,23 @@ export function StatusBar({ isInverse = false }: { isInverse?: boolean }) {
   );
 }
 
-const tabs = [
+export const tabs = [
   { id: 'home', icon: House },
   { id: 'progress', icon: ChartLine },
   { id: 'chat', icon: MessageCircle },
   { id: 'library', icon: Video },
   { id: 'profile', icon: UserRound },
-];
+] as const;
 
-export function TabBar() {
+export type Tab = (typeof tabs)[number]['id'];
+
+export function TabBar({
+  active = 'home',
+  onSelect,
+}: {
+  active?: Tab;
+  onSelect?: (tab: Tab) => void;
+}) {
   const [notice, setNotice] = useState(false);
 
   useEffect(() => {
@@ -183,7 +191,7 @@ export function TabBar() {
   }, [notice]);
 
   return (
-    <div className="relative shrink-0 px-4 pt-2 pb-8">
+    <div className="relative z-10 shrink-0 px-4 pt-2 pb-8">
       <AnimatePresence>
         {notice && (
           <motion.p
@@ -202,15 +210,19 @@ export function TabBar() {
           <button
             key={id}
             type="button"
-            onClick={() => id !== 'home' && setNotice(true)}
+            onClick={() =>
+              onSelect ? onSelect(id) : id !== 'home' && setNotice(true)
+            }
             className={cn(
-              'relative flex h-12 w-16 cursor-pointer items-center justify-center rounded-full',
-              id === 'home'
+              'relative flex h-12 w-16 cursor-pointer items-center justify-center rounded-full transition-colors',
+              id === active
                 ? 'bg-background-neutral-subtle text-foreground-neutral-default'
-                : 'text-foreground-neutral-faded/50',
+                : onSelect
+                  ? 'text-foreground-neutral-faded'
+                  : 'text-foreground-neutral-faded/50',
             )}
           >
-            <Icon className="size-5" strokeWidth={id === 'home' ? 2.4 : 1.8} />
+            <Icon className="size-5" strokeWidth={id === active ? 2.4 : 1.8} />
             {id !== 'home' && (
               <Lock
                 className="absolute top-3 right-4 size-2.5"
@@ -221,18 +233,6 @@ export function TabBar() {
         ))}
       </nav>
     </div>
-  );
-}
-
-export function Phoenix({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'block shrink-0 rounded-full bg-[radial-gradient(circle_at_30%_30%,#ffd6e0_0%,#f08aa6_35%,#8b7cf6_70%,#5b8def_100%)]',
-        className,
-      )}
-    />
   );
 }
 
