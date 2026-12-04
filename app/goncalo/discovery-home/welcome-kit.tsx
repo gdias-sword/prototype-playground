@@ -73,28 +73,24 @@ export function KitStage() {
       <MovementCheckCard
         layout="hero"
         hasAction={false}
-        className="h-[440px] pb-24"
+        className="h-[480px] pb-25"
       />
       <div className="from-background-brand-faded/70 to-background-neutral-default bg-background-neutral-default relative z-1 mx-4 -mt-12 flex flex-col items-center gap-5 rounded-3xl bg-radial-[ellipse_at_50%_0%] to-60% px-5 pt-22 pb-5 text-center shadow-[0_8px_24px_rgb(13_13_13/0.08)]">
         <motion.img
           src={welcomeKit.src}
           alt=""
           aria-hidden
-          initial={{ opacity: 0, y: 12, rotate: 0, scale: 0.9 }}
-          animate={{ opacity: 1, y: 0, rotate: -4, scale: 1 }}
+          initial={{ opacity: 0, y: 12, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.6, delay: 0.25, ease }}
-          className="pointer-events-none absolute -top-16 left-1/2 w-52 -translate-x-1/2"
+          className="pointer-events-none absolute -top-10 left-1/2 w-50 -translate-x-1/2"
         />
         <div className="flex flex-col items-center gap-1.5">
-          <span className="text-body-small-strong text-foreground-brand-default flex items-center gap-1">
-            <IconGift className="size-4" />
-            Free reward
-          </span>
           <p className="text-title-medium-strong text-foreground-neutral-default">
             Your {kit.label.toLowerCase()} is waiting
           </p>
-          <p className="text-body-medium-subtle text-foreground-neutral-strong max-w-64">
-            Finish your movement assessment and we’ll ship it to your door.
+          <p className="text-body-large-subtle text-foreground-neutral-faded max-w-64">
+            Complete your assessment to receive a free gift
           </p>
         </div>
         <Button size="large" onClick={startAssessment} className="w-full">
