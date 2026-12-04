@@ -1,0 +1,111 @@
+'use client';
+
+// Reference for the screen the member just saw. Its CTA now leads to the
+// second session prompt instead of straight to Home.
+
+import { Button } from '@/design/components/button';
+import { cn } from '@/design/utils';
+import { Check } from 'lucide-react';
+import block from './assets/block.webp';
+import fitbit from './assets/fitbit.webp';
+import kit from './assets/kit.webp';
+
+const tile =
+  'flex items-center gap-2 rounded-2xl py-2 pr-4 pl-2 shadow-[0_6px_17px_rgb(13_13_13/0.07)]';
+const thumb =
+  'from-background-brand-faded flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br to-[#f5d9d9]';
+
+export function RewardsScreen({ onContinue }: { onContinue: () => void }) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="from-background-brand-faded/80 to-background-neutral-default pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-gradient-to-b" />
+      <div className="relative flex flex-1 items-center justify-center pb-12">
+        <div className="flex gap-2">
+          <div className="flex w-8 flex-col items-center gap-1 self-stretch">
+            <span className="from-border-accent-subtle to-background-brand-default flex rounded-full bg-gradient-to-b p-1 text-white">
+              <Check className="size-4" strokeWidth={3} />
+            </span>
+            <span className="from-background-brand-default to-border-neutral-subtle w-px flex-1 bg-gradient-to-b" />
+            <span className="border-border-neutral-subtle size-3 rounded-full border-2 bg-white" />
+            <span className="bg-border-neutral-subtle w-px flex-1" />
+            <span className="border-border-neutral-subtle size-3 rounded-full border-2 bg-white" />
+          </div>
+          <div className="flex flex-col items-center gap-4 py-2">
+            <div className={cn(tile, 'bg-background-brand-faded w-[264px]')}>
+              <div className={cn(thumb, 'size-12')}>
+                <img
+                  src={kit.src}
+                  alt=""
+                  className="size-full object-contain"
+                />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-body-medium-default text-foreground-brand-default">
+                  Unlocked
+                </span>
+                <span className="text-body-large-default">Welcome kit</span>
+              </div>
+            </div>
+            <div
+              className={cn(
+                tile,
+                'w-[297px] border border-[#a6c9f8] bg-white shadow-[0_6px_8.5px_rgb(95_151_240/0.3)]',
+              )}
+            >
+              <div className={cn(thumb, 'size-[68px]')}>
+                <img
+                  src={fitbit.src}
+                  alt=""
+                  className="size-full object-cover"
+                />
+              </div>
+              <div className="flex flex-1 flex-col">
+                <div className="flex items-start justify-between">
+                  <span className="text-body-medium-default text-foreground-brand-default">
+                    4 more sessions
+                  </span>
+                  <span className="text-body-medium-default bg-background-brand-subtle rounded-full px-2">
+                    Next
+                  </span>
+                </div>
+                <span className="text-body-large-strong">Fitbit</span>
+              </div>
+            </div>
+            <div className={cn(tile, 'w-[264px] bg-white')}>
+              <div className={cn(thumb, 'size-12')}>
+                <img
+                  src={block.src}
+                  alt=""
+                  className="size-full object-cover"
+                />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-body-medium-default text-foreground-brand-default">
+                  8 more sessions
+                </span>
+                <span className="text-body-large-default">Yoga block</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="relative flex flex-col gap-4 px-4 text-center">
+        <h1 className="text-foreground-neutral-default text-[24px] leading-[30px] font-semibold">
+          Keep going to earn more{' '}
+          <span className="bg-gradient-to-br from-[#ff7e7e] via-[#be95e5] to-[#4a89e8] bg-clip-text text-transparent">
+            free equipment
+          </span>
+        </h1>
+        <p className="text-body-large-default text-foreground-neutral-faded">
+          At session 5, you’ll get a free Fitbit. It tracks how you move, sleep
+          and recover, so your program keeps up with you.
+        </p>
+      </div>
+      <div className="relative px-4 pt-8 pb-8">
+        <Button size="large" className="w-full" onClick={onContinue}>
+          Let’s go
+        </Button>
+      </div>
+    </div>
+  );
+}
