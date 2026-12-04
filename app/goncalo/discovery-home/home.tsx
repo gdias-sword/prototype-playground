@@ -11,7 +11,6 @@ import homeGlow from './assets/home-glow.webp';
 import notificationsBell from './assets/notifications-bell.webp';
 import programGuide from './assets/program-guide.webp';
 import { LockedTab } from './locked-tabs';
-import { MovementCheckCard } from './movement-check-card';
 import {
   member,
   StatusBar,
@@ -23,14 +22,14 @@ import {
 import { KitGoal, KitStage, KitTray } from './welcome-kit';
 
 export type CardLayout = 'inset' | 'hero';
-export type KitPlacement = 'overlay' | 'tray' | 'stage' | 'goal';
+export type KitPlacement = 'tray' | 'stage' | 'goal';
 
 export function DiscoveryHomeScreen({
   layout,
-  kit = 'overlay',
+  kit,
 }: {
   layout: CardLayout;
-  kit?: KitPlacement;
+  kit: KitPlacement;
 }) {
   const { openIntro, hasNotifications, enableNotifications } = useDiscovery();
   const [tab, setTab] = useState<Tab>('home');
@@ -57,11 +56,7 @@ export function DiscoveryHomeScreen({
             )}
           >
             {isHero ? (
-              kit === 'stage' ? (
-                <KitStage />
-              ) : (
-                <MovementCheckCard layout="hero" />
-              )
+              <KitStage />
             ) : (
               <div className="-mx-4 flex flex-col gap-2">
                 <StatusBar />
@@ -69,13 +64,7 @@ export function DiscoveryHomeScreen({
                   Hi, {member.name}!
                 </p>
                 <div className="px-4">
-                  {kit === 'tray' ? (
-                    <KitTray />
-                  ) : kit === 'goal' ? (
-                    <KitGoal />
-                  ) : (
-                    <MovementCheckCard layout="inset" />
-                  )}
+                  {kit === 'goal' ? <KitGoal /> : <KitTray />}
                 </div>
               </div>
             )}
