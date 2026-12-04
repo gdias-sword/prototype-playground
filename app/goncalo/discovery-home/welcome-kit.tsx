@@ -2,10 +2,10 @@
 
 // The welcome kit lives off the photo so it never covers the member's face.
 // Each take ties it back to the movement assessment in a different way:
-// G — Tucked tray: the kit sits in a pocket the check card slides into — the reward is what's underneath the task
-// H — Reward stage: the kit sits on top of its own card, overlapping the hero's floor, and carries the start button
-// I — Goal first: the kit is framed above the check as the goal, with a two-step path down into it
-// J — Unlock banner: a slim tappable banner above the check, with an empty progress track
+// A — Tucked tray: the kit sits in a pocket the check card slides into — the reward is what's underneath the task
+// B — Reward stage: the kit sits on top of its own card, overlapping the hero's floor, and carries the start button
+// C — Goal first: the kit is framed above the check as the goal, with a two-step path down into it
+// D — Unlock banner: a slim tappable banner above the check, with an empty progress track
 
 import { Button, pressable } from '@/design/components/button';
 import { IconGift } from '@/design/icons/gift';
