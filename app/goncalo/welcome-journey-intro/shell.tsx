@@ -8,14 +8,20 @@ import { ArrowLeft, Menu } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 
+const STEP_DURATION = 1.6;
+const STEP_DISTANCE = 40;
+const HEADER_DELAY = 0.2;
+const CONTENT_DELAY = 0.6;
+const FOOTER_DELAY = 1.2;
+
 function rise(delay: number) {
   return {
-    initial: { opacity: 0, y: 40 },
+    initial: { opacity: 0, y: STEP_DISTANCE },
     animate: { opacity: 1, y: 0 },
     transition: {
-      duration: 1.6,
+      duration: STEP_DURATION,
       delay,
-      ease: [0.4, 0.8, 0.2, 1] as const,
+      ease: [0.2, 0.8, 0, 1] as const,
     },
   };
 }
@@ -77,13 +83,13 @@ export function Footer({
   label = 'Continue',
   note,
   isSolid = true,
-  delay = 1.2,
+  delay,
   onPrevious,
   onContinue,
 }: FooterProps) {
   return (
     <motion.div
-      {...rise(delay)}
+      {...rise(delay ?? FOOTER_DELAY)}
       className={cn(
         'absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-4 px-6 py-6 lg:py-8',
         isSolid &&
@@ -124,11 +130,17 @@ export function Container({
 }) {
   return (
     <div className="mx-auto flex w-full max-w-[608px] flex-col gap-8 px-6 pt-6 pb-40 lg:gap-10 lg:pt-8">
-      <motion.div {...rise(0.2)} className="flex flex-col gap-8 lg:gap-10">
+      <motion.div
+        {...rise(HEADER_DELAY)}
+        className="flex flex-col gap-8 lg:gap-10"
+      >
         {header}
       </motion.div>
       {children && (
-        <motion.div {...rise(0.6)} className="flex flex-col gap-8 lg:gap-10">
+        <motion.div
+          {...rise(CONTENT_DELAY)}
+          className="flex flex-col gap-8 lg:gap-10"
+        >
           {children}
         </motion.div>
       )}

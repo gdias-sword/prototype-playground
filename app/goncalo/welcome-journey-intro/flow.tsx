@@ -27,6 +27,9 @@ export function EnrollmentFlow() {
   const [visit, setVisit] = useState(0);
   const [firstName, setFirstName] = useState('');
   const [condition, setCondition] = useState('Neck');
+  const [welcomeVariant, setWelcomeVariant] = useState<'steps' | 'cards'>(
+    'cards',
+  );
   const name = firstName.trim() || 'Gonçalo';
 
   function goTo(index: number) {
@@ -50,7 +53,12 @@ export function EnrollmentFlow() {
             transition={{ duration: 0.3, ease: [0.2, 1, 0.4, 1] }}
           >
             {SCREENS[screen] === 'Welcome' ? (
-              <JourneyIntro firstName={name} onContinue={next} />
+              <JourneyIntro
+                key={welcomeVariant}
+                firstName={name}
+                variant={welcomeVariant}
+                onContinue={next}
+              />
             ) : (
               <>
                 {SCREENS[screen] === 'Eligibility' && (
@@ -85,6 +93,34 @@ export function EnrollmentFlow() {
             )}
           </motion.main>
         </AnimatePresence>
+        {SCREENS[screen] === 'Welcome' && (
+          <div
+            aria-label="Welcome timeline version"
+            className="fixed top-14 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full bg-white/80 p-1 shadow-[0_8px_30px_rgba(31,34,44,0.08)] backdrop-blur-md max-lg:top-auto max-lg:bottom-40"
+          >
+            {(
+              [
+                ['steps', 'Steps'],
+                ['cards', 'Cards'],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setWelcomeVariant(value)}
+                aria-pressed={welcomeVariant === value}
+                className={cn(
+                  'cursor-pointer rounded-full px-3 py-1.5 text-[13px] leading-5 transition-colors',
+                  welcomeVariant === value
+                    ? 'bg-[#1f222c] font-semibold text-white'
+                    : 'text-[#1f222c] hover:bg-[#f2f2f2]',
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         <nav
           aria-label="Prototype screens"
           className="fixed top-3 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full bg-white/80 p-1 shadow-[0_8px_30px_rgba(31,34,44,0.08)] backdrop-blur-md max-lg:top-auto max-lg:bottom-28"

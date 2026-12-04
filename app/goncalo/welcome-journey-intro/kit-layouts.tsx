@@ -1,20 +1,23 @@
 'use client';
 
+import kitBox from '@/design/assets/thrive-welcome-kit-box.webp';
 import { cn } from '@/design/utils';
 import { Clock } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
 import icGift from './assets/ic-gift.svg';
-import kitCard from './assets/kit-card.webp';
-import kitClosed from './assets/kit-closed.webp';
+import stepMovement from './assets/step-movement.png';
+import stepPhone from './assets/step-phone.png';
+import stepTexture from './assets/step-texture.png';
 import { assetSrc } from './shell';
-import { useTuning } from './tuning';
 
 const EASE = [0.2, 1, 0.4, 1] as const;
 const RAIL_EASE = [0.25, 0.9, 0.35, 1] as const;
 
 const PRIMARY_WASH =
   'linear-gradient(157deg, color-mix(in srgb, #ff7e7e 20%, transparent) 0%, color-mix(in srgb, #be95e5 20%, transparent) 50%, color-mix(in srgb, #4a89e8 20%, transparent) 100%)';
+
+const TILE_WASH = 'linear-gradient(to bottom, #eaf2fe 0%, #c7ddfb 100%)';
 
 const RAIL_GRADIENT =
   'linear-gradient(to bottom, var(--color-background-brand-default) 0%, #b5c7e6 49%, #be95e5 100%)';
@@ -45,15 +48,12 @@ const JOURNEY: JourneyStep[] = [
 
 function useEnterContent() {
   const isReduced = useReducedMotion();
-  const { stepDuration, stepDistance, contentDelay, rowStagger } = useTuning();
   return (order: number) => ({
-    initial: isReduced
-      ? false
-      : { opacity: 0, y: Math.round(stepDistance * 0.45) },
+    initial: isReduced ? false : { opacity: 0, y: 18 },
     animate: { opacity: 1, y: 0 },
     transition: {
-      duration: stepDuration * 0.65,
-      delay: isReduced ? 0 : contentDelay + order * rowStagger * 0.65,
+      duration: 1.04,
+      delay: isReduced ? 0 : 0.6 + order * 0.13,
       ease: EASE,
     },
   });
@@ -142,32 +142,22 @@ function BoxImage({ delay }: { delay: number }) {
   };
 
   return (
-    <>
-      <motion.img
-        alt="Sword Thrive welcome kit box"
-        src={assetSrc(kitCard)}
-        className="pointer-events-none absolute top-[88px] left-1/2 h-[180px] w-[240px] -translate-x-1/2 object-cover md:hidden"
-        {...motionProps}
-      />
-      <motion.img
-        alt="Sword Thrive welcome kit box"
-        src={assetSrc(kitClosed)}
-        className="pointer-events-none absolute top-2.5 -right-7 hidden aspect-[1000/704] w-[216px] max-w-[42%] object-contain md:block"
-        {...motionProps}
-      />
-    </>
+    <motion.img
+      alt="Sword Thrive welcome kit box"
+      src={assetSrc(kitBox)}
+      className="pointer-events-none absolute top-[88px] left-1/2 h-[180px] w-[240px] -translate-x-1/2 object-contain md:top-auto md:bottom-0 md:-right-12 md:left-auto md:h-[172px] md:w-[230px] md:translate-x-0"
+      {...motionProps}
+    />
   );
 }
 
 export function KitFinish() {
   const isReduced = useReducedMotion();
   const enterContent = useEnterContent();
-  const { contentDelay, rowStagger } = useTuning();
 
-  const doneDelay = contentDelay + 0.16;
-  const checkDelay = doneDelay + 0.14;
-  const railDelay = checkDelay + 0.16;
-  const railDuration = Math.max(0.85, rowStagger * 4.75);
+  const doneDelay = 0.76;
+  const railDelay = 1.06;
+  const railDuration = 0.95;
 
   const markerDelays = [
     doneDelay,
@@ -259,18 +249,184 @@ export function KitFinish() {
         </div>
         <motion.div
           {...enterContent(3)}
-          className="relative flex h-[200px] min-w-0 flex-1 flex-col gap-1.5 overflow-hidden rounded-3xl p-5 md:h-auto md:gap-2 md:p-6"
+          className="relative flex h-[252px] min-w-0 flex-1 flex-col gap-1.5 overflow-hidden rounded-3xl p-5 md:h-auto md:min-h-[172px] md:gap-2 md:p-6"
           style={{ backgroundImage: PRIMARY_WASH }}
         >
-          <p className="text-title-medium-strong font-sans md:max-w-[min(240px,58%)]">
+          <p className="text-title-medium-strong relative z-10 font-sans md:max-w-[min(240px,58%)]">
             Your welcome kit
           </p>
-          <p className="text-body-medium-default text-foreground-neutral-default md:max-w-[min(240px,58%)]">
+          <p className="text-body-medium-default text-foreground-neutral-default relative z-10 md:max-w-[min(240px,58%)]">
             A gift from Sword with accessories to support you during your
             program.
           </p>
           <BoxImage delay={markerDelays[3] + 0.08} />
         </motion.div>
+      </div>
+    </div>
+  );
+}
+
+function StepTile({
+  kind,
+}: {
+  kind: 'phone' | 'movement' | 'kit';
+}) {
+  if (kind === 'phone') {
+    return (
+      <img
+        alt=""
+        src={assetSrc(stepPhone)}
+        className="size-20 shrink-0 rounded-2xl object-cover"
+      />
+    );
+  }
+
+  return (
+    <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl">
+      <div className="absolute inset-0" style={{ backgroundImage: TILE_WASH }} />
+      <img
+        alt=""
+        src={assetSrc(stepTexture)}
+        className="pointer-events-none absolute top-[-96%] left-[-104%] h-[291%] w-[307%] max-w-none opacity-50"
+      />
+      {kind === 'movement' ? (
+        <img
+          alt=""
+          src={assetSrc(stepMovement)}
+          className="absolute top-[calc(50%+18px)] left-[calc(50%+14px)] h-[120px] w-[92px] max-w-none -translate-x-1/2 -translate-y-1/2 object-cover"
+        />
+      ) : (
+        <img
+          alt=""
+          src={assetSrc(kitBox)}
+          className="absolute top-1/2 left-1/2 h-[72px] w-auto max-w-none -translate-x-1/2 -translate-y-1/2"
+        />
+      )}
+    </div>
+  );
+}
+
+export function CardTimeline() {
+  const isReduced = useReducedMotion();
+  const enterContent = useEnterContent();
+  const [done, current, upcoming] = JOURNEY;
+
+  const doneDelay = 0.76;
+  const railDelay = 1.06;
+  const railDuration = 0.95;
+  const markerDelays = [
+    doneDelay,
+    railDelay + railDuration * 0.08,
+    railDelay + railDuration * 0.42,
+    railDelay + railDuration * 0.74,
+  ];
+
+  const cards: {
+    title: string;
+    meta?: string;
+    description: string;
+    state: Exclude<StepState, 'done'> | 'kit';
+    kind: 'phone' | 'movement' | 'kit';
+  }[] = [
+    {
+      title: current.title,
+      meta: current.meta,
+      description: current.description ?? '',
+      state: 'current',
+      kind: 'phone',
+    },
+    {
+      title: upcoming.title,
+      description: upcoming.description ?? '',
+      state: 'upcoming',
+      kind: 'movement',
+    },
+    {
+      title: 'Your welcome kit',
+      description:
+        'A gift from Sword with accessories to support you during your program.',
+      state: 'kit',
+      kind: 'kit',
+    },
+  ];
+
+  return (
+    <div className="flex flex-col">
+      <div className="flex gap-4">
+        <div className="flex w-4 shrink-0 justify-center pt-1">
+          <DoneMarker delay={doneDelay} />
+        </div>
+        <motion.p
+          {...enterContent(0)}
+          className="text-body-large-strong text-foreground-neutral-default/50 pb-6"
+        >
+          {done.title}
+        </motion.p>
+      </div>
+
+      <div className="relative flex flex-col gap-3">
+        <motion.span
+          aria-hidden="true"
+          initial={
+            isReduced ? false : { clipPath: 'inset(0% 0% 100% 0%)', opacity: 0 }
+          }
+          animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
+          transition={{
+            clipPath: {
+              duration: railDuration,
+              delay: isReduced ? 0 : railDelay,
+              ease: RAIL_EASE,
+            },
+            opacity: { duration: 0.14, delay: isReduced ? 0 : railDelay },
+          }}
+          className="pointer-events-none absolute top-12 bottom-12 left-[7px] z-0 w-0.5 rounded-full"
+          style={{ backgroundImage: RAIL_GRADIENT }}
+        />
+
+        {cards.map((card, index) => (
+          <div key={card.title} className="relative z-10 flex items-center gap-4">
+            <div className="flex w-4 shrink-0 justify-center">
+              <Marker
+                state={card.state === 'current' ? 'current' : 'upcoming'}
+                delay={markerDelays[index + 1]}
+              />
+            </div>
+            <motion.article
+              {...enterContent(index + 1)}
+              className={cn(
+                'flex min-h-[104px] min-w-0 flex-1 items-center gap-4 rounded-3xl py-3 pr-5 pl-3 shadow-[0_6px_17px_rgba(13,13,13,0.07)]',
+                card.state === 'current' ? '' : 'bg-white',
+                card.state === 'upcoming' &&
+                  'text-foreground-neutral-default/50',
+              )}
+              style={
+                card.state === 'current'
+                  ? { backgroundImage: PRIMARY_WASH }
+                  : undefined
+              }
+            >
+              <StepTile kind={card.kind} />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-body-large-strong">{card.title}</p>
+                  {card.meta && (
+                    <TimeBadge delay={markerDelays[index + 1] + 0.14}>
+                      {card.meta}
+                    </TimeBadge>
+                  )}
+                </div>
+                <p
+                  className={cn(
+                    'text-body-medium-default',
+                    card.state === 'current' && 'text-foreground-neutral-faded',
+                  )}
+                >
+                  {card.description}
+                </p>
+              </div>
+            </motion.article>
+          </div>
+        ))}
       </div>
     </div>
   );
