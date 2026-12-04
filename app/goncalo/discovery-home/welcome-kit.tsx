@@ -9,7 +9,6 @@
 
 import { Button, pressable } from '@/design/components/button';
 import { IconGift } from '@/design/icons/gift';
-import { IconLock } from './icon-lock';
 import { cn } from '@/design/utils';
 import { motion } from 'motion/react';
 import welcomeKit from '@/design/assets/kits/sword-welcome-kit-box.webp';
@@ -54,7 +53,7 @@ export function KitTray() {
         )}
       >
         <div className="relative z-1 flex flex-col gap-0.5">
-          <span className="text-body-small-subtle text-foreground-neutral-faded">
+          <span className="text-body-medium-default text-foreground-neutral-faded">
             Finish to unlock
           </span>
           <p className="text-body-large-strong text-foreground-neutral-default">
@@ -115,37 +114,34 @@ export function KitUnlock() {
         onClick={startAssessment}
         className={cn(
           pressable,
-          'from-background-neutral-default/80 to-background-brand-faded relative flex h-30 cursor-pointer items-center overflow-hidden rounded-2xl border border-white bg-linear-to-br from-10% to-90% py-4 pr-24 pl-5 text-left shadow-[0_3px_6px_rgb(13_13_13/0.05)]',
+          'from-background-neutral-default/80 to-background-brand-faded relative flex h-28 cursor-pointer items-center overflow-hidden rounded-2xl border border-white bg-linear-to-br from-10% to-90% py-4 pr-24 pl-5 text-left shadow-[0_2px_8px_rgb(0_0_0/0.1)]',
         )}
       >
         <span className="flex flex-1 flex-col gap-1">
-          <span className="text-title-small-strong text-foreground-neutral-default whitespace-nowrap">
+          <span className="text-body-large-strong text-foreground-neutral-default whitespace-nowrap">
             Unlock your {kit.label.toLowerCase()}
-          </span>
-          <span className="text-body-medium-default text-foreground-neutral-faded whitespace-nowrap">
-            Plus your PT chat and program
           </span>
           <span
             role="progressbar"
             aria-label="Assessment progress"
             aria-valuenow={0}
-            className="bg-background-neutral-default mt-3 h-2 w-full rounded-full"
+            className="bg-background-neutral-default mt-2 h-2 w-full rounded-full"
           />
+          <span className="text-body-medium-default text-foreground-neutral-faded whitespace-nowrap">
+            Complete your first session
+          </span>
         </span>
         <motion.span
-          initial={{ opacity: 0, x: 24 }}
+          initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7, delay: 0.25, ease }}
-          className="pointer-events-none absolute top-1/2 -right-1 w-26 -translate-y-1/2"
+          transition={{ duration: 0.8, delay: 0.2, ease }}
+          className="pointer-events-none absolute top-1/2 -right-12 w-36 -translate-y-1/2"
         >
           <img
             src={welcomeKit.src}
             alt=""
-            className="w-full drop-shadow-[0_8px_12px_rgb(13_13_13/0.16)]"
+            className="w-full"
           />
-          <span className="absolute top-[14%] left-[56%] flex size-8 -translate-x-1/2 items-center justify-center rounded-full bg-white/70 text-gray-400 shadow-[0_2px_6px_rgb(13_13_13/0.12)] backdrop-blur-sm">
-            <IconLock className="size-4" />
-          </span>
         </motion.span>
       </button>
       <MovementCheckCard layout="inset" />
