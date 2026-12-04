@@ -1,0 +1,254 @@
+'use client';
+
+import assessmentMember from '@/app/goncalo/discovery-home/assets/assessment-member.webp';
+import { DiscoveryHomeScreen } from '@/app/goncalo/discovery-home/home';
+import {
+  DiscoveryContext,
+  IntroSheet,
+  StatusBar,
+} from '@/app/goncalo/discovery-home/parts';
+import { SwordLogo } from '@/design/assets/logos/sword';
+import { Button } from '@/design/components/button';
+import { RotateCcw, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useCallback, useState, type ReactNode } from 'react';
+import { HomeScreen } from './home';
+import { KitUnlockedScreen, ReadyScreen, WelcomeKitScreen } from './onboarding';
+import { RewardsScreen } from './rewards-screen';
+import {
+  formatReminder,
+  ReminderSheet,
+  VideoOfferSheet,
+  VideoPlayer,
+} from './sheets';
+import { TopToast, type Toast } from './top-toast';
+
+export type Version = 'control' | 'video' | 'reminder';
+
+type Screen =
+  | 'welcome'
+  | 'ready'
+  | 'discovery'
+  | 'assessment'
+  | 'unlocked'
+  | 'rewards'
+  | 'home';
+
+type Overlay = 'offer' | 'video' | 'reminder' | 'intro' | null;
+
+const ease = [0.22, 1, 0.36, 1] as const;
+
+function DeviceFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="bg-background-neutral-faded flex min-h-dvh items-center justify-center lg:py-10">
+      <div className="bg-background-neutral-default lg:border-background-neutral-inverse relative isolate h-dvh w-full overflow-hidden lg:h-[812px] lg:w-[375px] lg:rounded-[44px] lg:border-[10px] lg:shadow-2xl">
+        {children}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-70 flex h-8 items-center justify-center">
+          <span className="bg-foreground-neutral-default/80 h-[5px] w-[134px] rounded-full" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Flow({ version }: { version: Version }) {
+  const [screen, setScreen] = useState<Screen>('welcome');
+  const [overlay, setOverlay] = useState<Overlay>(null);
+  const [origin, setOrigin] = useState<Screen>('ready');
+  const [hasLeftJourney, setHasLeftJourney] = useState(false);
+  const [hasNotifications, setHasNotifications] = useState(false);
+  const [hasWatchedIntro, setHasWatchedIntro] = useState(false);
+  const [isLaunching, setIsLaunching] = useState(false);
+  const [toast, setToast] = useState<Toast | null>(null);
+  const dismissToast = useCallback(() => setToast(null), []);
+
+  function startAssessment() {
+    setOverlay(null);
+    setOrigin(screen === 'assessment' ? origin : screen);
+    setScreen('assessment');
+  }
+
+  function leaveJourney() {
+    setOverlay(null);
+    setHasLeftJourney(true);
+    setScreen('discovery');
+  }
+
+  // Killing the app throws away overlays and in-between screens. Once the
+  // member has left the journey they always come back to Discovery Home; after
+  // the assessment, whatever of the activation journey they hadn't seen yet
+  function handleRelaunch() {
+    setOverlay(null);
+    setToast(null);
+    setIsLaunching(true);
+    setScreen(
+      hasLeftJourney && ['welcome', 'ready', 'assessment'].includes(screen)
+        ? 'discovery'
+        : screen === 'assessment'
+          ? origin
+          : screen,
+    );
+    setTimeout(() => setIsLaunching(false), 900);
+  }
+
+  return (
+    <>
+      <DeviceFrame>
+        <DiscoveryContext.Provider
+          value={{
+            startAssessment,
+            openIntro: () => setOverlay('intro'),
+            hasWatchedIntro,
+            hasNotifications,
+            enableNotifications: () => setHasNotifications(true),
+          }}
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={screen}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.35, ease }}
+              className="flex h-full flex-col"
+            >
+              {screen === 'welcome' && (
+                <WelcomeKitScreen onStart={() => setScreen('ready')} />
+              )}
+              {screen === 'ready' && (
+                <ReadyScreen
+                  exit={
+                    version === 'video'
+                      ? 'close'
+                      : version === 'reminder'
+                        ? 'later'
+                        : 'none'
+                  }
+                  onReady={startAssessment}
+                  onExit={() =>
+                    setOverlay(version === 'video' ? 'offer' : 'reminder')
+                  }
+                />
+              )}
+              {screen === 'discovery' && (
+                <DiscoveryHomeScreen layout="hero" kit="stage" />
+              )}
+              {screen === 'assessment' && (
+                <AssessmentStub
+                  onClose={() => setScreen(origin)}
+                  onComplete={() => setScreen('unlocked')}
+                />
+              )}
+              {screen === 'unlocked' && (
+                <KitUnlockedScreen onContinue={() => setScreen('rewards')} />
+              )}
+              {screen === 'rewards' && (
+                <div className="relative flex h-full flex-col">
+                  <div className="relative z-1">
+                    <StatusBar />
+                  </div>
+                  <RewardsScreen onContinue={() => setScreen('home')} />
+                </div>
+              )}
+              {screen === 'home' && <HomeScreen />}
+            </motion.div>
+          </AnimatePresence>
+          <VideoOfferSheet
+            isOpen={overlay === 'offer'}
+            onClose={() => setOverlay(null)}
+            onWatch={() => setOverlay('video')}
+            onSkip={leaveJourney}
+          />
+          <AnimatePresence>
+            {overlay === 'video' && (
+              <VideoPlayer onClose={leaveJourney} onStart={startAssessment} />
+            )}
+          </AnimatePresence>
+          <ReminderSheet
+            isOpen={overlay === 'reminder'}
+            onClose={() => setOverlay(null)}
+            onSet={(date) => {
+              leaveJourney();
+              setToast({
+                title: 'Reminder set',
+                detail: `We’ll remind you ${formatReminder(date)}`,
+              });
+            }}
+          />
+          <IntroSheet
+            isOpen={overlay === 'intro'}
+            onClose={() => setOverlay(null)}
+            onEnded={() => setHasWatchedIntro(true)}
+            onStart={startAssessment}
+          />
+          <TopToast toast={toast} onDismiss={dismissToast} />
+          <AnimatePresence>
+            {isLaunching && (
+              <motion.div
+                initial={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="bg-background-neutral-default absolute inset-0 z-80 flex items-center justify-center"
+              >
+                <SwordLogo className="h-8 w-auto" />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </DiscoveryContext.Provider>
+      </DeviceFrame>
+      <button
+        type="button"
+        onClick={handleRelaunch}
+        className="text-body-small-strong bg-background-neutral-inverse text-foreground-neutral-inverse fixed top-4 right-4 z-50 flex cursor-pointer items-center gap-1.5 rounded-full py-2 pr-3.5 pl-3 shadow-lg"
+      >
+        <RotateCcw className="size-3.5" />
+        Relaunch app
+      </button>
+    </>
+  );
+}
+
+function AssessmentStub({
+  onClose,
+  onComplete,
+}: {
+  onClose: () => void;
+  onComplete: () => void;
+}) {
+  return (
+    <div className="relative flex h-full flex-col bg-black text-white">
+      <img
+        src={assessmentMember.src}
+        alt=""
+        className="absolute inset-0 size-full object-cover opacity-80"
+      />
+      <div className="relative">
+        <StatusBar isInverse />
+      </div>
+      <div className="relative flex justify-end px-4 pt-2">
+        <button
+          type="button"
+          aria-label="Leave the assessment"
+          onClick={onClose}
+          className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-black/40 backdrop-blur"
+        >
+          <X className="size-5" />
+        </button>
+      </div>
+      <div className="relative mt-auto flex flex-col gap-6 bg-linear-to-t from-black/85 to-transparent px-4 pt-24 pb-[34px]">
+        <div className="flex flex-col gap-1 px-2">
+          <p className="text-body-small-strong uppercase opacity-70">
+            Prototype stub
+          </p>
+          <p className="text-title-large-strong">Movement assessment</p>
+          <p className="text-body-medium-default opacity-80">
+            Camera permissions → 3 movements → how did it feel?
+          </p>
+        </div>
+        <Button size="large" onClick={onComplete} className="w-full">
+          Finish movements
+        </Button>
+      </div>
+    </div>
+  );
+}
