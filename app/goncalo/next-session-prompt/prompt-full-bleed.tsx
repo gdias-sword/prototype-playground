@@ -45,9 +45,9 @@ export function FullBleedPrompt({
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.15, ease }}
-        className="flex min-h-0 flex-1 flex-col justify-between gap-5 px-5 pt-6 text-center"
+        className="flex min-h-0 flex-1 flex-col gap-5 px-5 text-center"
       >
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-1 flex-col justify-center gap-2">
           <h1 className="text-title-large-strong text-foreground-neutral-default">
             {before}
             {copy.highlight && (
