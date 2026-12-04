@@ -5,9 +5,11 @@
 // G — Tucked tray: the kit sits in a pocket the check card slides into — the reward is what's underneath the task
 // H — Reward stage: the kit sits on top of its own card, overlapping the hero's floor, and carries the start button
 // I — Goal first: the kit is framed above the check as the goal, with a two-step path down into it
+// J — Unlock banner: a slim tappable banner above the check, with an empty progress track
 
-import { Button } from '@/design/components/button';
+import { Button, pressable } from '@/design/components/button';
 import { IconGift } from '@/design/icons/gift';
+import { IconLock } from './icon-lock';
 import { cn } from '@/design/utils';
 import { motion } from 'motion/react';
 import welcomeKit from '@/design/assets/kits/sword-welcome-kit-box.webp';
@@ -97,6 +99,56 @@ export function KitStage() {
           Start assessment
         </Button>
       </div>
+    </div>
+  );
+}
+
+// The PM's original take: a slim, tappable banner above the check with an
+// empty progress track — the whole banner starts the assessment
+export function KitUnlock() {
+  const { startAssessment } = useDiscovery();
+
+  return (
+    <div className="flex flex-col gap-4">
+      <button
+        type="button"
+        onClick={startAssessment}
+        className={cn(
+          pressable,
+          'from-background-neutral-default/80 to-background-brand-faded relative flex h-30 cursor-pointer items-center overflow-hidden rounded-2xl border border-white bg-linear-to-br from-10% to-90% py-4 pr-24 pl-5 text-left shadow-[0_3px_6px_rgb(13_13_13/0.05)]',
+        )}
+      >
+        <span className="flex flex-1 flex-col gap-1">
+          <span className="text-title-small-strong text-foreground-neutral-default whitespace-nowrap">
+            Unlock your {kit.label.toLowerCase()}
+          </span>
+          <span className="text-body-medium-default text-foreground-neutral-faded whitespace-nowrap">
+            Plus your PT chat and program
+          </span>
+          <span
+            role="progressbar"
+            aria-label="Assessment progress"
+            aria-valuenow={0}
+            className="bg-background-neutral-default mt-3 h-2 w-full rounded-full"
+          />
+        </span>
+        <motion.span
+          initial={{ opacity: 0, x: 24 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.7, delay: 0.25, ease }}
+          className="pointer-events-none absolute top-1/2 -right-1 w-26 -translate-y-1/2"
+        >
+          <img
+            src={welcomeKit.src}
+            alt=""
+            className="w-full drop-shadow-[0_8px_12px_rgb(13_13_13/0.16)]"
+          />
+          <span className="absolute top-[14%] left-[56%] flex size-8 -translate-x-1/2 items-center justify-center rounded-full bg-white/70 text-gray-400 shadow-[0_2px_6px_rgb(13_13_13/0.12)] backdrop-blur-sm">
+            <IconLock className="size-4" />
+          </span>
+        </motion.span>
+      </button>
+      <MovementCheckCard layout="inset" />
     </div>
   );
 }

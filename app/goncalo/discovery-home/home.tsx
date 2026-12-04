@@ -19,10 +19,10 @@ import {
   useDiscovery,
   type Tab,
 } from './parts';
-import { KitGoal, KitStage, KitTray } from './welcome-kit';
+import { KitGoal, KitStage, KitTray, KitUnlock } from './welcome-kit';
 
 export type CardLayout = 'inset' | 'hero';
-export type KitPlacement = 'tray' | 'stage' | 'goal';
+export type KitPlacement = 'tray' | 'stage' | 'goal' | 'unlock';
 
 export function DiscoveryHomeScreen({
   layout,
@@ -64,7 +64,13 @@ export function DiscoveryHomeScreen({
                   Hi, {member.name}!
                 </p>
                 <div className="px-4">
-                  {kit === 'goal' ? <KitGoal /> : <KitTray />}
+                  {kit === 'goal' ? (
+                    <KitGoal />
+                  ) : kit === 'unlock' ? (
+                    <KitUnlock />
+                  ) : (
+                    <KitTray />
+                  )}
                 </div>
               </div>
             )}
