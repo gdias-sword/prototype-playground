@@ -5,6 +5,7 @@ import { MessageSquare, Scan } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
 
+import { PublishButton } from '@/components/publish-button';
 import { VersionHistory } from '@/components/version-history';
 import { XrayLayer } from '@/components/xray-layer';
 
@@ -12,6 +13,7 @@ const EASE = [0.4, 0.8, 0, 1] as const;
 
 interface PrototypeToolbarProps {
   path: string;
+  canPublish: boolean;
   comments: {
     availability: 'loading' | 'ready' | 'missing' | 'unconfigured';
     isOpen: boolean;
@@ -20,16 +22,30 @@ interface PrototypeToolbarProps {
   };
 }
 
-export function PrototypeToolbar({ path, comments }: PrototypeToolbarProps) {
+export function PrototypeToolbar({
+  path,
+  canPublish,
+  comments,
+}: PrototypeToolbarProps) {
   const [isHidden, setIsHidden] = useState(true);
   const [isArmed, setIsArmed] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isPublishHeld, setIsPublishHeld] = useState(false);
+  const [isPublishActive, setIsPublishActive] = useState(false);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (isArmed || comments.isOpen || isHistoryOpen) return;
+    if (
+      isArmed ||
+      comments.isOpen ||
+      isHistoryOpen ||
+      isPublishHeld ||
+      isPublishActive
+    ) {
+      return;
+    }
     setIsHidden(true);
-  }, [comments.isOpen, isArmed, isHistoryOpen]);
+  }, [comments.isOpen, isArmed, isHistoryOpen, isPublishActive, isPublishHeld]);
 
   function handleToggleArmed() {
     const next = !isArmed;
@@ -80,15 +96,24 @@ export function PrototypeToolbar({ path, comments }: PrototypeToolbarProps) {
         handleToggleComments();
         return;
       }
-      if (event.key !== 'h') return;
+      if (event.key === 'h') {
+        event.preventDefault();
+        event.stopPropagation();
+        handleHistoryOpenChange(!isHistoryOpen);
+        return;
+      }
+      if (event.key !== 'p' || !canPublish || isPublishActive) return;
       event.preventDefault();
       event.stopPropagation();
-      handleHistoryOpenChange(!isHistoryOpen);
+      setIsPublishHeld((held) => {
+        if (!held) setIsHidden(false);
+        return !held;
+      });
     }
 
     document.addEventListener('keydown', handleKeyDown, true);
     return () => document.removeEventListener('keydown', handleKeyDown, true);
-  }, [comments, isArmed, isHistoryOpen]);
+  }, [canPublish, comments, isArmed, isHistoryOpen, isPublishActive]);
 
   const instant = Boolean(reduceMotion);
 
@@ -165,6 +190,12 @@ export function PrototypeToolbar({ path, comments }: PrototypeToolbarProps) {
                     open={isHistoryOpen}
                     onOpenChange={handleHistoryOpenChange}
                   />
+                  {canPublish ? (
+                    <PublishButton
+                      path={path}
+                      onActiveChange={setIsPublishActive}
+                    />
+                  ) : null}
                 </motion.div>
               ) : null}
             </AnimatePresence>
