@@ -138,7 +138,7 @@
       --color-background-brand-default: var(--color-product-500);
       --color-background-brand-faded: var(--color-product-200);
       --color-background-brand-subtle: var(--color-product-300);
-      --color-background-brand-strong: var(--color-product-400);
+      --color-background-brand-strong: var(--color-product-600);
       --color-foreground-neutral-default: var(--color-gray-900);
       --color-foreground-neutral-faded: var(--color-gray-600);
       --color-foreground-neutral-subtle: var(--color-gray-700);
@@ -170,7 +170,7 @@
       --color-background-brand-default: var(--color-product-500);
       --color-background-brand-faded: var(--color-product-200);
       --color-background-brand-subtle: var(--color-product-300);
-      --color-background-brand-strong: var(--color-product-400);
+      --color-background-brand-strong: var(--color-product-600);
       --color-foreground-neutral-default: var(--color-gray-900);
       --color-foreground-neutral-faded: var(--color-gray-600);
       --color-foreground-neutral-subtle: var(--color-gray-700);
