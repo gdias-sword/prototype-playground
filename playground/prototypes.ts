@@ -23,6 +23,19 @@ export type Contributor = {
   team: Team;
 };
 
+export function prototypeRef(
+  pathname: string,
+): { username: string; slug: string } | null {
+  const match = /^\/([a-z0-9-]+)\/([a-z0-9-]+)\/?$/.exec(pathname);
+  if (!match || match[1] === 'api') return null;
+  const [, username, slug] = match;
+  return fs.existsSync(
+    path.join(process.cwd(), 'app', username, slug, 'meta.json'),
+  )
+    ? { username, slug }
+    : null;
+}
+
 export function getContributors(): Contributor[] {
   const app = path.join(process.cwd(), 'app');
   const contributors: Contributor[] = [];
