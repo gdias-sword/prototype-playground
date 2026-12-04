@@ -1,40 +1,48 @@
 import type { NextRequest } from 'next/server';
 
+import { redis } from '@/playground/redis';
 import {
   VersionError,
-  loadVersions,
+  prototypeKey,
+  readVersions,
   recordVersion,
 } from '@/playground/versions';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 60;
 
 export async function GET(request: NextRequest) {
-  const pathname = request.nextUrl.searchParams.get('path') ?? '';
+  const key = prototypeKey(request.nextUrl.searchParams.get('path') ?? '');
+  if (!key) {
+    return json({ error: 'Prototype not found.' }, 404);
+  }
+  if (!redis) {
+    return json({ error: 'Version storage is not configured.' }, 503);
+  }
   try {
-    return json(await loadVersions(pathname), 200);
+    return json(await readVersions(key), 200);
   } catch (error) {
     return failure(error, 'Could not load versions.');
   }
 }
 
 export async function POST(request: NextRequest) {
-  let payload: unknown;
+  const payload: unknown = await request.json().catch(() => null);
+  const key = prototypeKey(
+    payload &&
+      typeof payload === 'object' &&
+      'path' in payload &&
+      typeof payload.path === 'string'
+      ? payload.path
+      : '',
+  );
+  if (!key) {
+    return json({ error: 'Prototype not found.' }, 404);
+  }
+  if (!redis) {
+    return json({ error: 'Version storage is not configured.' }, 503);
+  }
   try {
-    payload = await request.json();
-  } catch {
-    return json({ error: 'Unknown commit.' }, 400);
-  }
-  if (!payload || typeof payload !== 'object') {
-    return json({ error: 'Unknown commit.' }, 400);
-  }
-  const body = payload as { path?: unknown; sha?: unknown };
-  if (typeof body.path !== 'string' || typeof body.sha !== 'string') {
-    return json({ error: 'Unknown commit.' }, 400);
-  }
-  try {
-    const versions = await recordVersion(body.path, body.sha);
-    return json({ versions }, 200);
+    return json({ versions: await recordVersion(key) }, 200);
   } catch (error) {
     return failure(error, 'Could not save this version.');
   }

@@ -9,35 +9,31 @@ import {
   type Anchor,
 } from '@/playground/comment-model';
 import {
-  commentsConfigured,
   hashCommentToken,
-  isCommentConfigError,
   isCommentToken,
-  prototypeBlobPath,
+  prototypeKey,
   readComments,
   updateComments,
 } from '@/playground/comment-store';
+import { redis } from '@/playground/redis';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   const pathname = request.nextUrl.searchParams.get('path') ?? '';
-  const blobPath = prototypeBlobPath(pathname);
-  if (!blobPath) {
+  const key = prototypeKey(pathname);
+  if (!key) {
     return json({ error: 'Prototype not found.' }, 404);
   }
-  if (!commentsConfigured()) {
+  if (!redis) {
     return json({ error: 'Comments storage is not configured.' }, 503);
   }
   const token = request.headers.get('x-comment-token');
   const tokenHash = isCommentToken(token) ? hashCommentToken(token) : null;
   try {
-    const file = await readComments(blobPath);
+    const file = await readComments(key);
     return json(projectComments(file, tokenHash), 200);
-  } catch (error) {
-    if (isCommentConfigError(error)) {
-      return json({ error: 'Comments storage is not configured.' }, 503);
-    }
+  } catch {
     return json({ error: 'Could not load comments.' }, 500);
   }
 }
@@ -66,11 +62,11 @@ export async function POST(request: NextRequest) {
   if (typeof body.path !== 'string') {
     return json({ error: 'Prototype not found.' }, 404);
   }
-  const blobPath = prototypeBlobPath(body.path);
-  if (!blobPath) {
+  const key = prototypeKey(body.path);
+  if (!key) {
     return json({ error: 'Prototype not found.' }, 404);
   }
-  if (!commentsConfigured()) {
+  if (!redis) {
     return json({ error: 'Comments storage is not configured.' }, 503);
   }
 
@@ -79,7 +75,7 @@ export async function POST(request: NextRequest) {
     : null;
 
   try {
-    const result = await updateComments(blobPath, (file) => {
+    const result = await updateComments(key, (file) => {
       switch (body.action) {
         case 'create':
           if (
@@ -148,10 +144,7 @@ export async function POST(request: NextRequest) {
       return json({ error: result.error }, result.status);
     }
     return json(projectComments(result.file, tokenHash), 200);
-  } catch (error) {
-    if (isCommentConfigError(error)) {
-      return json({ error: 'Comments storage is not configured.' }, 503);
-    }
+  } catch {
     return json({ error: 'Could not save the comment. Try again.' }, 500);
   }
 }
