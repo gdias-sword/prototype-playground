@@ -23,7 +23,7 @@ export function FullBleedPrompt({
 
   return (
     <div className="relative -mt-12 flex min-h-0 flex-1 flex-col pb-6">
-      <div className="relative isolate flex min-h-0 flex-1 flex-col justify-end overflow-hidden rounded-b-3xl px-5 pb-16 text-white">
+      <div className="relative isolate flex min-h-0 flex-1 flex-col justify-end overflow-hidden rounded-b-3xl px-5 pb-6 text-white">
         <motion.img
           src={sideLunge.src}
           alt=""
@@ -45,7 +45,7 @@ export function FullBleedPrompt({
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.15, ease }}
-        className="from-background-brand-faded/70 to-background-neutral-default bg-background-neutral-default relative z-1 mx-4 -mt-12 flex flex-col gap-5 rounded-3xl bg-radial-[ellipse_at_50%_0%] to-60% px-5 pt-6 pb-3 text-center shadow-[0_8px_24px_rgb(13_13_13/0.08)]"
+        className="flex flex-col gap-5 px-5 pt-6 text-center"
       >
         <div className="flex flex-col gap-2">
           <h1 className="text-title-large-strong text-foreground-neutral-default">
