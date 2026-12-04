@@ -79,16 +79,16 @@ export function VideoOfferSheet({
       showSwipeHandle={false}
     >
       <FramedDrawerContent container={container}>
-        {/* The photo runs to the sheet's top edge; the grabber floats on it */}
-        <div className="relative shrink-0 overflow-hidden rounded-t-3xl">
+        {/* Inset 4px all round, so its radius is the sheet's 24px minus 4px.
+            The grabber floats on the photo */}
+        <div className="relative shrink-0 p-1">
           <img
             src={kneePainVideo.src}
             alt=""
             draggable={false}
-            className="aspect-375/240 w-full object-cover object-[center_23%]"
+            className="aspect-367/206 w-full rounded-[20px] object-cover object-[center_23%]"
           />
-          <div className="absolute inset-x-0 top-0 h-12 bg-linear-to-b from-black/25 to-transparent" />
-          <DrawerSwipeHandle className="absolute inset-x-0 top-0 h-4 after:bg-white/80" />
+          <DrawerSwipeHandle className="absolute inset-x-0 top-1 h-4 after:bg-white/80" />
         </div>
         <div className="flex flex-col gap-2 px-6 pt-6">
           <DrawerTitle className="text-[24px] leading-[30px] font-semibold">
