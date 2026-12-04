@@ -1,12 +1,19 @@
 'use client';
 
 import { Button } from '@/design/components/button';
+import {
+  Drawer,
+  DrawerDescription,
+  DrawerSwipeHandle,
+  DrawerTitle,
+} from '@/design/components/drawer';
 import { StatusBar } from '@/app/goncalo/discovery-home/parts';
 import { Pause, Play, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import kneePainVideo from './assets/knee-pain-video.webp';
 import { DateTimeWheel } from './date-time-wheel';
+import { FramedDrawerContent } from './framed-drawer';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -51,41 +58,61 @@ export function Sheet({
 }
 
 export function VideoOfferSheet({
+  container,
   isOpen,
   onClose,
   onWatch,
   onSkip,
 }: {
+  container: RefObject<HTMLDivElement | null>;
   isOpen: boolean;
   onClose: () => void;
   onWatch: () => void;
   onSkip: () => void;
 }) {
   return (
-    <Sheet isOpen={isOpen} onClose={onClose}>
-      <img
-        src={kneePainVideo.src}
-        alt=""
-        draggable={false}
-        className="aspect-375/210 w-full object-cover object-[center_23%]"
-      />
-      <div className="flex flex-col gap-2 px-6 pt-6">
-        <p className="text-foreground-neutral-default text-[24px] leading-[30px] font-semibold">
-          Not sure yet? Learn a bit more first
-        </p>
-        <p className="text-body-large-default text-foreground-neutral-strong leading-[22px] font-medium">
-          Understand what’s behind knee pain before your first movements.
-        </p>
-      </div>
-      <div className="flex flex-col gap-4 px-4 pt-8 pb-[34px]">
-        <Button size="large" onClick={onWatch} className="w-full">
-          Watch video
-        </Button>
-        <Button size="large" variant="link" onClick={onSkip} className="w-full">
-          Not now
-        </Button>
-      </div>
-    </Sheet>
+    <Drawer
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      showSwipeHandle={false}
+    >
+      <FramedDrawerContent container={container}>
+        {/* The photo runs to the sheet's top edge; the grabber floats on it */}
+        <div className="relative shrink-0 overflow-hidden rounded-t-3xl">
+          <img
+            src={kneePainVideo.src}
+            alt=""
+            draggable={false}
+            className="aspect-375/240 w-full object-cover object-[center_23%]"
+          />
+          <div className="absolute inset-x-0 top-0 h-12 bg-linear-to-b from-black/25 to-transparent" />
+          <DrawerSwipeHandle className="absolute inset-x-0 top-0 h-4 after:bg-white/80" />
+        </div>
+        <div className="flex flex-col gap-2 px-6 pt-6">
+          <DrawerTitle className="text-[24px] leading-[30px] font-semibold">
+            Not sure yet? Learn a bit more first
+          </DrawerTitle>
+          <DrawerDescription className="text-body-large-default text-foreground-neutral-strong leading-[22px] font-medium">
+            Understand what’s behind knee pain before your first movements.
+          </DrawerDescription>
+        </div>
+        <div className="flex flex-col gap-4 px-4 pt-8 pb-[34px]">
+          <Button size="large" onClick={onWatch} className="w-full">
+            Watch video
+          </Button>
+          <Button
+            size="large"
+            variant="link"
+            onClick={onSkip}
+            className="w-full"
+          >
+            Not now
+          </Button>
+        </div>
+      </FramedDrawerContent>
+    </Drawer>
   );
 }
 

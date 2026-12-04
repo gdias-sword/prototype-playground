@@ -11,7 +11,13 @@ import { SwordLogo } from '@/design/assets/logos/sword';
 import { Button } from '@/design/components/button';
 import { RotateCcw, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { HomeScreen } from './home';
 import { KitUnlockedScreen, ReadyScreen, WelcomeKitScreen } from './onboarding';
 import { RewardsScreen } from './rewards-screen';
@@ -38,10 +44,20 @@ type Overlay = 'offer' | 'video' | 'reminder' | 'intro' | null;
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-function DeviceFrame({ children }: { children: ReactNode }) {
+// The transform makes the frame the containing block for the drawer's `fixed` layers
+function DeviceFrame({
+  ref,
+  children,
+}: {
+  ref: RefObject<HTMLDivElement | null>;
+  children: ReactNode;
+}) {
   return (
     <div className="bg-background-neutral-faded flex min-h-dvh items-center justify-center lg:py-10">
-      <div className="bg-background-neutral-default lg:border-background-neutral-inverse relative isolate h-dvh w-full overflow-hidden lg:h-[812px] lg:w-[375px] lg:rounded-[44px] lg:border-[10px] lg:shadow-2xl">
+      <div
+        ref={ref}
+        className="bg-background-neutral-default lg:border-background-neutral-inverse relative isolate h-dvh w-full transform-gpu overflow-hidden lg:h-[812px] lg:w-[375px] lg:rounded-[44px] lg:border-[10px] lg:shadow-2xl"
+      >
         {children}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-70 flex h-8 items-center justify-center">
           <span className="bg-foreground-neutral-default/80 h-[5px] w-[134px] rounded-full" />
@@ -61,6 +77,7 @@ export function Flow({ version }: { version: Version }) {
   const [isLaunching, setIsLaunching] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const dismissToast = useCallback(() => setToast(null), []);
+  const frame = useRef<HTMLDivElement>(null);
 
   function startAssessment() {
     setOverlay(null);
@@ -93,7 +110,7 @@ export function Flow({ version }: { version: Version }) {
 
   return (
     <>
-      <DeviceFrame>
+      <DeviceFrame ref={frame}>
         <DiscoveryContext.Provider
           value={{
             startAssessment,
@@ -154,6 +171,7 @@ export function Flow({ version }: { version: Version }) {
             </motion.div>
           </AnimatePresence>
           <VideoOfferSheet
+            container={frame}
             isOpen={overlay === 'offer'}
             onClose={() => setOverlay(null)}
             onWatch={() => setOverlay('video')}
