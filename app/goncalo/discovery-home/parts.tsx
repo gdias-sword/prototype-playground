@@ -58,7 +58,7 @@ interface Discovery {
   enableNotifications: () => void;
 }
 
-const DiscoveryContext = createContext<Discovery | null>(null);
+export const DiscoveryContext = createContext<Discovery | null>(null);
 
 export function useDiscovery() {
   return useContext(DiscoveryContext)!;
@@ -248,7 +248,7 @@ export function TabBar({
 
 const introLength = 6;
 
-function IntroSheet({
+export function IntroSheet({
   isOpen,
   onClose,
   onEnded,
