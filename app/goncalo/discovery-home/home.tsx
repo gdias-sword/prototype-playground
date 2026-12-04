@@ -5,10 +5,8 @@ import natalieAceves from '@/design/assets/specialists/natalie-aceves.webp';
 import { IconChevronRight } from '@/design/icons/chevron-right';
 import { IconPlay } from '@/design/icons/play';
 import { cn } from '@/design/utils';
-import { AnimatePresence, motion } from 'motion/react';
 import { useState, type ReactNode } from 'react';
 import homeGlow from './assets/home-glow.webp';
-import notificationsBell from './assets/notifications-bell.webp';
 import programGuide from './assets/program-guide.webp';
 import { LockedTab } from './locked-tabs';
 import {
@@ -31,7 +29,7 @@ export function DiscoveryHomeScreen({
   layout: CardLayout;
   kit: KitPlacement;
 }) {
-  const { openIntro, hasNotifications, enableNotifications } = useDiscovery();
+  const { openIntro } = useDiscovery();
   const [tab, setTab] = useState<Tab>('home');
   const isHero = layout === 'hero';
 
@@ -106,30 +104,6 @@ export function DiscoveryHomeScreen({
                 title="Discover your program"
                 detail="Tips for your knee pain recovery"
               />
-              <AnimatePresence initial={false}>
-                {!hasNotifications && (
-                  <motion.div
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex flex-col"
-                  >
-                    <StartedCard
-                      image={
-                        <span className="flex size-full items-center justify-center bg-linear-to-b from-[#e0ecfd] to-white p-3">
-                          <img
-                            src={notificationsBell.src}
-                            alt=""
-                            className="size-full object-contain"
-                          />
-                        </span>
-                      }
-                      title="Turn on notifications"
-                      detail="Get notified when your plan is ready"
-                      onClick={enableNotifications}
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </section>
           </main>
         </>

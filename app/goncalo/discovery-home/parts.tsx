@@ -54,8 +54,6 @@ interface Discovery {
   startAssessment: () => void;
   openIntro: () => void;
   hasWatchedIntro: boolean;
-  hasNotifications: boolean;
-  enableNotifications: () => void;
 }
 
 export const DiscoveryContext = createContext<Discovery | null>(null);
@@ -68,7 +66,6 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
   const [isIntroOpen, setIsIntroOpen] = useState(false);
   const [isAssessing, setIsAssessing] = useState(false);
   const [hasWatchedIntro, setHasWatchedIntro] = useState(false);
-  const [hasNotifications, setHasNotifications] = useState(false);
 
   return (
     <div className="bg-background-neutral-faded flex min-h-dvh items-center justify-center lg:py-10">
@@ -81,8 +78,6 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
             },
             openIntro: () => setIsIntroOpen(true),
             hasWatchedIntro,
-            hasNotifications,
-            enableNotifications: () => setHasNotifications(true),
           }}
         >
           {children}
