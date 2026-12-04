@@ -72,7 +72,6 @@ export function Flow({ version }: { version: Version }) {
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [origin, setOrigin] = useState<Screen>('ready');
   const [hasLeftJourney, setHasLeftJourney] = useState(false);
-  const [hasNotifications, setHasNotifications] = useState(false);
   const [hasWatchedIntro, setHasWatchedIntro] = useState(false);
   const [isLaunching, setIsLaunching] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
@@ -116,8 +115,6 @@ export function Flow({ version }: { version: Version }) {
             startAssessment,
             openIntro: () => setOverlay('intro'),
             hasWatchedIntro,
-            hasNotifications,
-            enableNotifications: () => setHasNotifications(true),
           }}
         >
           <AnimatePresence mode="wait" initial={false}>
