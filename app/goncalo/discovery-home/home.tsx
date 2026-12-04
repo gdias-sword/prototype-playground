@@ -103,8 +103,8 @@ export function DiscoveryHomeScreen({
                     </span>
                   </span>
                 }
-                title="What’s behind knee pain"
-                detail="And how your program will ease it"
+                title="Discover your program"
+                detail="Tips for your knee pain recovery"
               />
               <AnimatePresence initial={false}>
                 {!hasNotifications && (
@@ -124,7 +124,7 @@ export function DiscoveryHomeScreen({
                         </span>
                       }
                       title="Turn on notifications"
-                      detail="Know when your plan is ready"
+                      detail="Get notified when your plan is ready"
                       onClick={enableNotifications}
                     />
                   </motion.div>
@@ -167,8 +167,8 @@ function StartedCard({
       <span className="bg-background-neutral-strong flex aspect-4/5 w-22 shrink-0 overflow-hidden rounded-l-2xl border-2 border-white">
         {image}
       </span>
-      <span className="flex flex-1 items-center gap-4 self-stretch p-4">
-        <span className="flex flex-1 flex-col gap-1 text-[16px] leading-[22px]">
+      <span className="flex flex-1 items-center gap-2 self-stretch p-4">
+        <span className="flex flex-1 flex-col gap-1 text-body-large-default leading-[22px]">
           <span className="text-foreground-neutral-default font-semibold">
             {title}
           </span>
