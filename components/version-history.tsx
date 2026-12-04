@@ -13,7 +13,7 @@ interface VersionHistoryProps {
 }
 
 const triggerClass =
-  'text-foreground-neutral-faded hover:bg-background-neutral-subtle hover:text-foreground-neutral-default relative flex size-9 cursor-pointer items-center justify-center rounded-xl transition-colors data-[popup-open]:bg-background-brand-default data-[popup-open]:text-foreground-neutral-inverse data-[popup-open]:hover:bg-background-brand-strong data-[popup-open]:hover:text-foreground-neutral-inverse';
+  'text-foreground-neutral-faded hover:bg-background-neutral-subtle hover:text-foreground-neutral-default relative flex size-9 cursor-pointer items-center justify-center rounded-xl transition-colors data-[popup-open]:bg-background-neutral-inverse data-[popup-open]:text-foreground-neutral-inverse data-[popup-open]:hover:bg-background-neutral-inverse/90 data-[popup-open]:hover:text-foreground-neutral-inverse';
 
 export function VersionHistory({
   path,
@@ -100,7 +100,7 @@ export function VersionHistory({
                           aria-current="true"
                           className="text-body-medium-default text-foreground-neutral-default flex items-center gap-2 px-2 py-2"
                         >
-                          <span className="bg-background-brand-default size-2 rounded-full" />
+                          <span className="bg-background-neutral-inverse size-2 rounded-full" />
                           <time dateTime={version.createdAt}>{label}</time>
                         </span>
                       ) : (
