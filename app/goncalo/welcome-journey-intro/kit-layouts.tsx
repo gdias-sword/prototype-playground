@@ -1,6 +1,6 @@
 'use client';
 
-import kitBox from '@/design/assets/thrive-welcome-kit-box.webp';
+import kitBox from '@/design/assets/kits/sword-welcome-kit-box.webp';
 import { cn } from '@/design/utils';
 import { Clock } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
