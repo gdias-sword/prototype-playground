@@ -94,8 +94,8 @@ export function LockedTab({ tab }: { tab: Exclude<Tab, 'home'> }) {
             {screen.detail}
           </p>
         </div>
-        <Button size="large" onClick={startAssessment}>
-          Complete assessment
+        <Button size="small" onClick={startAssessment}>
+          Start your assessment
         </Button>
       </motion.div>
     </div>
