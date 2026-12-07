@@ -33,7 +33,7 @@ export function ActivityCardPrompt({
 }) {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div className="from-background-gradient-default-start to-background-gradient-default-end pointer-events-none absolute inset-x-0 -top-12 h-[420px] bg-linear-to-br mask-[linear-gradient(to_bottom,black,transparent)] opacity-70" />
+      <div className="from-background-gradient-default-start via-background-gradient-default-center to-background-gradient-default-end pointer-events-none absolute inset-x-0 -top-12 h-[420px] bg-linear-to-br mask-[linear-gradient(to_bottom,black,transparent)] opacity-70" />
       <div className="relative flex min-h-0 flex-1 flex-col justify-center px-4 pt-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.97 }}
