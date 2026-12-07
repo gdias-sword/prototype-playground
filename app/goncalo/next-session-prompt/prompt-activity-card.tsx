@@ -14,7 +14,9 @@ function Title({ title, highlight }: Pick<PromptCopy, 'title' | 'highlight'>) {
   return (
     <>
       {before}
-      <span className="text-foreground-brand-default">{highlight}</span>
+      <span className="bg-linear-[163deg] from-[#ff7e7e] via-[#be95e5] to-[#4a89e8] bg-clip-text text-transparent">
+        {highlight}
+      </span>
       {after}
     </>
   );

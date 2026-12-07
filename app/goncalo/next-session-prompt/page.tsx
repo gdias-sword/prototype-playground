@@ -2,18 +2,15 @@
 
 // Flow: rewards screen → next session prompt → Home
 // The prompt is optional: "Not now" lands on Home with nothing lost.
-// Layout (← →): A — Activity card, the app's card without the arrow; B — Full bleed photo
-// Copy: narrative angles from copy.ts, switched independently
+// Layout: the activity card, the app's card without the arrow
 
 import { Button } from '@/design/components/button';
 import { cn } from '@/design/utils';
 import { StatusBar } from '@/app/goncalo/discovery-home/parts';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState, type ReactNode } from 'react';
-import { VariantSwitcher } from '@/components/variant-switcher';
-import { copyAngles, type PromptCopy } from './copy';
+import { promptCopy } from './copy';
 import { ActivityCardPrompt } from './prompt-activity-card';
-import { FullBleedPrompt } from './prompt-full-bleed';
 import { ExerciseIntro, RepTracker } from './movement-assessment';
 import { RewardsScreen } from './rewards-screen';
 
@@ -44,49 +41,11 @@ function Placeholder({ title, onBack }: { title: string; onBack: () => void }) {
   );
 }
 
-const layouts = {
-  A: ActivityCardPrompt,
-  B: FullBleedPrompt,
-};
-
 export default function NextSessionPrompt() {
-  return (
-    <VariantSwitcher
-      variants={[
-        { id: 'A', label: 'Activity card' },
-        { id: 'B', label: 'Full bleed' },
-      ]}
-    >
-      {(layout) => (
-        <VariantSwitcher
-          param="copy"
-          caption="Copy"
-          hotkeys={false}
-          className="bottom-20"
-          variants={copyAngles.map(({ id, label }) => ({ id, label }))}
-        >
-          {(angle) => (
-            <Flow
-              Prompt={layouts[layout as keyof typeof layouts] ?? layouts.A}
-              copy={
-                copyAngles.find((option) => option.id === angle) ??
-                copyAngles[0]
-              }
-            />
-          )}
-        </VariantSwitcher>
-      )}
-    </VariantSwitcher>
-  );
+  return <Flow />;
 }
 
-function Flow({
-  Prompt,
-  copy,
-}: {
-  Prompt: typeof ActivityCardPrompt;
-  copy: PromptCopy;
-}) {
+function Flow() {
   const [screen, setScreen] = useState<Screen>('rewards');
 
   return (
@@ -107,8 +66,8 @@ function Flow({
             <RewardsScreen onContinue={() => setScreen('prompt')} />
           ) : null}
           {screen === 'prompt' ? (
-            <Prompt
-              copy={copy}
+            <ActivityCardPrompt
+              copy={promptCopy}
               onStart={() => setScreen('exercise')}
               onSkip={() => setScreen('home')}
             />
