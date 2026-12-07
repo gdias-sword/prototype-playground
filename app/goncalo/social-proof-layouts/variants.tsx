@@ -7,7 +7,7 @@ import {
   motion,
   useReducedMotion,
 } from 'motion/react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Byline,
   Heading,
@@ -75,9 +75,6 @@ function SwapCard({ member }: { member: Member }) {
 function TickerStyles() {
   return (
     <style>{`
-      @keyframes sp-up { to { transform: translateY(calc(-50% - 8px)); } }
-      @keyframes sp-down { from { transform: translateY(calc(-50% - 8px)); } to { transform: translateY(0); } }
-      @keyframes sp-left { to { transform: translateX(calc(-50% - 8px)); } }
       @keyframes sp-story { from { transform: scaleX(0); } to { transform: scaleX(1); } }
       @media (prefers-reduced-motion: reduce) {
         .sp-anim { animation: none !important; }
@@ -90,30 +87,79 @@ function TickerStyles() {
 /* A — Ticker (the current design, rebuilt)                            */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Exactly one tile per member, so nothing repeats. On desktop the five tiles
+ * fit the width; on mobile the row scrolls and snaps.
+ */
+function PhotoRow({
+  activeIndex,
+  onSelect,
+}: {
+  activeIndex?: number;
+  onSelect?: (index: number) => void;
+}) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const interactive = Boolean(onSelect);
+
+  useEffect(() => {
+    if (activeIndex === undefined) return;
+    refs.current[activeIndex]?.scrollIntoView({
+      behavior: 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    });
+  }, [activeIndex]);
+
+  return (
+    <div
+      aria-hidden={!interactive}
+      className="w-full snap-x snap-mandatory overflow-x-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      <div
+        className="mx-auto flex w-max gap-4 px-6 lg:items-start"
+        role={interactive ? 'group' : undefined}
+        aria-label={interactive ? 'Choose a member' : undefined}
+      >
+        {MEMBERS.map((member, key) => {
+          const isActive = activeIndex === key;
+          return (
+            <motion.button
+              key={member.name}
+              ref={(node) => {
+                refs.current[key] = node;
+              }}
+              type="button"
+              tabIndex={interactive ? 0 : -1}
+              aria-label={interactive ? `Show ${member.name}` : undefined}
+              aria-pressed={interactive ? isActive : undefined}
+              onClick={onSelect ? () => onSelect(key) : undefined}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.1 + key * 0.08, ease: EASE }}
+              className={cn(
+                'h-[120px] w-24 shrink-0 snap-center overflow-hidden rounded-2xl bg-[#e8e8e8] transition-[opacity,box-shadow] duration-300 lg:h-[220px] lg:w-44',
+                interactive ? 'cursor-pointer' : 'cursor-default',
+                !interactive && key % 2 === 1 && 'lg:mt-8',
+                interactive &&
+                  (isActive
+                    ? 'opacity-100 ring-[3px] ring-[#4a89e8] ring-offset-2'
+                    : 'opacity-60 hover:opacity-100'),
+              )}
+            >
+              <Portrait member={member} />
+            </motion.button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function VariantA() {
-  const items = [...MEMBERS, ...MEMBERS];
   return (
     <ProofScreen>
-      <TickerStyles />
       <div className="flex flex-1 flex-col items-center gap-8 pt-4 pb-40 lg:justify-center lg:gap-10 lg:pt-0 lg:pb-32">
-        <div
-          aria-hidden
-          className="w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
-        >
-          <div
-            className="sp-anim flex w-max gap-4"
-            style={{ animation: 'sp-left 36s linear infinite' }}
-          >
-            {items.map((member, key) => (
-              <div
-                key={key}
-                className="h-[120px] w-24 shrink-0 overflow-hidden rounded-2xl bg-[#e8e8e8] lg:h-[200px] lg:w-40"
-              >
-                <Portrait member={member} />
-              </div>
-            ))}
-          </div>
-        </div>
+        <PhotoRow />
         <div className="flex w-full max-w-[560px] flex-col items-center gap-8 px-6">
           <Heading
             align="center"
@@ -190,38 +236,22 @@ export function VariantC() {
   const [paused, setPaused] = useState(false);
   const [index, setIndex] = useRotate(MEMBERS.length, 6000, paused);
   const member = MEMBERS[index];
-  const items = [...MEMBERS, ...MEMBERS];
 
   return (
     <ProofScreen>
-      <TickerStyles />
       <div className="flex flex-1 flex-col items-center gap-8 pt-4 pb-40 lg:justify-center lg:gap-10 lg:pt-0 lg:pb-32">
         <div
-          aria-hidden
-          className="w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+          className="w-full"
+          onPointerEnter={() => setPaused(true)}
+          onPointerLeave={() => setPaused(false)}
         >
-          <div
-            className="sp-anim flex w-max gap-4"
-            style={{ animation: 'sp-left 40s linear infinite' }}
-          >
-            {items.map((item, key) => (
-              <div
-                key={key}
-                className={cn(
-                  'h-[120px] w-24 shrink-0 overflow-hidden rounded-2xl bg-[#e8e8e8] lg:h-[200px] lg:w-40',
-                  key % 2 && 'lg:mt-6',
-                )}
-              >
-                <Portrait member={item} />
-              </div>
-            ))}
-          </div>
+          <PhotoRow activeIndex={index} onSelect={setIndex} />
         </div>
         <div className="px-6">
           <Heading align="center" />
         </div>
         <div
-          className="flex w-full max-w-[600px] flex-col items-center gap-4 px-6"
+          className="flex w-full max-w-[600px] px-6"
           onPointerEnter={() => setPaused(true)}
           onPointerLeave={() => setPaused(false)}
         >
@@ -230,25 +260,6 @@ export function VariantC() {
               <QuoteCard member={member} className="min-h-[200px]" />
             </motion.div>
           </AnimatePresence>
-          <div className="flex gap-2" role="group" aria-label="Choose a quote">
-            {MEMBERS.map((item, key) => (
-              <button
-                key={item.name}
-                type="button"
-                aria-label={`Show ${item.name}`}
-                aria-pressed={key === index}
-                onClick={() => setIndex(key)}
-                className="flex size-4 cursor-pointer items-center justify-center"
-              >
-                <span
-                  className={cn(
-                    'h-2 rounded-full transition-all duration-300',
-                    key === index ? 'w-6 bg-[#4a89e8]' : 'w-2 bg-[#c2c2c2]',
-                  )}
-                />
-              </button>
-            ))}
-          </div>
         </div>
       </div>
     </ProofScreen>
