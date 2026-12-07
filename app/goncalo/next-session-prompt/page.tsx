@@ -9,7 +9,10 @@ import { cn } from '@/design/utils';
 import { StatusBar } from '@/app/goncalo/discovery-home/parts';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState, type ReactNode } from 'react';
-import { promptCopy } from './copy';
+import { VariantSidebar } from '@/components/variant-sidebar';
+import { productLabel, promptCopy, type Product } from './copy';
+import sessionPelvic from './assets/session-pelvic.webp';
+import sideLunge from './assets/side-lunge.webp';
 import { ActivityCardPrompt } from './prompt-activity-card';
 import { ExerciseIntro, RepTracker } from './movement-assessment';
 import { RewardsScreen } from './rewards-screen';
@@ -41,11 +44,31 @@ function Placeholder({ title, onBack }: { title: string; onBack: () => void }) {
   );
 }
 
+const products: Product[] = ['thrive', 'bloom'];
+
 export default function NextSessionPrompt() {
-  return <Flow />;
+  return (
+    <VariantSidebar
+      title="Next Session Prompt"
+      author="Gonçalo"
+      groups={[
+        {
+          param: 'product',
+          title: 'Product',
+          options: products.map((id) => ({ id, label: productLabel[id] })),
+        },
+      ]}
+    >
+      {({ product }) => <Flow key={product} product={product as Product} />}
+    </VariantSidebar>
+  );
 }
 
-function Flow() {
+// Bloom's second session is a pelvic session with no pod, so there is no
+// movement assessment to lead into: "Start session" goes straight to a stub.
+const cardImage = { thrive: sideLunge.src, bloom: sessionPelvic.src };
+
+function Flow({ product }: { product: Product }) {
   const [screen, setScreen] = useState<Screen>('rewards');
 
   return (
@@ -63,12 +86,18 @@ function Flow() {
           className="flex min-h-0 flex-1 flex-col"
         >
           {screen === 'rewards' ? (
-            <RewardsScreen onContinue={() => setScreen('prompt')} />
+            <RewardsScreen
+              product={product}
+              onContinue={() => setScreen('prompt')}
+            />
           ) : null}
           {screen === 'prompt' ? (
             <ActivityCardPrompt
-              copy={promptCopy}
-              onStart={() => setScreen('exercise')}
+              copy={promptCopy[product]}
+              image={cardImage[product]}
+              onStart={() =>
+                setScreen(product === 'bloom' ? 'session' : 'exercise')
+              }
               onSkip={() => setScreen('home')}
             />
           ) : null}
@@ -89,7 +118,11 @@ function Flow() {
           ) : null}
           {screen === 'session' ? (
             <Placeholder
-              title="Movement assessment continues"
+              title={
+                product === 'bloom'
+                  ? 'Pelvic session'
+                  : 'Movement assessment continues'
+              }
               onBack={() => setScreen('prompt')}
             />
           ) : null}

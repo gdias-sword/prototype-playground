@@ -3,7 +3,6 @@
 import { Button } from '@/design/components/button';
 import { IconTimerClock } from '@/design/icons/timer-clock';
 import { motion } from 'motion/react';
-import sideLunge from './assets/side-lunge.webp';
 import type { PromptCopy } from './copy';
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -24,10 +23,12 @@ function Title({ title, highlight }: Pick<PromptCopy, 'title' | 'highlight'>) {
 
 export function ActivityCardPrompt({
   copy,
+  image,
   onStart,
   onSkip,
 }: {
   copy: PromptCopy;
+  image: string;
   onStart: () => void;
   onSkip: () => void;
 }) {
@@ -42,15 +43,17 @@ export function ActivityCardPrompt({
           className="relative isolate flex h-[380px] max-h-full flex-col justify-end overflow-hidden rounded-2xl px-4 pt-4 pb-6 text-white shadow-[0_3px_6px_0_rgb(13_13_13/0.05)]"
         >
           <img
-            src={sideLunge.src}
+            src={image}
             alt=""
             className="absolute inset-0 -z-1 size-full object-cover"
           />
           <div className="absolute inset-0 -z-1 bg-linear-to-b from-transparent from-30% via-black/15 via-50% to-gray-950" />
           <div className="flex flex-col gap-1">
-            <p className="text-title-small-strong tracking-normal">Session 2</p>
+            <p className="text-title-small-strong tracking-normal">
+              {copy.session}
+            </p>
             <p className="text-body-large-subtle flex items-center gap-1 leading-[22px]">
-              <IconTimerClock /> 15 min
+              <IconTimerClock /> {copy.duration}
             </p>
           </div>
         </motion.div>

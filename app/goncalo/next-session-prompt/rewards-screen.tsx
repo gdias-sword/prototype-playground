@@ -9,13 +9,44 @@ import { Check } from 'lucide-react';
 import block from './assets/block.webp';
 import fitbit from './assets/fitbit.webp';
 import kit from './assets/kit.webp';
+import bloomKit from '@/design/assets/kits/bloom-kit-box-pod.webp';
+import travelBag from '@/design/assets/kits/sword-travel-bag.webp';
+import fitbitAngled from '@/design/assets/devices/fitbit-front-left.webp';
+import type { Product } from './copy';
 
 const tile =
   'flex items-center gap-2 rounded-2xl py-2 pr-4 pl-2 shadow-[0_6px_17px_rgb(13_13_13/0.07)]';
 const thumb =
   'from-background-brand-faded flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br to-[#f5d9d9]';
 
-export function RewardsScreen({ onContinue }: { onContinue: () => void }) {
+// Thumbnails per product, from the shared design assets where they exist.
+const thumbs = {
+  thrive: {
+    kit: <img src={kit.src} alt="" className="size-full object-contain" />,
+    fitbit: <img src={fitbit.src} alt="" className="size-full object-cover" />,
+    extra: <img src={block.src} alt="" className="size-full object-cover" />,
+    extraLabel: 'Yoga block',
+  },
+  bloom: {
+    kit: <img src={bloomKit.src} alt="" className="size-full object-contain" />,
+    fitbit: (
+      <img src={fitbitAngled.src} alt="" className="size-full object-contain" />
+    ),
+    extra: (
+      <img src={travelBag.src} alt="" className="size-full object-cover" />
+    ),
+    extraLabel: 'Travel bag',
+  },
+} satisfies Record<Product, unknown>;
+
+export function RewardsScreen({
+  product,
+  onContinue,
+}: {
+  product: Product;
+  onContinue: () => void;
+}) {
+  const t = thumbs[product];
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="from-background-gradient-default-start via-background-gradient-default-center to-background-gradient-default-end pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-linear-to-br mask-[linear-gradient(to_bottom,black,transparent)] opacity-70" />
@@ -32,13 +63,7 @@ export function RewardsScreen({ onContinue }: { onContinue: () => void }) {
           </div>
           <div className="flex flex-col items-center gap-4 py-2">
             <div className={cn(tile, 'bg-background-brand-faded w-[264px]')}>
-              <div className={cn(thumb, 'size-12')}>
-                <img
-                  src={kit.src}
-                  alt=""
-                  className="size-full object-contain"
-                />
-              </div>
+              <div className={cn(thumb, 'size-12')}>{t.kit}</div>
               <div className="flex flex-col">
                 <span className="text-body-medium-default text-foreground-brand-default">
                   Unlocked
@@ -52,13 +77,7 @@ export function RewardsScreen({ onContinue }: { onContinue: () => void }) {
                 'w-[297px] border border-[#a6c9f8] bg-white shadow-[0_6px_8.5px_rgb(95_151_240/0.3)]',
               )}
             >
-              <div className={cn(thumb, 'size-[68px]')}>
-                <img
-                  src={fitbit.src}
-                  alt=""
-                  className="size-full object-cover"
-                />
-              </div>
+              <div className={cn(thumb, 'size-[68px]')}>{t.fitbit}</div>
               <div className="flex flex-1 flex-col">
                 <div className="flex items-start justify-between">
                   <span className="text-body-medium-default text-foreground-brand-default">
@@ -72,18 +91,12 @@ export function RewardsScreen({ onContinue }: { onContinue: () => void }) {
               </div>
             </div>
             <div className={cn(tile, 'w-[264px] bg-white')}>
-              <div className={cn(thumb, 'size-12')}>
-                <img
-                  src={block.src}
-                  alt=""
-                  className="size-full object-cover"
-                />
-              </div>
+              <div className={cn(thumb, 'size-12')}>{t.extra}</div>
               <div className="flex flex-col">
                 <span className="text-body-medium-default text-foreground-brand-default">
                   8 more sessions
                 </span>
-                <span className="text-body-large-default">Yoga block</span>
+                <span className="text-body-large-default">{t.extraLabel}</span>
               </div>
             </div>
           </div>
