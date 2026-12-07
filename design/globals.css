@@ -143,8 +143,6 @@
       --color-background-gradient-default-start: var(--color-blue-200);
       --color-background-gradient-default-center: var(--color-lilac-200);
       --color-background-gradient-default-end: var(--color-red-200);
-      --color-background-gradient-default-start: var(--color-blue-200);
-      --color-background-gradient-default-end: var(--color-red-300);
       --color-foreground-neutral-default: var(--color-gray-900);
       --color-foreground-neutral-faded: var(--color-gray-600);
       --color-foreground-neutral-subtle: var(--color-gray-700);
@@ -183,8 +181,6 @@
       --color-background-gradient-default-start: var(--color-blue-200);
       --color-background-gradient-default-center: var(--color-lilac-200);
       --color-background-gradient-default-end: var(--color-red-200);
-      --color-background-gradient-default-start: var(--color-blue-200);
-      --color-background-gradient-default-end: var(--color-red-300);
       --color-foreground-neutral-default: var(--color-gray-900);
       --color-foreground-neutral-faded: var(--color-gray-600);
       --color-foreground-neutral-subtle: var(--color-gray-700);
@@ -224,12 +220,6 @@
   );
   --color-background-gradient-default-center: var(
     --color-background-gradient-default-center
-  );
-  --color-background-gradient-default-end: var(
-    --color-background-gradient-default-end
-  );
-  --color-background-gradient-default-start: var(
-    --color-background-gradient-default-start
   );
   --color-background-gradient-default-end: var(
     --color-background-gradient-default-end
