@@ -11,9 +11,9 @@ import {
 } from './variants';
 
 const VARIANTS = {
-  A: { label: 'Ticker (current)', Component: VariantA },
+  A: { label: 'Photo strip', Component: VariantA },
   B: { label: 'Photo is the speaker', Component: VariantB },
-  C: { label: 'Centered strip', Component: VariantC },
+  C: { label: 'Strip picks the quote', Component: VariantC },
   D: { label: 'Bento, tap to feature', Component: VariantD },
   E: { label: 'Stories', Component: VariantE },
   F: { label: 'The number, then the faces', Component: VariantF },
