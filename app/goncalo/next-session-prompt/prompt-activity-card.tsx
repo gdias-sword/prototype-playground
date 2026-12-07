@@ -33,7 +33,7 @@ export function ActivityCardPrompt({
 }) {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div className="from-background-brand-faded/80 to-background-neutral-default pointer-events-none absolute inset-x-0 -top-12 h-[420px] bg-gradient-to-b" />
+      <div className="from-background-gradient-default-start to-background-gradient-default-end pointer-events-none absolute inset-x-0 -top-12 h-[420px] bg-linear-to-br mask-[linear-gradient(to_bottom,black,transparent)] opacity-70" />
       <div className="relative flex min-h-0 flex-1 flex-col justify-center px-4 pt-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.97 }}
@@ -63,7 +63,7 @@ export function ActivityCardPrompt({
           {copy.body}
         </p>
       </div>
-      <div className="relative flex flex-col gap-1 px-4 pt-6 pb-6">
+      <div className="relative flex flex-col gap-2 px-4 pt-6 pb-6">
         <Button size="large" className="w-full" onClick={onStart}>
           {copy.primaryAction}
         </Button>
