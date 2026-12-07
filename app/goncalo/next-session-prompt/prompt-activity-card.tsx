@@ -14,7 +14,7 @@ function Title({ title, highlight }: Pick<PromptCopy, 'title' | 'highlight'>) {
   return (
     <>
       {before}
-      <span className="bg-linear-[163deg] from-[#ff7e7e] via-[#be95e5] to-[#4a89e8] bg-clip-text text-transparent">
+      <span className="from-foreground-gradient-default-start via-foreground-gradient-default-center to-foreground-gradient-default-end bg-linear-to-br bg-clip-text text-transparent">
         {highlight}
       </span>
       {after}
@@ -59,7 +59,7 @@ export function ActivityCardPrompt({
         <h1 className="text-foreground-neutral-default text-[24px] leading-[30px] font-semibold">
           <Title title={copy.title} highlight={copy.highlight} />
         </h1>
-        <p className="text-body-medium-default text-foreground-neutral-faded">
+        <p className="text-body-large-default text-foreground-neutral-faded">
           {copy.body}
         </p>
       </div>

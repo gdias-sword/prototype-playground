@@ -135,6 +135,7 @@
       --color-background-neutral-subtle: var(--color-gray-100);
       --color-background-neutral-strong: var(--color-gray-300);
       --color-background-neutral-inverse: var(--color-gray-950);
+      --color-background-positive-default: var(--color-green-800);
       --color-background-brand-default: var(--color-product-500);
       --color-background-brand-faded: var(--color-product-200);
       --color-background-brand-subtle: var(--color-product-300);
@@ -144,17 +145,19 @@
       --color-foreground-neutral-subtle: var(--color-gray-700);
       --color-foreground-neutral-strong: var(--color-gray-800);
       --color-foreground-neutral-inverse: var(--color-gray-50);
+      --color-foreground-positive-default: var(--color-green-800);
+      --color-foreground-negative-default: var(--color-red-700);
       --color-foreground-brand-default: var(--color-product-500);
       --color-foreground-brand-faded: var(--color-product-200);
       --color-foreground-brand-subtle: var(--color-product-300);
       --color-foreground-brand-strong: var(--color-product-400);
+      --color-foreground-gradient-default-start: var(--color-red-500);
+      --color-foreground-gradient-default-center: var(--color-lilac-400);
+      --color-foreground-gradient-default-end: var(--color-blue-500);
       --color-border-neutral-default: var(--color-gray-300);
       --color-border-neutral-faded: var(--color-gray-100);
       --color-border-neutral-subtle: var(--color-gray-200);
       --color-border-neutral-strong: var(--color-gray-400);
-      --color-foreground-negative-default: var(--color-red-700);
-      --color-foreground-positive-default: var(--color-green-800);
-      --color-background-positive-default: var(--color-green-800);
     }
   }
 
@@ -167,6 +170,7 @@
       --color-background-neutral-subtle: var(--color-gray-100);
       --color-background-neutral-strong: var(--color-gray-300);
       --color-background-neutral-inverse: var(--color-gray-950);
+      --color-background-positive-default: var(--color-green-800);
       --color-background-brand-default: var(--color-product-500);
       --color-background-brand-faded: var(--color-product-200);
       --color-background-brand-subtle: var(--color-product-300);
@@ -176,17 +180,19 @@
       --color-foreground-neutral-subtle: var(--color-gray-700);
       --color-foreground-neutral-strong: var(--color-gray-800);
       --color-foreground-neutral-inverse: var(--color-gray-50);
+      --color-foreground-positive-default: var(--color-green-800);
+      --color-foreground-negative-default: var(--color-red-700);
       --color-foreground-brand-default: var(--color-product-500);
       --color-foreground-brand-faded: var(--color-product-200);
       --color-foreground-brand-subtle: var(--color-product-300);
       --color-foreground-brand-strong: var(--color-product-400);
+      --color-foreground-gradient-default-start: var(--color-red-500);
+      --color-foreground-gradient-default-center: var(--color-lilac-400);
+      --color-foreground-gradient-default-end: var(--color-blue-500);
       --color-border-neutral-default: var(--color-gray-300);
       --color-border-neutral-faded: var(--color-gray-100);
       --color-border-neutral-subtle: var(--color-gray-200);
       --color-border-neutral-strong: var(--color-gray-400);
-      --color-foreground-negative-default: var(--color-red-700);
-      --color-foreground-positive-default: var(--color-green-800);
-      --color-background-positive-default: var(--color-green-800);
     }
   }
 }
@@ -198,6 +204,7 @@
   --color-background-neutral-subtle: var(--color-background-neutral-subtle);
   --color-background-neutral-strong: var(--color-background-neutral-strong);
   --color-background-neutral-inverse: var(--color-background-neutral-inverse);
+  --color-background-positive-default: var(--color-background-positive-default);
   --color-background-brand-default: var(--color-background-brand-default);
   --color-background-brand-faded: var(--color-background-brand-faded);
   --color-background-brand-subtle: var(--color-background-brand-subtle);
@@ -207,17 +214,25 @@
   --color-foreground-neutral-subtle: var(--color-foreground-neutral-subtle);
   --color-foreground-neutral-strong: var(--color-foreground-neutral-strong);
   --color-foreground-neutral-inverse: var(--color-foreground-neutral-inverse);
+  --color-foreground-positive-default: var(--color-foreground-positive-default);
+  --color-foreground-negative-default: var(--color-foreground-negative-default);
   --color-foreground-brand-default: var(--color-foreground-brand-default);
   --color-foreground-brand-faded: var(--color-foreground-brand-faded);
   --color-foreground-brand-subtle: var(--color-foreground-brand-subtle);
   --color-foreground-brand-strong: var(--color-foreground-brand-strong);
+  --color-foreground-gradient-default-start: var(
+    --color-foreground-gradient-default-start
+  );
+  --color-foreground-gradient-default-center: var(
+    --color-foreground-gradient-default-center
+  );
+  --color-foreground-gradient-default-end: var(
+    --color-foreground-gradient-default-end
+  );
   --color-border-neutral-default: var(--color-border-neutral-default);
   --color-border-neutral-faded: var(--color-border-neutral-faded);
   --color-border-neutral-subtle: var(--color-border-neutral-subtle);
   --color-border-neutral-strong: var(--color-border-neutral-strong);
-  --color-foreground-negative-default: var(--color-foreground-negative-default);
-  --color-foreground-positive-default: var(--color-foreground-positive-default);
-  --color-background-positive-default: var(--color-background-positive-default);
 
   --font-sans: var(--font-figtree), ui-sans-serif;
   --font-serif: var(--font-lora), ui-serif;
