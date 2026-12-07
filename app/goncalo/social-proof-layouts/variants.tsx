@@ -1,7 +1,6 @@
 'use client';
 
 import { cn } from '@/design/utils';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   animate,
   AnimatePresence,
@@ -91,77 +90,37 @@ function TickerStyles() {
 /* A — Ticker (the current design, rebuilt)                            */
 /* ------------------------------------------------------------------ */
 
-const COLUMNS = [
-  [0, 1, 2, 3, 4],
-  [2, 3, 4, 0, 1],
-  [4, 0, 1, 2, 3],
-];
-
-function VerticalColumn({
-  order,
-  reverse,
-  duration,
-  offset,
-}: {
-  order: number[];
-  reverse?: boolean;
-  duration: number;
-  offset: string;
-}) {
-  const items = [...order, ...order];
-  return (
-    <div
-      className="sp-anim flex flex-col gap-4"
-      style={{
-        animation: `${reverse ? 'sp-down' : 'sp-up'} ${duration}s linear infinite`,
-        animationDelay: offset,
-      }}
-    >
-      {items.map((index, key) => (
-        <div
-          key={key}
-          className="aspect-[143/178] w-full shrink-0 overflow-hidden rounded-2xl bg-[#e8e8e8]"
-        >
-          <Portrait member={MEMBERS[index]} />
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function VariantA() {
   const items = [...MEMBERS, ...MEMBERS];
   return (
     <ProofScreen>
       <TickerStyles />
-      <div className="mx-auto flex w-full max-w-[960px] flex-1 flex-col gap-8 pt-4 pb-40 lg:grid lg:grid-cols-2 lg:items-center lg:gap-10 lg:px-6 lg:pt-0 lg:pb-32">
-        {/* Mobile: one horizontal row above the copy */}
-        <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] lg:hidden">
+      <div className="flex flex-1 flex-col items-center gap-8 pt-4 pb-40 lg:justify-center lg:gap-10 lg:pt-0 lg:pb-32">
+        <div
+          aria-hidden
+          className="w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+        >
           <div
             className="sp-anim flex w-max gap-4"
-            style={{ animation: 'sp-left 28s linear infinite' }}
+            style={{ animation: 'sp-left 36s linear infinite' }}
           >
             {items.map((member, key) => (
               <div
                 key={key}
-                className="h-[120px] w-24 shrink-0 overflow-hidden rounded-2xl bg-[#e8e8e8]"
+                className="h-[120px] w-24 shrink-0 overflow-hidden rounded-2xl bg-[#e8e8e8] lg:h-[200px] lg:w-40"
               >
                 <Portrait member={member} />
               </div>
             ))}
           </div>
         </div>
-        <div className="flex flex-col gap-8 px-6 lg:px-0">
-          <Heading />
-          <QuoteCard member={MEMBERS[0]} />
-        </div>
-        <div
-          aria-hidden
-          className="hidden h-[512px] grid-cols-3 gap-4 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)] lg:grid"
-        >
-          <VerticalColumn order={COLUMNS[0]} duration={44} offset="-6s" />
-          <VerticalColumn order={COLUMNS[1]} duration={52} offset="-20s" reverse />
-          <VerticalColumn order={COLUMNS[2]} duration={48} offset="-34s" />
+        <div className="flex w-full max-w-[560px] flex-col items-center gap-8 px-6">
+          <Heading
+            align="center"
+            title="1M+ people are feeling better"
+            description="People of every age, body, and background have found relief with Sword."
+          />
+          <QuoteCard member={MEMBERS[0]} className="w-full" />
         </div>
       </div>
     </ProofScreen>
@@ -224,112 +183,10 @@ export function VariantB() {
 }
 
 /* ------------------------------------------------------------------ */
-/* C — Quote deck                                                      */
+/* C — Centered strip with a rotating quote                            */
 /* ------------------------------------------------------------------ */
 
 export function VariantC() {
-  const [order, setOrder] = useState(() => MEMBERS.map((_, key) => key));
-  const top = order[0];
-
-  function next() {
-    setOrder(([first, ...rest]) => [...rest, first]);
-  }
-  function previous() {
-    setOrder((current) => [current[current.length - 1], ...current.slice(0, -1)]);
-  }
-
-  return (
-    <ProofScreen>
-      <div className="mx-auto flex w-full max-w-[960px] flex-1 flex-col items-center gap-8 px-6 pt-4 pb-40 lg:justify-center lg:gap-10 lg:pt-0 lg:pb-32">
-        <Heading align="center" />
-        <div className="relative h-[430px] w-full max-w-[340px] lg:h-[400px] lg:max-w-[560px]">
-          {MEMBERS.map((member, key) => {
-            const position = order.indexOf(key);
-            const isTop = position === 0;
-            return (
-              <motion.figure
-                key={member.name}
-                className={cn(
-                  'absolute inset-0 flex flex-col overflow-hidden rounded-3xl border border-[#d6d6dc] bg-white shadow-[0_12px_32px_rgba(13,13,13,0.08)] lg:flex-row',
-                  isTop && 'cursor-grab active:cursor-grabbing',
-                )}
-                style={{ zIndex: MEMBERS.length - position }}
-                animate={{
-                  x: 0,
-                  y: Math.min(position, 3) * 26,
-                  scale: 1 - Math.min(position, 3) * 0.05,
-                  opacity: position > 2 ? 0 : 1,
-                  rotate: isTop ? 0 : (position % 2 ? 1 : -1) * 1.5,
-                }}
-                transition={{ duration: 0.4, ease: EASE }}
-                drag={isTop ? 'x' : false}
-                dragSnapToOrigin
-                dragElastic={0.6}
-                onDragEnd={(_, info) => {
-                  if (Math.abs(info.offset.x) > 90) {
-                    if (info.offset.x < 0) next();
-                    else previous();
-                  }
-                }}
-              >
-                <div className="h-[200px] shrink-0 lg:h-auto lg:w-[220px]">
-                  <Portrait member={member} />
-                </div>
-                <div className="flex flex-1 flex-col justify-between gap-4 p-5 lg:p-6">
-                  <div className="flex flex-col gap-2">
-                    <QuoteMark className="size-7" />
-                    <blockquote className="text-[15px] leading-[22px] tracking-[0.2px]">
-                      {member.quote}
-                    </blockquote>
-                  </div>
-                  <figcaption className="text-[14px] leading-5">
-                    <span className="font-semibold">{member.name}</span>
-                    <span className="text-[#6b6b6b]"> · {member.role}</span>
-                  </figcaption>
-                </div>
-              </motion.figure>
-            );
-          })}
-        </div>
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            aria-label="Previous story"
-            onClick={previous}
-            className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-white/80 ring-1 ring-[#d6d6dc] hover:bg-white"
-          >
-            <ChevronLeft className="size-5" strokeWidth={1.75} />
-          </button>
-          <div className="flex gap-2" aria-hidden>
-            {MEMBERS.map((member, key) => (
-              <span
-                key={member.name}
-                className={cn(
-                  'h-2 rounded-full transition-all duration-300',
-                  key === top ? 'w-6 bg-[#4a89e8]' : 'w-2 bg-[#c2c2c2]',
-                )}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            aria-label="Next story"
-            onClick={next}
-            className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-white/80 ring-1 ring-[#d6d6dc] hover:bg-white"
-          >
-            <ChevronRight className="size-5" strokeWidth={1.75} />
-          </button>
-        </div>
-      </div>
-    </ProofScreen>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* D — Centered strip with a rotating quote                            */
-/* ------------------------------------------------------------------ */
-
-export function VariantD() {
   const [paused, setPaused] = useState(false);
   const [index, setIndex] = useRotate(MEMBERS.length, 6000, paused);
   const member = MEMBERS[index];
@@ -399,10 +256,10 @@ export function VariantD() {
 }
 
 /* ------------------------------------------------------------------ */
-/* E — Bento, tap a face to feature it                                 */
+/* D — Bento, tap a face to feature it                                 */
 /* ------------------------------------------------------------------ */
 
-export function VariantE() {
+export function VariantD() {
   const [order, setOrder] = useState(() => MEMBERS.map((_, key) => key));
   const hero = MEMBERS[order[0]];
 
@@ -459,10 +316,10 @@ export function VariantE() {
 }
 
 /* ------------------------------------------------------------------ */
-/* F — Stories                                                         */
+/* E — Stories                                                         */
 /* ------------------------------------------------------------------ */
 
-export function VariantF() {
+export function VariantE() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const member = MEMBERS[index];
@@ -556,7 +413,7 @@ export function VariantF() {
 }
 
 /* ------------------------------------------------------------------ */
-/* G — The number, then the faces                                      */
+/* F — The number, then the faces                                      */
 /* ------------------------------------------------------------------ */
 
 function CountUp() {
@@ -583,7 +440,7 @@ function CountUp() {
   );
 }
 
-export function VariantG() {
+export function VariantF() {
   const [selected, setSelected] = useState<number | null>(null);
   const [auto, setAuto] = useRotate(MEMBERS.length, 7000, selected !== null);
   const index = selected ?? auto;

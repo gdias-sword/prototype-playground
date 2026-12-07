@@ -125,9 +125,13 @@ export function Split({
 export function Heading({
   align = 'start',
   className,
+  title = HEADLINE,
+  description = SUBLINE,
 }: {
   align?: 'start' | 'center';
   className?: string;
+  title?: string;
+  description?: string;
 }) {
   return (
     <div
@@ -138,9 +142,11 @@ export function Heading({
       )}
     >
       <h1 className="font-serif text-[32px] leading-[1.1] tracking-[-0.5px] lg:text-[48px]">
-        {HEADLINE}
+        {title}
       </h1>
-      <p className="text-[16px] leading-[22px] tracking-[0.2px]">{SUBLINE}</p>
+      <p className="text-[16px] leading-[22px] tracking-[0.2px]">
+        {description}
+      </p>
     </div>
   );
 }

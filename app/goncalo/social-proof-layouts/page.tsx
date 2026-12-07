@@ -8,17 +8,15 @@ import {
   VariantD,
   VariantE,
   VariantF,
-  VariantG,
 } from './variants';
 
 const VARIANTS = {
   A: { label: 'Ticker (current)', Component: VariantA },
   B: { label: 'Photo is the speaker', Component: VariantB },
-  C: { label: 'Quote deck', Component: VariantC },
-  D: { label: 'Centered strip', Component: VariantD },
-  E: { label: 'Bento, tap to feature', Component: VariantE },
-  F: { label: 'Stories', Component: VariantF },
-  G: { label: 'The number, then the faces', Component: VariantG },
+  C: { label: 'Centered strip', Component: VariantC },
+  D: { label: 'Bento, tap to feature', Component: VariantD },
+  E: { label: 'Stories', Component: VariantE },
+  F: { label: 'The number, then the faces', Component: VariantF },
 } as const;
 
 type VariantId = keyof typeof VARIANTS;
