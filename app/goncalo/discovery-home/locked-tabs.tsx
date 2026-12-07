@@ -15,12 +15,13 @@ import { IconCalories } from '@/design/icons/calories';
 import { IconCheck } from '@/design/icons/check';
 import { IconMagicStars } from '@/design/icons/magic-stars';
 import { IconTrophy } from '@/design/icons/trophy';
+import { Button } from '@/design/components/button';
 import { cn } from '@/design/utils';
 import conditionBack from './assets/condition-back.webp';
 import conditionKnee from './assets/condition-knee.webp';
 import ptIntro from './assets/pt-intro.webp';
 import sessionCard from './assets/session-card.webp';
-import { member, therapist, type Tab } from './parts';
+import { member, therapist, type Tab, useDiscovery } from './parts';
 
 const screens: Record<
   Exclude<Tab, 'home'>,
@@ -51,6 +52,7 @@ const screens: Record<
 export function LockedTab({ tab }: { tab: Exclude<Tab, 'home'> }) {
   const screen = screens[tab];
   const isReducedMotion = useReducedMotion();
+  const { startAssessment } = useDiscovery();
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
@@ -92,6 +94,9 @@ export function LockedTab({ tab }: { tab: Exclude<Tab, 'home'> }) {
             {screen.detail}
           </p>
         </div>
+        <Button size="large" onClick={startAssessment}>
+          Complete assessment
+        </Button>
       </motion.div>
     </div>
   );
