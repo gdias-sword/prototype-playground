@@ -18,7 +18,7 @@ const thumb =
 export function RewardsScreen({ onContinue }: { onContinue: () => void }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="from-background-brand-faded/80 to-background-neutral-default pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-gradient-to-b" />
+      <div className="from-background-gradient-default-start via-background-gradient-default-center to-background-gradient-default-end pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-linear-to-br mask-[linear-gradient(to_bottom,black,transparent)] opacity-70" />
       <div className="relative flex flex-1 items-center justify-center pb-12">
         <div className="flex gap-2">
           <div className="flex w-8 flex-col items-center gap-1 self-stretch">
