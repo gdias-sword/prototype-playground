@@ -1,0 +1,2555 @@
+'use client';
+
+import backPhoto from '@/design/assets/conditions/back.webp';
+import neckPhoto from '@/design/assets/conditions/neck.webp';
+import kneeRaiseHomePhoto from './assets/knee-raise-home.webp';
+import repFeedbackPhoto from './assets/rep-feedback.webp';
+import kitPhoto from '@/design/assets/kits/sword-welcome-kit-box.webp';
+import alexPhoto from '@/design/assets/specialists/alex-bevacqua.webp';
+import elizabethPhoto from '@/design/assets/specialists/elizabeth-harris.webp';
+import havenPhoto from '@/design/assets/specialists/haven-lineberry.webp';
+import juliePhoto from '@/design/assets/specialists/julie-scott.webp';
+import mayaPhoto from '@/design/assets/specialists/maya-deon.webp';
+import { TextField } from '@/design/blueprints/enrollment/fields';
+import {
+  assetSrc,
+  Container,
+  SubHeader,
+} from '@/design/blueprints/enrollment/shell';
+import { SwordLogo } from '@/design/assets/logos/sword';
+import { IconCheck } from '@/design/icons/check';
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/design/components/drawer';
+import { cn } from '@/design/utils';
+import {
+  Activity,
+  Ban,
+  Check,
+  SlidersHorizontal,
+  type LucideIcon,
+  CalendarDays,
+  Mail,
+  Video,
+  House,
+  Menu,
+  MessageCircle,
+  Package,
+  QrCode,
+  Smartphone,
+  Stethoscope,
+  Flame,
+  ShieldCheck,
+  CircleCheck,
+  Footprints,
+} from 'lucide-react';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  ALSO,
+  STRUGGLES,
+  SURGERIES,
+  AREAS,
+  GENDERS,
+  healthFlags,
+  MINDSET_REPLY,
+  QUESTION_OPTIONS,
+  REASONS,
+  SECTION_NAMES,
+  SIDED_AREAS,
+  SURGERY_TYPES_BACK,
+  SURGERY_TYPES_JOINT,
+  TRIED_INFO,
+  WANT_BACK,
+  WHEN_PAIN,
+  WHEN_SURGERY,
+  TIME_OF_DAY,
+  WHEN_TEXT,
+  type Option,
+} from './content';
+import {
+  AreaCard,
+  BackButton,
+  Card,
+  ChoiceCard,
+  Chip,
+  Consent,
+  Eyebrow,
+  FeatureList,
+  Footer,
+  Hero,
+  IconBadge,
+  Insight,
+  Scale,
+  SectionProgress,
+  AnalyzingScreen,
+  ClinicianNote,
+  Milestones,
+  DateField,
+  EndScreen,
+  GoalTile,
+  StateSelect,
+  TimeTile,
+  TodayToGoal,
+  QuoteCarousel,
+  Tile,
+} from './parts';
+
+type Answers = Record<string, string | string[] | undefined>;
+
+const EASE = [0.4, 0.8, 0.2, 1] as const;
+
+// Same entrance as the design system's Container.
+function rise(delay: number) {
+  return {
+    initial: { opacity: 0, y: 40 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.8, delay, ease: EASE },
+  };
+}
+/** Screens shown without the progress bar (info, loaders, results). */
+const NO_BAR = new Set([
+  'callBooked',
+  'gender',
+  'digitalPT',
+  'digitalInfo',
+  'reasonInfo',
+  'areaInfo',
+  'triedInfo',
+  'ptInfo',
+  'consistencyInfo',
+  'gotYou',
+  'loader1',
+  'summary',
+  'projection',
+  'okay',
+  'loader2',
+  'email',
+  'eligibility',
+  'covered',
+  'account',
+  'end',
+  'stop',
+]);
+
+function isRedFlagged(a: Answers, flags: string[]) {
+  const limits = (a.limitations as string[] | undefined) ?? [];
+  return (
+    flags.length > 0 || limits.includes('falls') || limits.includes('condition')
+  );
+}
+
+function buildFlow(
+  a: Answers,
+  pain: number,
+  surgeryChance: number,
+  flags: string[],
+) {
+  const reason = a.reason as string | undefined;
+  const limits = (a.limitations as string[] | undefined) ?? [];
+  const hasPain = reason !== 'stronger' || a.painYN === 'yes';
+  const isFlagged = isRedFlagged(a, flags);
+  const moves = ((a.movements as string[] | undefined) ?? []).filter(
+    (m) => m !== 'none',
+  );
+  // Goals: what they struggle with most (clinical, back only), then what they want back.
+  const goalsStart = STRUGGLES[a.area as string]
+    ? [
+        'struggles',
+        ...(((a.struggles as string[] | undefined) ?? []).length
+          ? ['bother']
+          : []),
+      ]
+    : [];
+  // Version 1 covers all four use cases; version 2 (default) is pain only.
+  const isAllCases = a.version === 'all';
+  const sections: string[][] = [
+    [
+      ...(isAllCases ? ['reason', 'reasonInfo', 'also'] : []),
+      'area',
+      ...(SIDED_AREAS.includes(a.area as string) ? ['side'] : []),
+      ...(a.area === 'back' ? ['where'] : []),
+      ...(reason === 'surgery' ? ['surgeryType'] : []),
+      ...(reason !== 'stronger' ? ['when'] : []),
+      ...(reason === 'surgery' || reason === 'injury' ? ['restrictions'] : []),
+      ...(reason === 'stronger' ? ['painYN', 'pastEvent'] : []),
+      ...(hasPain ? ['pain'] : []),
+      'surgeryChance',
+      ...(surgeryChance >= 20 ? ['surgeryPlanned'] : []),
+      'tried',
+      // Nothing tried yet: no reassurance screen needed.
+      ...(((a.tried as string[] | undefined) ?? []).some(
+        (id) => id !== 'nothing',
+      )
+        ? ['triedInfo']
+        : []),
+    ],
+    [
+      'activity',
+      'timeOfDay',
+      'consistencyInfo',
+      'movements',
+      // Skip the cause when they already told us (recovering from surgery or an injury).
+      ...(moves.length && reason !== 'surgery' && reason !== 'injury'
+        ? ['movementCause']
+        : []),
+      ...(moves.length && a.movementCause === 'surgery'
+        ? ['surgeryDetails']
+        : []),
+      'limitations',
+      'healthFlags',
+      ...(isFlagged || moves.length || limits.some((l) => l !== 'none')
+        ? ['gotYou']
+        : []),
+      ...(isFlagged ? ['clearance'] : []),
+    ],
+    [...goalsStart, 'wantBack', 'mindset'],
+  ];
+  void pain;
+  const flow = [
+    'gender',
+    'digitalPT',
+    'digitalInfo',
+    ...sections[0],
+    ...sections[1],
+    // Goals come before the results, so the results can show where they want to be.
+    ...goalsStart,
+    'wantBack',
+    // Mindset sits with the goals; its reassurance shows on the same screen.
+    'mindset',
+    'loader1',
+    'summary',
+    'projection',
+    'email',
+    'eligibility',
+    'covered',
+    'account',
+    'end',
+  ];
+  return { flow, sections };
+}
+
+// Prototype-only: the menu lists every screen so reviewers can jump straight to it.
+const JUMP_GROUPS: [string, [string, string][]][] = [
+  [
+    'Intro',
+    [
+      ['gender', 'Landing'],
+      ['digitalPT', 'Tried digital PT?'],
+      ['digitalInfo', 'Physical therapy that fits your life'],
+      ['reason', 'What brought you here?'],
+      ['reasonInfo', 'Reason reassurance'],
+      ['also', 'What else to achieve?'],
+    ],
+  ],
+  [
+    'Your pain',
+    [
+      ['area', 'Where do you feel pain?'],
+      ['side', 'Which side hurts more?'],
+      ['where', 'Where does your back hurt most?'],
+      ['surgeryType', 'Type of surgery'],
+      ['when', 'When did your pain start?'],
+      ['restrictions', 'Restrictions'],
+      ['painYN', 'Any pain now?'],
+      ['pastEvent', 'Past event'],
+      ['pain', 'Pain intensity'],
+      ['surgeryChance', 'Chance of surgery'],
+      ['surgeryPlanned', 'Surgery planned?'],
+      ['tried', 'What have you tried?'],
+      ['triedInfo', 'What you tried: reassurance'],
+    ],
+  ],
+  [
+    'About you',
+    [
+      ['activity', 'How active are you?'],
+      ['timeOfDay', 'Best time for sessions'],
+      ['consistencyInfo', 'Consistency info'],
+      ['movements', 'Movements to avoid'],
+      ['movementCause', 'How the limitation started'],
+      ['surgeryDetails', 'Surgery details'],
+      ['limitations', 'Limits to exercise'],
+      ['healthFlags', 'Health flags'],
+      ['gotYou', 'We got you'],
+      ['clearance', 'Doctor clearance'],
+    ],
+  ],
+  [
+    'Goals',
+    [
+      ['struggles', 'Struggling with most'],
+      ['bother', 'How much it bothers you'],
+      ['wantBack', 'What you want back'],
+      ['mindset', 'Mindset'],
+    ],
+  ],
+  [
+    'Results',
+    [
+      ['loader1', 'Analyzing your answers'],
+      ['summary', 'Your results'],
+      ['projection', 'Your plan'],
+    ],
+  ],
+  [
+    'Sign up',
+    [
+      ['email', 'Email'],
+      ['eligibility', 'Eligibility'],
+      ['covered', 'You’re covered'],
+      ['account', 'Create account'],
+      ['end', 'End'],
+      ['callBooked', 'End: call booked'],
+      ['stop', 'Stop: workers’ comp'],
+    ],
+  ],
+];
+const JUMP_ORDER = JUMP_GROUPS.flatMap(([, items]) => items.map(([id]) => id));
+
+export default function ThriveEnrollment() {
+  const [current, setCurrent] = useState('gender');
+  const [history, setHistory] = useState<string[]>([]);
+  const [answers, setAnswers] = useState<Answers>({});
+  const [pain, setPain] = useState(0);
+  const [surgeryChance, setSurgeryChance] = useState(0);
+  // Sliders: 'moving' while dragging, 'set' once released. Missing = untouched.
+  // True while a tap auto-advances, so Continue doesn't flash on a first answer.
+  const [isAdvancing, setIsAdvancing] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [sliders, setSliders] = useState<Record<string, 'moving' | 'set'>>({});
+  const [flags, setFlags] = useState<string[]>([]);
+  const [firstName, setFirstName] = useState('');
+  const [email, setEmail] = useState('');
+  const [conditionName, setConditionName] = useState('');
+  // What members type under "Something else"; Continue waits for it.
+  const [writeIns, setWriteIns] = useState<Record<string, string>>({});
+  const writeIn = (key: string) => ({
+    value: writeIns[key] ?? '',
+    onChange: (event: { target: { value: string } }) =>
+      setWriteIns((all) => ({ ...all, [key]: event.target.value })),
+  });
+  const isBlank = (key: string) => !(writeIns[key] ?? '').trim();
+  const [consents, setConsents] = useState<Record<string, boolean>>({});
+  const [load, setLoad] = useState(0);
+  const [slot, setSlot] = useState('');
+  const [callDay, setCallDay] = useState(0);
+  const [bother, setBother] = useState<Record<string, number>>({});
+
+  const { flow, sections } = buildFlow(answers, pain, surgeryChance, flags);
+  // The jump menu assumes the back (v1), like jumpTo does.
+  const menuFlow = buildFlow(
+    { area: 'back', ...answers },
+    pain,
+    surgeryChance,
+    flags,
+  ).flow;
+  const isFlagged = isRedFlagged(answers, flags);
+  const reason = (answers.reason as string) ?? 'chronic';
+  const areaItem = AREAS.find((item) => item.id === answers.area) ?? AREAS[4];
+  const side =
+    SIDED_AREAS.includes(areaItem.id) &&
+    (answers.side === 'left' || answers.side === 'right')
+      ? `${answers.side} `
+      : '';
+  const areaName =
+    areaItem.id === 'back' && answers.where
+      ? answers.where === 'upper'
+        ? 'upper back'
+        : 'lower back'
+      : `${side}${areaItem.name}`;
+
+  // Progress bar: only question screens count; info screens hide the bar.
+  const barSections = sections.map((list) =>
+    list.filter((id) => !NO_BAR.has(id)),
+  );
+  const section = barSections.findIndex((list) => list.includes(current));
+  const step = section >= 0 ? barSections[section].indexOf(current) : 0;
+  const hasProgress = section >= 0;
+  const canGoBack =
+    history.length > 0 &&
+    !['loader1', 'loader2', 'end', 'callBooked'].includes(current);
+
+  function goTo(id: string) {
+    setHistory((value) => [...value, current]);
+    setCurrent(id);
+  }
+
+  // Prototype: switch between version 1 (all use cases) and 2 (pain only), and restart.
+  function switchVersion(version: 'all' | 'pain') {
+    const url = new URL(window.location.href);
+    if (version === 'all') url.searchParams.set('version', 'all');
+    else url.searchParams.delete('version');
+    window.history.replaceState(null, '', url);
+    setAnswers(version === 'all' ? { version: 'all' } : {});
+    setHistory([]);
+    setCurrent('gender');
+    setIsMenuOpen(false);
+  }
+
+  // Open version 1 straight from a link: ?version=all
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('version') === 'all')
+      setAnswers((value) => ({ ...value, version: 'all' }));
+  }, []);
+
+  function jumpTo(id: string) {
+    // v1 is back pain only: make sure jumped-to screens talk about the back.
+    if (!answers.area) setAnswers((value) => ({ ...value, area: 'back' }));
+    setIsMenuOpen(false);
+    goTo(id);
+  }
+
+  function next(
+    nextAnswers = answers,
+    nextChance = surgeryChance,
+    nextFlags = flags,
+  ) {
+    const nextFlow = buildFlow(nextAnswers, pain, nextChance, nextFlags).flow;
+    const index = nextFlow.indexOf(current);
+    if (index > -1 && index < nextFlow.length - 1) goTo(nextFlow[index + 1]);
+    else if (index === -1) {
+      // Reached by jumping to a screen this path skips: carry on in menu order.
+      const after = JUMP_ORDER.slice(JUMP_ORDER.indexOf(current) + 1);
+      const target = after.find((id) => nextFlow.includes(id));
+      if (target) goTo(target);
+    }
+  }
+
+  function back() {
+    if (!history.length) return;
+    setCurrent(history[history.length - 1]);
+    setHistory((value) => value.slice(0, -1));
+  }
+
+  // Single choice: tap and move on, like BetterMe.
+  function answer(id: string, value: string) {
+    // "Something else" stays on screen so they can write it in.
+    if (
+      (id === 'surgeryType' && value === 'other') ||
+      (id === 'restrictions' && value === 'yes')
+    ) {
+      setAnswers({ ...answers, [id]: value });
+      return;
+    }
+    setIsAdvancing(true);
+    const nextAnswers = { ...answers, [id]: value };
+    // A new body area has its own struggles list and sides: clear the old picks.
+    if (id === 'area' && value !== answers.area) {
+      delete nextAnswers.struggles;
+      delete nextAnswers.side;
+    }
+    setAnswers(nextAnswers);
+    let nextFlags = flags;
+    if (id === 'gender' && value === 'male') {
+      nextFlags = flags.filter((item) => item !== 'pregnant');
+      setFlags(nextFlags);
+    }
+    setTimeout(() => {
+      if (id === 'wc' && value === 'yes') goTo('stop');
+      else next(nextAnswers, surgeryChance, nextFlags);
+      setIsAdvancing(false);
+    }, 250);
+  }
+
+  function toggle(id: string, value: string, exclusive?: string) {
+    const list = (answers[id] as string[] | undefined) ?? [];
+    let nextList: string[];
+    if (list.includes(value)) nextList = list.filter((item) => item !== value);
+    else if (exclusive && value === exclusive) nextList = [value];
+    else nextList = [...list.filter((item) => item !== exclusive), value];
+    setAnswers({ ...answers, [id]: nextList });
+  }
+
+  useEffect(() => {
+    if (current !== 'loader1' && current !== 'loader2') return;
+    // Smooth, frame-by-frame progress over 3.5 seconds.
+    setLoad(0);
+    const duration = 3500;
+    let start: number | null = null;
+    let frame = requestAnimationFrame(function tick(time) {
+      start ??= time;
+      const value = Math.min(100, ((time - start) / duration) * 100);
+      setLoad(value);
+      if (value < 100) frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [current]);
+
+  useEffect(() => {
+    if ((current === 'loader1' || current === 'loader2') && load === 100) {
+      const timer = setTimeout(() => next(), 700);
+      return () => clearTimeout(timer);
+    }
+  });
+
+  const goal = WANT_BACK[(answers.wantBack as string) ?? 'hiking'];
+
+  let eyebrow: string | undefined;
+  let title: ReactNode = '';
+  let description: ReactNode;
+  let hero: ReactNode = null;
+  // Photo info screens: on desktop the photo sits left of the text.
+  const timeText = TIME_OF_DAY[(answers.timeOfDay as string) ?? 'varies'];
+  const isSideHero = [
+    'digitalInfo',
+    'areaInfo',
+    'triedInfo',
+    'consistencyInfo',
+  ].includes(current);
+  let content: ReactNode = null;
+  let footer: ReactNode = <Footer onContinue={() => next()} />;
+  // A screen with its own full layout (skips the standard header and container).
+  let screen: ReactNode = null;
+
+  function singleChoice(id: string, options: Option[], tiles = false) {
+    const Choice = tiles ? Tile : ChoiceCard;
+    // Coming back to an answered question: show Continue so it's clear how to move on.
+    footer =
+      answers[id] && !isAdvancing ? <Footer onContinue={() => next()} /> : null;
+    return (
+      <div
+        role="radiogroup"
+        className={cn(
+          'grid gap-3',
+          tiles && 'grid-cols-2',
+          tiles && options.length > 4 && 'md:grid-cols-3',
+        )}
+      >
+        {options.map((option) => (
+          <Choice
+            key={option.id}
+            label={option.label}
+            description={option.description}
+            icon={option.icon}
+            isSelected={answers[id] === option.id}
+            onSelect={() => answer(id, option.id)}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  // Single choice that stays on screen: picking shows a short reply, then Continue.
+  function choiceWithFeedback(
+    id: string,
+    options: Option[],
+    reply: (value: string) => { head?: string; body: string } | null,
+  ) {
+    const picked = answers[id] as string | undefined;
+    const feedback = picked ? reply(picked) : null;
+    footer = <Footer isDisabled={!picked} onContinue={() => next()} />;
+    return (
+      <div className="flex flex-col gap-4">
+        <div role="radiogroup" className="grid gap-3">
+          {options.map((option) => (
+            <ChoiceCard
+              key={option.id}
+              label={option.label}
+              description={option.description}
+              icon={option.icon}
+              isSelected={picked === option.id}
+              onSelect={() => setAnswers({ ...answers, [id]: option.id })}
+            />
+          ))}
+        </div>
+        {feedback && (
+          <motion.div
+            key={picked}
+            {...rise(0)}
+            className="scroll-mb-32"
+            onAnimationComplete={() =>
+              document
+                .getElementById('choice-feedback')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+            }
+            id="choice-feedback"
+          >
+            <Insight head={feedback.head} body={feedback.body} />
+          </motion.div>
+        )}
+      </div>
+    );
+  }
+
+  function multiChoice(
+    id: string,
+    options: Option[],
+    exclusive?: string,
+    isCompact = false,
+    // Shown right under an option once it's picked (e.g. a text box).
+    extra: Record<string, ReactNode> = {},
+    // True while a picked option still needs its text filled in.
+    isIncomplete = false,
+  ) {
+    const selected = (answers[id] as string[] | undefined) ?? [];
+    // The "none" option is a secondary button under Continue, not a card.
+    const noneOption = options.find((option) => option.id === exclusive);
+    const choices = options.filter((option) => option.id !== exclusive);
+    const picked = selected.filter((value) => value !== exclusive);
+    footer = (
+      <Footer
+        isDisabled={!picked.length || isIncomplete}
+        onContinue={() => next()}
+        secondary={
+          noneOption && {
+            label: noneOption.label,
+            onClick: () => {
+              const nextAnswers = { ...answers, [id]: [noneOption.id] };
+              setAnswers(nextAnswers);
+              next(nextAnswers);
+            },
+          }
+        }
+      />
+    );
+    return (
+      <div role="group" className={cn('grid', isCompact ? 'gap-2' : 'gap-3')}>
+        {choices.map((option) => (
+          <ChoiceCard
+            key={option.id}
+            label={option.label}
+            description={option.description}
+            icon={option.icon}
+            isMulti
+            isSelected={picked.includes(option.id)}
+            onSelect={() => toggle(id, option.id, exclusive)}
+          >
+            {extra[option.id]}
+          </ChoiceCard>
+        ))}
+      </div>
+    );
+  }
+
+  // A slider card: empty until touched; the verdict shows once they let go.
+  function sliderCard({
+    id,
+    value,
+    format = (n: number) => String(n),
+    verdict,
+    min,
+    max,
+    step,
+    label,
+    lowLabel,
+    highLabel,
+    onChange,
+  }: {
+    id: string;
+    value: number;
+    format?: (n: number) => string;
+    verdict: (n: number) => string;
+    min: number;
+    max: number;
+    step?: number;
+    label: string;
+    lowLabel: string;
+    highLabel: string;
+    onChange: (n: number) => void;
+  }) {
+    const state = sliders[id];
+    footer = <Footer isDisabled={state !== 'set'} onContinue={() => next()} />;
+    return (
+      <Card className="gap-6 py-8">
+        <div className="flex min-h-[88px] flex-col items-center justify-center gap-1">
+          {state ? (
+            <span className="text-display-large-strong text-foreground-brand-default">
+              {format(value)}
+            </span>
+          ) : (
+            <span className="text-display-large-strong text-foreground-neutral-faded">
+              –
+            </span>
+          )}
+          <span
+            className={cn(
+              'transition-opacity',
+              state === 'set'
+                ? 'text-body-large-strong'
+                : !state
+                  ? 'text-body-medium-default text-foreground-neutral-faded'
+                  : 'opacity-0',
+            )}
+          >
+            {state === 'set'
+              ? verdict(value)
+              : !state
+                ? 'Slide or tap to choose'
+                : '\u00a0'}
+          </span>
+        </div>
+        <Scale
+          value={value}
+          min={min}
+          max={max}
+          step={step}
+          label={label}
+          lowLabel={lowLabel}
+          highLabel={highLabel}
+          isEmpty={!state}
+          onChange={(n) => {
+            onChange(n);
+            setSliders((all) => ({ ...all, [id]: 'moving' }));
+          }}
+          onRelease={(n) => {
+            onChange(n);
+            setSliders((all) => ({ ...all, [id]: 'set' }));
+          }}
+        />
+      </Card>
+    );
+  }
+
+  const whenOptions = reason === 'surgery' ? WHEN_SURGERY : WHEN_PAIN;
+
+  // Shared by the results and plan screens.
+  const hasPain = reason !== 'stronger' || answers.painYN === 'yes';
+  const painWord =
+    pain === 0
+      ? 'No pain'
+      : pain <= 3
+        ? 'Mild'
+        : pain <= 6
+          ? 'Moderate'
+          : 'Severe';
+  const struggleIds = (answers.struggles as string[] | undefined) ?? [];
+  const struggleLabels = (STRUGGLES[areaItem.id] ?? [])
+    .filter((item) => struggleIds.includes(item.id))
+    .map((item) => item.label);
+  const goalLine = goal.headline.replace(/^Back/, 'back');
+
+  // One screen with a slider for each struggle they picked.
+  if (current === 'bother') {
+    const list = STRUGGLES[areaItem.id] ?? STRUGGLES.back;
+    const pickedIds = (answers.struggles as string[] | undefined) ?? [];
+    const items = list.filter((option) => pickedIds.includes(option.id));
+    const shown = items.length ? items : list.slice(0, 1);
+    const verdict = (n: number) =>
+      n === 0
+        ? 'Not at all'
+        : n <= 3
+          ? 'A little'
+          : n <= 6
+            ? 'Quite a bit'
+            : 'Severely';
+    if (shown.length === 1) {
+      const item = shown[0];
+      const id = `bother:${item.id}`;
+      title = `How much does ${item.label.toLowerCase()} bother you right now?`;
+      description = item.description;
+      content = sliderCard({
+        id,
+        value: bother[id] ?? 0,
+        verdict,
+        min: 0,
+        max: 10,
+        label: `How bothersome ${item.label.toLowerCase()} is, from 0 to 10`,
+        lowLabel: '0 · Not at all',
+        highLabel: '10 · Severely',
+        onChange: (n) => setBother((all) => ({ ...all, [id]: n })),
+      });
+    } else {
+      title = 'How much do these bother you right now?';
+      const allSet = shown.every(
+        (item) => sliders[`bother:${item.id}`] === 'set',
+      );
+      footer = <Footer isDisabled={!allSet} onContinue={() => next()} />;
+      content = (
+        <div className="flex flex-col gap-4">
+          {shown.map((item) => {
+            const id = `bother:${item.id}`;
+            const state = sliders[id];
+            const value = bother[id] ?? 0;
+            return (
+              <Card key={id} className="gap-5">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-col gap-1">
+                    <span className="text-body-large-strong">{item.label}</span>
+                    {item.description && (
+                      <span className="text-body-medium-default text-foreground-neutral-faded">
+                        {item.description}
+                      </span>
+                    )}
+                  </div>
+                  <span
+                    className={cn(
+                      'flex min-w-16 shrink-0 flex-col items-center rounded-2xl px-3 py-2 transition-colors',
+                      state
+                        ? 'bg-background-brand-default/10 text-foreground-brand-default'
+                        : 'bg-background-neutral-faded text-foreground-neutral-faded',
+                    )}
+                  >
+                    <span className="text-display-small-strong">
+                      {state ? value : '–'}
+                    </span>
+                    <span className="text-body-small-strong whitespace-nowrap">
+                      {state === 'set'
+                        ? verdict(value)
+                        : state
+                          ? '\u00a0'
+                          : 'Not set'}
+                    </span>
+                  </span>
+                </div>
+                <Scale
+                  value={value}
+                  min={0}
+                  max={10}
+                  label={`How bothersome ${item.label.toLowerCase()} is, from 0 to 10`}
+                  lowLabel="0 · Not at all"
+                  highLabel="10 · Severely"
+                  isEmpty={!state}
+                  onChange={(n) => {
+                    setBother((all) => ({ ...all, [id]: n }));
+                    setSliders((all) => ({ ...all, [id]: 'moving' }));
+                  }}
+                  onRelease={(n) => {
+                    setBother((all) => ({ ...all, [id]: n }));
+                    setSliders((all) => ({ ...all, [id]: 'set' }));
+                  }}
+                />
+              </Card>
+            );
+          })}
+        </div>
+      );
+    }
+  }
+
+  switch (current) {
+    case 'struggles': {
+      const picked = (answers.struggles as string[] | undefined) ?? [];
+      title = 'What are you struggling with most right now?';
+      description =
+        'Choose up to 2. Your plan will focus on getting you back to doing them with ease.';
+      content = (
+        <div role="group" className="grid gap-2">
+          {(STRUGGLES[areaItem.id] ?? []).map((option) => {
+            const isSelected = picked.includes(option.id);
+            const isFull = picked.length >= 2 && !isSelected;
+            return (
+              <div key={option.id} className={cn(isFull && 'opacity-50')}>
+                <ChoiceCard
+                  label={option.label}
+                  description={option.description}
+                  icon={option.icon}
+                  isMulti
+                  isSelected={isSelected}
+                  onSelect={() => {
+                    if (isFull) return;
+                    setAnswers({
+                      ...answers,
+                      struggles: isSelected
+                        ? picked.filter((value) => value !== option.id)
+                        : [...picked, option.id],
+                    });
+                  }}
+                />
+              </div>
+            );
+          })}
+        </div>
+      );
+      footer = <Footer isDisabled={!picked.length} onContinue={() => next()} />;
+      break;
+    }
+    case 'gender': {
+      title = 'Physical therapy from home';
+      description = 'Choose your gender to start';
+      content = (
+        <div className="flex flex-col gap-5">
+          <div role="radiogroup" className="grid grid-cols-2 gap-3">
+            {GENDERS.map((item) => (
+              <AreaCard
+                key={item.id}
+                label={item.label}
+                image={item.image}
+                onSelect={() => answer('gender', item.id)}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => answer('gender', 'other')}
+            className="text-body-medium-strong border-border-neutral-default hover:border-border-neutral-strong flex h-12 cursor-pointer items-center justify-center rounded-2xl border transition-colors"
+          >
+            Other or prefer not to say
+          </button>
+        </div>
+      );
+      footer = (
+        <div className="mx-auto w-full max-w-(--breakpoint-md) shrink-0 px-6 pt-3 pb-6">
+          <p className="text-body-small-default text-foreground-neutral-faded text-center">
+            By choosing and continuing, you agree to our{' '}
+            <a href="#terms" className="underline underline-offset-2">
+              Terms of Service
+            </a>{' '}
+            and{' '}
+            <a href="#privacy" className="underline underline-offset-2">
+              Privacy Policy
+            </a>
+            , and to the processing of your health data.
+          </p>
+        </div>
+      );
+      break;
+    }
+    case 'digitalPT':
+      title = 'Have you tried digital physical therapy before?';
+      content = singleChoice('digitalPT', QUESTION_OPTIONS.digitalPT);
+      break;
+    case 'digitalInfo':
+      hero = (
+        <img
+          alt="A member doing a knee raise at home while the app tracks his movement and says: Perfect form! Now raise your knee a bit more."
+          src={assetSrc(repFeedbackPhoto)}
+          className="bg-background-neutral-faded aspect-video w-full rounded-3xl object-cover lg:aspect-4/3"
+        />
+      );
+      title =
+        answers.digitalPT === 'yes' ||
+        ((answers.tried as string[] | undefined) ?? []).includes('digital')
+          ? 'Sword takes digital physical therapy further'
+          : 'Physical therapy that fits your life';
+      content = (
+        <FeatureList
+          items={[
+            {
+              icon: Stethoscope,
+              head: 'Prescribed by a licensed physical therapist',
+              body: 'Who stays with you through the whole program.',
+            },
+            {
+              icon: House,
+              head: '10 to 15 minute sessions',
+              body: 'Do your sessions anytime, anywhere.',
+            },
+            {
+              icon: Activity,
+              head: 'Feedback on every move',
+              body: 'We follow your movement and help you adjust as you go.',
+            },
+          ]}
+        />
+      );
+      break;
+    case 'reason': {
+      title = 'What brought you here?';
+      const picked = answers.reason as string | undefined;
+      content = (
+        <div className="flex flex-col gap-4">
+          <div role="radiogroup" className="grid gap-3">
+            {Object.entries(REASONS).map(([id, item]) => (
+              <ChoiceCard
+                key={id}
+                label={item.label}
+                icon={item.icon}
+                isSelected={picked === id}
+                onSelect={() =>
+                  // Get stronger isn't covered yet: stay here and say so.
+                  id === 'stronger'
+                    ? setAnswers({ ...answers, reason: id })
+                    : answer('reason', id)
+                }
+              />
+            ))}
+          </div>
+          {picked === 'stronger' && (
+            <motion.div {...rise(0)}>
+              <Insight
+                head="Thank you for your interest"
+                body="We’ll soon help you get stronger and improve your mobility. For now, please choose another option."
+              />
+            </motion.div>
+          )}
+        </div>
+      );
+      footer =
+        picked && picked !== 'stronger' && !isAdvancing ? (
+          <Footer onContinue={() => next()} />
+        ) : null;
+      break;
+    }
+    case 'reasonInfo': {
+      const item = REASONS[reason];
+      hero = (
+        <Hero>
+          <div className="flex flex-col items-center gap-4 text-center">
+            <IconBadge icon={item.icon} size="large" />
+            <span className="text-title-large-strong">{item.short}</span>
+          </div>
+        </Hero>
+      );
+      title = item.head;
+      description = item.body;
+      break;
+    }
+    case 'also':
+      title = 'What else would you like to achieve with Sword?';
+      description = 'Choose all that apply.';
+      content = multiChoice(
+        'also',
+        ALSO.filter(
+          (item) =>
+            !(item.id === 'stronger' && reason === 'stronger') &&
+            // They already had surgery: preventing it doesn't apply.
+            !(item.id === 'surgery' && reason === 'surgery'),
+        ),
+        'none',
+      );
+      break;
+    case 'area':
+      title =
+        reason === 'surgery'
+          ? 'Where did you have surgery?'
+          : reason === 'injury'
+            ? 'Where was your injury?'
+            : reason === 'stronger'
+              ? 'Where would you like to get stronger?'
+              : 'Where do you feel pain or stiffness?';
+      if (reason === 'chronic')
+        description = 'Pick the one that bothers you most.';
+      // Coming back to an answered question: show Continue so it's clear how to move on.
+      footer =
+        answers['area'] && !isAdvancing ? (
+          <Footer onContinue={() => next()} />
+        ) : null;
+      content = (
+        <div
+          role="radiogroup"
+          className="grid grid-cols-2 gap-3 md:grid-cols-4"
+        >
+          {AREAS.map((item) => (
+            <Tile
+              key={item.id}
+              label={item.label}
+              image={item.image}
+              isSelected={answers.area === item.id}
+              onSelect={() => answer('area', item.id)}
+            />
+          ))}
+        </div>
+      );
+      break;
+    case 'areaInfo':
+      hero = (
+        <img
+          alt=""
+          src={assetSrc(areaItem.image)}
+          className="bg-background-neutral-faded aspect-4/3 w-full rounded-3xl object-cover"
+        />
+      );
+      title = `${areaItem.label} pain is one of the most common things we help with`;
+      description = `Your physical therapist will build your plan around your ${areaName} and adjust it as you start to feel better.`;
+      break;
+    case 'side':
+      title = `Which ${areaItem.name} hurts more?`;
+      content = singleChoice('side', QUESTION_OPTIONS.side);
+      break;
+    case 'where':
+      title =
+        reason === 'injury'
+          ? 'Where in your back is your injury?'
+          : reason === 'surgery'
+            ? 'Where in your back did you have surgery?'
+            : 'Where does your back hurt the most?';
+      // Coming back to an answered question: show Continue so it's clear how to move on.
+      footer =
+        answers['where'] && !isAdvancing ? (
+          <Footer onContinue={() => next()} />
+        ) : null;
+      content = (
+        <div role="radiogroup" className="grid gap-3">
+          {[
+            {
+              id: 'upper',
+              label: 'Upper or middle back',
+              image: neckPhoto,
+              position: 'object-bottom',
+            },
+            { id: 'lower', label: 'Lower back', image: backPhoto },
+          ].map((item) => (
+            <ChoiceCard
+              key={item.id}
+              label={item.label}
+              image={item.image}
+              imageClassName={item.position}
+              isSelected={answers.where === item.id}
+              onSelect={() => answer('where', item.id)}
+            />
+          ))}
+        </div>
+      );
+      break;
+    case 'surgeryType':
+      title = 'What surgery did you have?';
+      content = (
+        <div role="radiogroup" className="grid gap-3">
+          {(areaItem.id === 'back'
+            ? SURGERY_TYPES_BACK
+            : SURGERY_TYPES_JOINT
+          ).map((option) => (
+            <ChoiceCard
+              key={option.id}
+              label={option.id === 'other' ? 'Something else' : option.label}
+              isSelected={answers.surgeryType === option.id}
+              onSelect={() => answer('surgeryType', option.id)}
+            >
+              {option.id === 'other' && (
+                <TextField
+                  aria-label="Name of your surgery"
+                  autoFocus
+                  placeholder="Type the name of your surgery"
+                  {...writeIn('surgeryType')}
+                />
+              )}
+            </ChoiceCard>
+          ))}
+        </div>
+      );
+      footer =
+        answers.surgeryType && !isAdvancing ? (
+          <Footer
+            isDisabled={
+              answers.surgeryType === 'other' && isBlank('surgeryType')
+            }
+            onContinue={() => next()}
+          />
+        ) : null;
+      break;
+    case 'when':
+      title =
+        reason === 'surgery'
+          ? 'When was your surgery?'
+          : reason === 'injury'
+            ? 'When did your injury happen?'
+            : 'When did your pain start?';
+      content = singleChoice(
+        'when',
+        whenOptions.map(({ id, label }) => ({ id, label })),
+      );
+      break;
+    case 'restrictions':
+      // After surgery there's always a surgeon; after an injury there may be no one.
+      if (reason === 'surgery') {
+        title = 'Has your surgeon given you any exercise restrictions?';
+      } else {
+        title =
+          'Has a doctor or another health professional told you to avoid any movements?';
+      }
+      content = (
+        <div role="radiogroup" className="grid gap-3">
+          {[
+            ...QUESTION_OPTIONS.restrictions,
+            ...(reason === 'surgery'
+              ? []
+              : [{ id: 'noone', label: 'I haven’t seen anyone about it' }]),
+          ].map((option) => (
+            <ChoiceCard
+              key={option.id}
+              label={option.label}
+              isSelected={answers.restrictions === option.id}
+              onSelect={() => answer('restrictions', option.id)}
+            >
+              {option.id === 'yes' && (
+                <TextField
+                  aria-label="What you were told to avoid"
+                  autoFocus
+                  placeholder="What were you told to avoid?"
+                  {...writeIn('restrictions')}
+                />
+              )}
+            </ChoiceCard>
+          ))}
+        </div>
+      );
+      footer =
+        answers.restrictions === 'yes' && !isAdvancing ? (
+          <Footer
+            isDisabled={isBlank('restrictions')}
+            onContinue={() => next()}
+          />
+        ) : null;
+      break;
+    case 'painYN':
+      title = `Do you feel pain in your ${areaName}?`;
+      content = singleChoice('painYN', QUESTION_OPTIONS.painYN);
+      break;
+    case 'pastEvent':
+      title = `Did a surgery or injury make your ${areaName} weaker?`;
+      content = singleChoice('pastEvent', QUESTION_OPTIONS.pastEvent);
+      break;
+    case 'pain':
+      title = `How intense has your ${areaItem.name} pain been in the last week?`;
+      content = (
+        <div className="flex flex-col gap-4">
+          {sliderCard({
+            id: 'pain',
+            value: pain,
+            verdict: (n) =>
+              n === 0
+                ? 'No pain'
+                : n <= 3
+                  ? 'Mild'
+                  : n <= 6
+                    ? 'Moderate'
+                    : 'Severe',
+            min: 0,
+            max: 10,
+            label: 'Pain from 0 to 10',
+            lowLabel: '0 · No pain',
+            highLabel: '10 · Worst imaginable',
+            onChange: setPain,
+          })}
+          {sliders.pain === 'set' && pain >= 7 && (
+            <motion.div {...rise(0)}>
+              <Insight
+                head="That sounds like a lot to manage"
+                body="Your physical therapist will keep a close eye on this as your program gets going."
+              />
+            </motion.div>
+          )}
+        </div>
+      );
+      break;
+    case 'surgeryChance': {
+      title =
+        reason === 'surgery'
+          ? `How likely do you think it is that you’ll need another ${areaItem.name} surgery?`
+          : `How likely do you think it is that you’ll need ${areaItem.name} surgery?`;
+      description = 'Your best guess is fine.';
+      content = (
+        <div className="flex flex-col gap-4">
+          {sliderCard({
+            id: 'surgeryChance',
+            value: surgeryChance,
+            format: (n) => `${n}%`,
+            verdict: (n) =>
+              n < 30 ? 'Unlikely' : n < 70 ? 'Possible' : 'Likely',
+            min: 0,
+            max: 100,
+            step: 10,
+            label: 'Chance of needing surgery, from 0 to 100 percent',
+            lowLabel: '0% · No chance',
+            highLabel: '100% · Certain',
+            onChange: setSurgeryChance,
+          })}
+          {sliders.surgeryChance === 'set' &&
+            areaItem.id === 'back' &&
+            reason !== 'surgery' && (
+              <motion.div {...rise(0)}>
+                <Insight
+                  body={
+                    <>
+                      <strong className="font-semibold">More than 90%</strong>{' '}
+                      of people with back pain recover without surgery.
+                    </>
+                  }
+                />
+              </motion.div>
+            )}
+        </div>
+      );
+      break;
+    }
+    case 'surgeryPlanned':
+      title = 'Do you have a surgery planned?';
+      content = singleChoice('surgeryPlanned', QUESTION_OPTIONS.surgeryPlanned);
+      break;
+    case 'tried':
+      title = 'What have you tried so far to relieve your pain?';
+      description = 'Choose all that apply.';
+      content = multiChoice('tried', QUESTION_OPTIONS.tried, 'nothing');
+      break;
+    case 'triedInfo': {
+      const tried = (answers.tried as string[] | undefined) ?? [];
+      const key =
+        ['digital', 'inperson', 'meds', 'inject', 'chiro'].find((id) =>
+          tried.includes(id),
+        ) ?? 'nothing';
+      const [head, body] = TRIED_INFO[key];
+      hero = (
+        <img
+          alt="A woman doing a knee raise in her living room while the app counts her reps"
+          src={assetSrc(kneeRaiseHomePhoto)}
+          className="bg-background-neutral-faded aspect-video w-full rounded-3xl object-cover lg:aspect-4/3"
+        />
+      );
+      title = head;
+      description = body;
+      break;
+    }
+    case 'ptInfo': {
+      const around: [string, string][] = [
+        ['top-[14%] left-[16%]', 'size-12'],
+        ['top-[10%] right-[14%]', 'size-14'],
+        ['bottom-[10%] left-[12%]', 'size-20'],
+        ['bottom-[18%] right-[10%]', 'size-16'],
+      ];
+      hero = (
+        <Hero className="min-h-64 lg:min-h-80">
+          <img
+            alt=""
+            src={assetSrc(mayaPhoto)}
+            className="border-background-neutral-default size-32 rounded-full border-4 object-cover lg:size-40"
+          />
+          {[juliePhoto, alexPhoto, elizabethPhoto, havenPhoto].map(
+            (photo, index) => (
+              <img
+                key={index}
+                alt=""
+                src={assetSrc(photo)}
+                className={cn(
+                  'border-background-neutral-default absolute rounded-full border-2 object-cover',
+                  around[index][0],
+                  around[index][1],
+                )}
+              />
+            ),
+          )}
+        </Hero>
+      );
+      title = 'A physical therapist will build your plan';
+      description =
+        'They’ll review your answers and adjust your plan as you get better.';
+      break;
+    }
+    case 'activity':
+      title = 'How active have you been lately?';
+      content = singleChoice('activity', QUESTION_OPTIONS.activity);
+      break;
+    case 'timeOfDay':
+      title = 'When is it most convenient for you to do your sessions?';
+      footer =
+        answers.timeOfDay && !isAdvancing ? (
+          <Footer onContinue={() => next()} />
+        ) : null;
+      content = (
+        <div role="radiogroup" className="grid grid-cols-2 gap-3">
+          {QUESTION_OPTIONS.timeOfDay.map((option) => (
+            <TimeTile
+              key={option.id}
+              id={option.id}
+              label={option.label}
+              icon={option.icon}
+              isSelected={answers.timeOfDay === option.id}
+              onSelect={() => answer('timeOfDay', option.id)}
+            />
+          ))}
+        </div>
+      );
+      break;
+    case 'consistencyInfo': {
+      const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+      const minutes = [12, 10, 15, 12, 11, 14, 12];
+      hero = (
+        <Hero className="aspect-4/3 min-h-0 w-full">
+          <div className="relative w-full max-w-sm lg:max-w-md">
+            <div className="bg-background-neutral-default flex flex-col gap-6 rounded-3xl p-5 shadow-[0_12px_40px_rgb(0_0_0/0.08)] lg:p-6">
+              <div className="flex items-center justify-between">
+                <span className="text-body-medium-strong flex items-center gap-2">
+                  <Flame className="text-foreground-brand-default size-5 fill-current" />
+                  7-day streak
+                </span>
+                <span className="text-body-small-default text-foreground-neutral-faded">
+                  This week
+                </span>
+              </div>
+              <div className="flex justify-between">
+                {days.map((day, index) => (
+                  <span
+                    key={index}
+                    className="flex flex-col items-center gap-1.5"
+                  >
+                    <motion.span
+                      initial={{ scale: 0.3, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{
+                        delay: 0.5 + index * 0.12,
+                        type: 'spring',
+                        stiffness: 400,
+                        damping: 20,
+                      }}
+                      className="bg-background-brand-default text-foreground-neutral-inverse flex size-8 items-center justify-center rounded-full lg:size-9"
+                    >
+                      <IconCheck className="size-4" />
+                    </motion.span>
+                    <span className="text-body-small-strong">{day}</span>
+                    <span className="text-body-small-default text-foreground-neutral-faded">
+                      {minutes[index]}m
+                    </span>
+                  </span>
+                ))}
+              </div>
+            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1.5, duration: 0.4 }}
+              className="bg-background-neutral-default text-body-small-strong absolute right-3 -bottom-5 flex items-center gap-2 rounded-full py-2 pr-4 pl-2 shadow-[0_8px_24px_rgb(0_0_0/0.1)] lg:-right-4"
+            >
+              <span className="bg-background-brand-default/10 text-foreground-brand-default flex size-6 items-center justify-center rounded-full">
+                <IconCheck className="size-3.5" />
+              </span>
+              Session done · 12 min
+            </motion.div>
+          </div>
+        </Hero>
+      );
+      title = `A short session ${timeText}`;
+      description = (
+        <>
+          Sessions take 10 to 15 minutes and you can do them anywhere.
+          Consistency is what makes physical therapy work, and daily sessions
+          get you results faster.
+        </>
+      );
+      break;
+    }
+    case 'limitations':
+      title = 'Is there anything else that limits your ability to exercise?';
+      description = 'Choose all that apply.';
+      content = multiChoice(
+        'limitations',
+        QUESTION_OPTIONS.limitations,
+        'none',
+        true,
+        {
+          condition: (
+            <TextField
+              aria-label="Your medical condition"
+              autoFocus
+              placeholder="Which condition? For example, asthma or heart failure"
+              value={conditionName}
+              onChange={(event) => setConditionName(event.target.value)}
+            />
+          ),
+        },
+        ((answers.limitations as string[] | undefined) ?? []).includes(
+          'condition',
+        ) && !conditionName.trim(),
+      );
+      break;
+    case 'movements':
+      title = 'Are there any movements you can’t do or need to avoid?';
+      description = 'Your physical therapist will leave them out of your plan.';
+      content = multiChoice(
+        'movements',
+        QUESTION_OPTIONS.movements,
+        'none',
+        true,
+      );
+      break;
+    case 'movementCause':
+      title = 'How did that limitation start?';
+      content = singleChoice('movementCause', QUESTION_OPTIONS.movementCause);
+      break;
+    case 'surgeryDetails':
+      title = 'Tell us about your surgery';
+      content = (
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-3">
+            <span className="text-body-medium-strong">
+              What surgery did you have?
+            </span>
+            <div role="radiogroup" className="grid gap-2">
+              {[
+                ...(SURGERIES[areaItem.id] ?? []),
+                { id: 'other', label: 'Something else' },
+              ].map((option) => (
+                <ChoiceCard
+                  key={option.id}
+                  label={option.label}
+                  isSelected={answers.surgeryName === option.id}
+                  onSelect={() =>
+                    setAnswers({ ...answers, surgeryName: option.id })
+                  }
+                >
+                  {option.id === 'other' && (
+                    <TextField
+                      aria-label="Name of your surgery"
+                      autoFocus
+                      placeholder="Type the name of your surgery"
+                      {...writeIn('surgeryName')}
+                    />
+                  )}
+                </ChoiceCard>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-col gap-3">
+            <span className="text-body-medium-strong">When was it?</span>
+            <div role="radiogroup" className="grid gap-2">
+              {WHEN_SURGERY.map((option) => (
+                <ChoiceCard
+                  key={option.id}
+                  label={option.label}
+                  isSelected={answers.surgeryWhen === option.id}
+                  onSelect={() =>
+                    setAnswers({ ...answers, surgeryWhen: option.id })
+                  }
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+      footer = (
+        <Footer
+          isDisabled={
+            !answers.surgeryName ||
+            !answers.surgeryWhen ||
+            (answers.surgeryName === 'other' && isBlank('surgeryName'))
+          }
+          onContinue={() => next()}
+        />
+      );
+      break;
+    case 'healthFlags': {
+      const list = healthFlags(answers.gender as string | undefined);
+      const ids = list.map((item) => item.id);
+      title = 'Is there anything else we should know about your health?';
+      description = 'Choose all that apply. This helps us keep you safe.';
+      content = (
+        <div role="group" className="grid gap-2">
+          {list.map((item) => (
+            <ChoiceCard
+              key={item.id}
+              label={item.label}
+              description={item.description}
+              icon={item.icon}
+              isMulti
+              isSelected={flags.includes(item.id)}
+              onSelect={() =>
+                setFlags((all) =>
+                  all.includes(item.id)
+                    ? all.filter((value) => value !== item.id)
+                    : [...all, item.id],
+                )
+              }
+            >
+              {item.id === 'other' && (
+                <TextField
+                  aria-label="What else should we know?"
+                  autoFocus
+                  placeholder="Tell us in your own words"
+                  {...writeIn('health')}
+                  onFocus={(event) =>
+                    event.currentTarget.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'center',
+                    })
+                  }
+                />
+              )}
+            </ChoiceCard>
+          ))}
+        </div>
+      );
+      footer = (
+        <Footer
+          isDisabled={
+            !flags.some((value) => ids.includes(value)) ||
+            (flags.includes('other') && isBlank('health'))
+          }
+          onContinue={() => next()}
+          secondary={{
+            label: 'None of these apply to me',
+            onClick: () => {
+              const nextFlags = flags.filter((value) => !ids.includes(value));
+              setFlags(nextFlags);
+              next(answers, surgeryChance, nextFlags);
+            },
+          }}
+        />
+      );
+      break;
+    }
+    case 'gotYou': {
+      // Play back what they told us, so "we got you" is concrete.
+      const moveIds = (
+        (answers.movements as string[] | undefined) ?? []
+      ).filter((id) => id !== 'none');
+      const limitIds = (
+        (answers.limitations as string[] | undefined) ?? []
+      ).filter((id) => id !== 'none');
+      const labelsOf = (options: Option[], ids: string[]) =>
+        options
+          .filter((item) => ids.includes(item.id))
+          .map((item) => item.label);
+      const conditionLabel = QUESTION_OPTIONS.limitations.find(
+        (item) => item.id === 'condition',
+      )?.label;
+      const rows: { icon: LucideIcon; head: string; items: string[] }[] = [
+        {
+          icon: Ban,
+          head: 'We’ll leave out',
+          items: labelsOf(QUESTION_OPTIONS.movements, moveIds),
+        },
+        {
+          icon: SlidersHorizontal,
+          head: 'We’ll adapt for',
+          items: labelsOf(QUESTION_OPTIONS.limitations, limitIds).map(
+            (label) =>
+              label === conditionLabel && conditionName.trim()
+                ? conditionName.trim()[0].toUpperCase() +
+                  conditionName.trim().slice(1)
+                : label,
+          ),
+        },
+      ].filter((row) => row.items.length);
+      hero = <IconBadge icon={Check} size="small" />;
+      title = 'We got you!';
+      description =
+        'Your physical therapist will adapt every exercise to what you told us.';
+      content = rows.length > 0 && (
+        <Card className="gap-5">
+          {rows.map((row) => (
+            <div key={row.head} className="flex gap-4">
+              <row.icon className="text-foreground-brand-default mt-0.5 size-5 shrink-0" />
+              <div className="flex flex-col gap-1">
+                <span className="text-body-medium-strong">{row.head}</span>
+                <ul className="text-body-medium-default text-foreground-neutral-faded flex flex-col gap-0.5">
+                  {row.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))}
+        </Card>
+      );
+      break;
+    }
+    case 'clearance':
+      title =
+        'Has a doctor cleared you for a light to moderate exercise program?';
+      content = choiceWithFeedback(
+        'clearance',
+        QUESTION_OPTIONS.clearance,
+        (value) =>
+          value === 'yes'
+            ? {
+                body: 'Great, you’re ready to go!',
+              }
+            : value === 'no'
+              ? {
+                  head: 'No problem',
+                  body: 'Your physical therapist will go over this with you on your onboarding call and decide the best next steps for your care.',
+                }
+              : null,
+      );
+      break;
+    case 'loader1': {
+      screen = (
+        <AnalyzingScreen
+          title="Analyzing your answers"
+          load={load}
+          items={[
+            `Reviewing your ${areaName} pain and goals`,
+            'Checking your health answers',
+            'Building your care profile',
+          ]}
+        />
+      );
+      footer = null;
+      break;
+    }
+    case 'summary': {
+      const Area = areaName[0].toUpperCase() + areaName.slice(1);
+      const facts: [string, string][] = [
+        ...(hasPain
+          ? [['Pain level', `${pain}/10 · ${painWord}`] as [string, string]]
+          : []),
+        ...(struggleLabels.length
+          ? [
+              ['Hardest right now', struggleLabels.join(', ')] as [
+                string,
+                string,
+              ],
+            ]
+          : []),
+        ...(answers.when
+          ? [
+              [
+                reason === 'surgery'
+                  ? 'Since surgery'
+                  : reason === 'injury'
+                    ? 'Since injury'
+                    : 'Since',
+                `${WHEN_TEXT[answers.when as string]} ago`,
+              ] as [string, string],
+            ]
+          : []),
+      ];
+      const hardest = struggleLabels[0]?.toLowerCase();
+      // What the answers mean, in Sword's voice. Copy to be reviewed by clinical.
+      const note = [
+        reason === 'surgery'
+          ? `Recovering from ${areaName} surgery takes time, and the right exercise is one of the best ways to get your strength back${hardest ? ` and make ${hardest} easier` : ''}.`
+          : reason === 'injury'
+            ? `${Area} injuries${hardest ? ` that make ${hardest} hard` : ''} usually heal well with the right exercise.`
+            : `${Area} pain${hardest ? ` that makes ${hardest} hard` : ''} is very common, and it usually responds well to the right exercise.`,
+        reason === 'surgery' && pain < 7
+          ? 'We’ll start gently, following your surgeon’s guidance, then build strength step by step.'
+          : pain >= 7
+            ? 'Because your pain is high right now, we’ll start gently, with movements that calm it down before building strength.'
+            : pain >= 4
+              ? 'We’ll start with gentle mobility, then build strength step by step so everyday moves feel easier.'
+              : 'Since your pain is mild, we can focus on strength early, to help keep it from coming back.',
+        `From there, we work toward getting you ${goalLine}.`,
+      ].join(' ');
+      eyebrow = 'Your results';
+      title = 'Here’s where you are, and where you’re going';
+      footer = <Footer label="See my plan" onContinue={() => next()} />;
+      content = (
+        <div className="flex flex-col gap-6">
+          <TodayToGoal
+            name={firstName}
+            areaLabel={
+              answers.where === 'upper'
+                ? 'Upper back'
+                : answers.where === 'lower'
+                  ? 'Lower back'
+                  : areaName.charAt(0).toUpperCase() + areaName.slice(1)
+            }
+            area={
+              areaItem.id === 'back' && answers.where
+                ? (answers.where as string)
+                : areaItem.id
+            }
+            side={answers.side as string | undefined}
+            facts={facts.length ? facts : [['Focus area', Area]]}
+            pain={hasPain ? pain : undefined}
+            goalIcon={goal.icon}
+            goal={goal.headline}
+          />
+          <ClinicianNote>{note}</ClinicianNote>
+          <div className="flex items-center gap-3">
+            <ShieldCheck className="text-foreground-brand-default size-5 shrink-0" />
+            <span className="text-body-medium-default text-foreground-neutral-faded">
+              Your answers will be shared with your physical therapist, so your
+              plan fits you from day one.
+            </span>
+          </div>
+        </div>
+      );
+      break;
+    }
+    case 'wantBack':
+      title = 'What would you love to do again?';
+      description =
+        'Pick the one that matters most. Your plan will build toward it.';
+      footer =
+        answers.wantBack && !isAdvancing ? (
+          <Footer onContinue={() => next()} />
+        ) : null;
+      content = (
+        <div
+          role="radiogroup"
+          className="grid grid-cols-2 gap-3 lg:grid-cols-3"
+        >
+          {QUESTION_OPTIONS.wantBack.map((option) => (
+            <GoalTile
+              key={option.id}
+              id={option.id}
+              label={option.label}
+              icon={option.icon}
+              isSelected={answers.wantBack === option.id}
+              onSelect={() => answer('wantBack', option.id)}
+            />
+          ))}
+        </div>
+      );
+      break;
+    case 'projection': {
+      const hardest = struggleLabels[0];
+      title = `Your plan to get ${goalLine}`;
+      content = (
+        <div className="flex flex-col gap-10">
+          <div className="flex flex-col gap-4">
+            <Milestones
+              steps={[
+                {
+                  when: 'Week 1',
+                  head: 'Your physical therapist builds your plan',
+                  body: 'Based on everything you told us, with your first sessions at home.',
+                },
+                {
+                  when: 'Weeks 2 to 4',
+                  head: hardest
+                    ? `${hardest} starts to get easier`
+                    : 'Moving starts to get easier',
+                  body: 'Short daily sessions ease pain and stiffness.',
+                },
+                {
+                  when: 'Weeks 6 to 8',
+                  head: goal.headline,
+                  body: 'Stronger and more confident, one step at a time.',
+                  icon: goal.icon,
+                },
+              ]}
+            />
+            <p className="text-body-small-default text-foreground-neutral-faded">
+              Everyone progresses differently. Your timeline depends on your
+              condition and how your body responds.
+            </p>
+          </div>
+          <div className="flex flex-col gap-4">
+            <h2 className="text-title-medium-strong">What’s included</h2>
+            <ul className="flex flex-col gap-3">
+              {[
+                'Your own licensed physical therapist',
+                'Unlimited sessions, anytime, from home',
+                'A free welcome kit, shipped once you start',
+              ].map((item) => (
+                <li key={item} className="text-body-large-default flex gap-3">
+                  <IconCheck className="text-foreground-brand-default mt-1 size-4 shrink-0" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex flex-col gap-4">
+            <h2 className="text-title-medium-strong">What members say</h2>
+            <QuoteCarousel
+              quotes={[
+                [
+                  'I was skeptical about doing physical therapy at home, but my therapist really understood my back. I’m moving without pain now.',
+                  'Marcus',
+                ],
+                [
+                  'Ten minutes a day fit into my schedule, and I finally sleep through the night.',
+                  'Jenna',
+                ],
+                [
+                  'I can play with my grandkids again without thinking about my knee.',
+                  'Robert',
+                ],
+              ]}
+            />
+          </div>
+        </div>
+      );
+      footer = (
+        <Footer label="Get my personalized plan" onContinue={() => next()} />
+      );
+      break;
+    }
+    case 'mindset':
+      title = 'When you think about your recovery, how does it feel?';
+      description =
+        'There’s no right answer. Pick what feels most honest right now.';
+      content = choiceWithFeedback(
+        'mindset',
+        QUESTION_OPTIONS.mindset,
+        (value) => {
+          const reply = MINDSET_REPLY[value];
+          return {
+            head: reply.tag,
+            body:
+              value === 'afraid'
+                ? `${reply.body} Staying active speeds up recovery. Resting in bed doesn’t.`
+                : reply.body,
+          };
+        },
+      );
+      break;
+    case 'okay': {
+      const reply = MINDSET_REPLY[(answers.mindset as string) ?? 'hopeful'];
+      hero = (
+        <Hero>
+          <div className="flex flex-col items-center gap-4 text-center">
+            <IconBadge icon={reply.icon} size="large" />
+            <span className="text-title-large-strong">{reply.tag}</span>
+          </div>
+        </Hero>
+      );
+      title = reply.head;
+      content = (
+        <div className="flex flex-col gap-4">
+          <p className="text-body-large-default">{reply.body}</p>
+          {answers.mindset === 'afraid' && (
+            <Insight
+              head="Movement helps you heal"
+              body="Staying active speeds up recovery. Resting in bed doesn’t."
+            />
+          )}
+        </div>
+      );
+      break;
+    }
+    case 'loader2': {
+      title = 'Getting everything ready';
+      const steps = [
+        'Analyzing your answers',
+        'Matching you with your physical therapist',
+        'Preparing your first session',
+      ];
+      const stepNow = steps[Math.min(steps.length - 1, Math.floor(load / 34))];
+      const quotes = [
+        [
+          '“I can play with my grandkids again without thinking about my back.”',
+          'Marcus, lower back pain',
+        ],
+        [
+          '“Ten minutes a day, and I finally sleep through the night.”',
+          'Jenna, neck pain',
+        ],
+      ];
+      const quote = quotes[load < 50 ? 0 : 1];
+      const radius = 54;
+      const circumference = 2 * Math.PI * radius;
+      content = (
+        <div className="flex flex-col items-center gap-8">
+          <div className="relative size-40">
+            <svg
+              viewBox="0 0 120 120"
+              className="size-40 -rotate-90"
+              aria-hidden="true"
+            >
+              <circle
+                cx="60"
+                cy="60"
+                r={radius}
+                fill="none"
+                strokeWidth="8"
+                className="stroke-background-neutral-subtle"
+              />
+              <circle
+                cx="60"
+                cy="60"
+                r={radius}
+                fill="none"
+                strokeWidth="8"
+                strokeLinecap="round"
+                className="stroke-background-brand-default"
+                strokeDasharray={circumference}
+                strokeDashoffset={circumference * (1 - load / 100)}
+              />
+            </svg>
+            <span className="text-display-small-strong absolute inset-0 flex items-center justify-center">
+              {Math.round(load)}%
+            </span>
+          </div>
+          <p className="text-body-large-strong text-center" aria-live="polite">
+            {stepNow}…
+          </p>
+          <div className="flex w-full flex-col gap-4">
+            <p className="text-body-medium-strong text-center">
+              800,000+ people have signed up to get their lives back with Sword
+            </p>
+            <Card>
+              <p className="text-body-large-default">{quote[0]}</p>
+              <span className="text-body-small-default text-foreground-neutral-faded">
+                {quote[1]}
+              </span>
+            </Card>
+          </div>
+        </div>
+      );
+      footer = null;
+      break;
+    }
+    case 'email':
+      title = 'What’s your email?';
+      description =
+        'You’ll use it to log in to the Sword app, where you’ll do your sessions.';
+      content = (
+        <div className="flex flex-col gap-4">
+          <TextField
+            label="Email"
+            type="email"
+            placeholder="youremail@email.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value.trim())}
+          />
+        </div>
+      );
+      break;
+    case 'eligibility': {
+      eyebrow = 'Your coverage';
+      title = 'Sword is fully covered by your employer';
+      description =
+        'You’re most likely covered already. We just need a few details to double-check.';
+      const isReady = consents.terms && consents.hipaa;
+      content = (
+        <div className="flex flex-col gap-6">
+          <div className="grid gap-6 sm:grid-cols-2">
+            <TextField
+              label="First name"
+              placeholder="Your first name"
+              onChange={(event) => setFirstName(event.target.value.trim())}
+            />
+            <TextField label="Last name" placeholder="Your last name" />
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <DateField label="Date of birth" />
+            <StateSelect label="State" />
+          </div>
+          <div className="flex flex-col gap-4">
+            {(
+              [
+                [
+                  'terms',
+                  'I agree to the Terms and Conditions, Consent to Telehealth Services and Privacy Statement.',
+                ],
+                [
+                  'hipaa',
+                  'I acknowledge the HIPAA Notice of Privacy Practices.',
+                ],
+              ] as [string, string][]
+            ).map(([id, label]) => (
+              <Consent
+                key={id}
+                isChecked={!!consents[id]}
+                onToggle={() =>
+                  setConsents((all) => ({ ...all, [id]: !all[id] }))
+                }
+              >
+                {label}
+              </Consent>
+            ))}
+          </div>
+        </div>
+      );
+      footer = (
+        <Footer
+          label="Confirm my coverage"
+          isDisabled={!isReady}
+          onContinue={() => next()}
+        />
+      );
+      break;
+    }
+    case 'covered':
+      hero = (
+        <span className="bg-background-positive-default/10 text-foreground-positive-default text-body-medium-strong inline-flex items-center gap-2 self-start rounded-full py-1.5 pr-4 pl-1.5">
+          <span className="bg-background-positive-default text-foreground-neutral-inverse flex size-6 items-center justify-center rounded-full">
+            <IconCheck className="size-3.5" />
+          </span>
+          You’re covered
+        </span>
+      );
+      title = 'Just a few more details before you start';
+      content = (
+        <div className="flex flex-col gap-10">
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-body-large-strong">
+                Is your {areaName} pain part of an open workers’ compensation
+                case?
+              </h2>
+              <p className="text-body-small-default text-foreground-neutral-faded">
+                This is a claim for an injury or illness caused by your job.
+              </p>
+            </div>
+            <div role="radiogroup" className="grid grid-cols-2 gap-3">
+              {QUESTION_OPTIONS.wc.map((option) => (
+                <ChoiceCard
+                  key={option.id}
+                  label={option.label}
+                  isSelected={answers.wc === option.id}
+                  onSelect={() => setAnswers({ ...answers, wc: option.id })}
+                />
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-col gap-3">
+            <h2 className="text-body-large-strong">Your consent</h2>
+            {(
+              [
+                [
+                  'referral',
+                  'Medical referral',
+                  'Required',
+                  'You need a referral to join. We’ll share your answers with Wheel or OpenLoop so one of their clinicians can review them and refer you.',
+                  <>
+                    I agree to share my information with Wheel or OpenLoop to
+                    get a medical referral.
+                  </>,
+                ],
+                [
+                  'research',
+                  'Help improve care',
+                  'Optional',
+                  'Sword can use your de-identified answers and progress in research. It doesn’t change your plan.',
+                  <>
+                    I agree to the{' '}
+                    <a
+                      href="#research"
+                      className="underline underline-offset-2"
+                    >
+                      Informed Consent for Research
+                    </a>
+                    .
+                  </>,
+                ],
+              ] as const
+            ).map(([id, head, tag, body, label]) => (
+              <div
+                key={id}
+                className="border-border-neutral-subtle flex flex-col gap-3 rounded-2xl border p-4"
+              >
+                <div className="flex flex-col gap-1">
+                  <span className="flex items-center gap-2">
+                    <span className="text-body-medium-strong">{head}</span>
+                    <span
+                      className={cn(
+                        'text-body-small-strong rounded-full px-2 py-0.5',
+                        tag === 'Required'
+                          ? 'bg-background-brand-default/10 text-foreground-brand-default'
+                          : 'bg-background-neutral-faded text-foreground-neutral-faded',
+                      )}
+                    >
+                      {tag}
+                    </span>
+                  </span>
+                  <span className="text-body-small-default text-foreground-neutral-faded">
+                    {body}
+                  </span>
+                </div>
+                <Consent
+                  isCompact
+                  isChecked={!!consents[id]}
+                  onToggle={() =>
+                    setConsents((all) => ({ ...all, [id]: !all[id] }))
+                  }
+                >
+                  {label}
+                </Consent>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+      footer = (
+        <Footer
+          isDisabled={!answers.wc || !consents.referral}
+          onContinue={() => (answers.wc === 'yes' ? goTo('stop') : next())}
+        />
+      );
+      break;
+    case 'account':
+      eyebrow = 'Almost there';
+      title = `Finish creating your account${firstName ? `, ${firstName}` : ''}`;
+      description = 'This is how you’ll log in to the Sword app.';
+      content = (
+        <div className="flex flex-col gap-6">
+          {/* The email they gave earlier, so they know which one to log in with. */}
+          <div className="flex flex-col gap-3">
+            <span className="text-body-medium-strong">Email</span>
+            <div className="bg-background-neutral-faded flex h-[52px] items-center gap-3 rounded-2xl px-4">
+              <Mail className="text-foreground-neutral-faded size-5 shrink-0" />
+              <span className="text-body-medium-default min-w-0 flex-1 truncate">
+                {email || 'alex.morgan@email.com'}
+              </span>
+            </div>
+          </div>
+          <TextField
+            label="Password"
+            type="password"
+            placeholder="Create a password"
+          />
+          <TextField
+            label="Phone number"
+            type="tel"
+            placeholder="Phone number"
+          />
+          <Consent
+            isChecked={!!consents.sms}
+            onToggle={() => setConsents((all) => ({ ...all, sms: !all.sms }))}
+          >
+            Optional: send me text reminders and updates.
+          </Consent>
+        </div>
+      );
+      footer = <Footer label="Create account" onContinue={() => next()} />;
+      break;
+    case 'end':
+      if (isFlagged && answers.clearance !== 'yes') {
+        eyebrow = 'You’re in';
+        title = `Let’s talk first${firstName ? `, ${firstName}` : ''}`;
+        description =
+          'Based on your answers, a physical therapist will check in with you before you start exercising. It’s a short 15-minute video call.';
+        // Next 7 weekdays from today, each with its own open times.
+        const days: Date[] = [];
+        for (let d = new Date(); days.length < 7;) {
+          d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+          if (d.getDay() !== 0 && d.getDay() !== 6) days.push(d);
+        }
+        const allTimes = [
+          '8:00 AM',
+          '9:30 AM',
+          '11:00 AM',
+          '12:30 PM',
+          '2:00 PM',
+          '3:30 PM',
+          '5:00 PM',
+          '6:30 PM',
+        ];
+        // A fixed pattern so some times look taken on each day.
+        const times = allTimes.filter((_, i) => (i + callDay) % 3 !== 1);
+        const day = days[callDay];
+        const dayText = day.toLocaleDateString('en-US', {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+        });
+        content = (
+          <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-3">
+              <p className="text-body-large-strong">Pick a day</p>
+              <div className="-mx-6 flex [scrollbar-width:none] gap-2 overflow-x-auto px-6 pb-1 lg:mx-0 lg:grid lg:grid-cols-7 lg:px-0">
+                {days.map((d, i) => {
+                  const isSelected = i === callDay;
+                  return (
+                    <button
+                      key={d.toISOString()}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => {
+                        setCallDay(i);
+                        setSlot('');
+                      }}
+                      className={cn(
+                        'flex min-w-16 shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-2xl border py-3 transition-colors',
+                        isSelected
+                          ? 'border-background-brand-default bg-background-brand-default text-foreground-neutral-inverse'
+                          : 'border-border-neutral-default hover:border-border-neutral-strong',
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'text-body-small-default',
+                          !isSelected && 'text-foreground-neutral-faded',
+                        )}
+                      >
+                        {d.toLocaleDateString('en-US', { weekday: 'short' })}
+                      </span>
+                      <span className="text-title-medium-strong">
+                        {d.getDate()}
+                      </span>
+                      <span
+                        className={cn(
+                          'text-body-small-default',
+                          !isSelected && 'text-foreground-neutral-faded',
+                        )}
+                      >
+                        {d.toLocaleDateString('en-US', { month: 'short' })}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="flex flex-col gap-3">
+              <p className="text-body-large-strong">Pick a time</p>
+              <p className="text-body-small-default text-foreground-neutral-faded -mt-2">
+                {dayText} · Your time zone
+              </p>
+              <div className="grid grid-cols-3 gap-2 lg:grid-cols-4">
+                {times.map((time) => {
+                  const value = `${dayText}, ${time}`;
+                  const isSelected = slot === value;
+                  return (
+                    <button
+                      key={time}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setSlot(value)}
+                      className={cn(
+                        'text-body-medium-strong h-12 cursor-pointer rounded-xl border transition-colors',
+                        isSelected
+                          ? 'border-background-brand-default bg-background-brand-default text-foreground-neutral-inverse'
+                          : 'border-border-neutral-default hover:border-border-neutral-strong',
+                      )}
+                    >
+                      {time}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        );
+        footer = (
+          <Footer
+            label="Book my call"
+            isDisabled={!slot}
+            onContinue={() => goTo('callBooked')}
+          />
+        );
+        break;
+      }
+      screen = <EndScreen name={firstName} area={areaName} />;
+      // On phones the app buttons sit in the page; this is a big tap target too.
+      footer = (
+        <div className="lg:hidden">
+          <Footer label="Get the app" onContinue={() => {}} />
+        </div>
+      );
+      break;
+    case 'callBooked':
+      hero = (
+        <span className="bg-background-positive-default text-foreground-neutral-inverse flex size-12 items-center justify-center rounded-full">
+          <IconCheck className="size-6" />
+        </span>
+      );
+      title = `You’re all set${firstName ? `, ${firstName}` : ''}`;
+      description = 'Your call with a physical therapist is booked.';
+      {
+        // slot reads like "Friday, December 11, 12:30 PM".
+        const tomorrow = new Date(Date.now() + 864e5);
+        const [weekday, monthDay, time] = slot
+          ? slot.split(', ')
+          : [
+              tomorrow.toLocaleDateString('en-US', { weekday: 'long' }),
+              tomorrow.toLocaleDateString('en-US', {
+                month: 'long',
+                day: 'numeric',
+              }),
+              '9:30 AM',
+            ];
+        const [month, day] = monthDay.split(' ');
+        content = (
+          <div className="flex flex-col gap-8">
+            {/* The call itself */}
+            <div className="bg-background-brand-default/5 border-background-brand-default/20 flex items-center gap-5 rounded-3xl border p-5 lg:p-6">
+              <div className="bg-background-neutral-default flex w-16 shrink-0 flex-col items-center overflow-hidden rounded-2xl shadow-sm">
+                <span className="bg-background-brand-default text-foreground-neutral-inverse text-body-small-strong w-full py-1 text-center">
+                  {month.slice(0, 3)}
+                </span>
+                <span className="text-title-large-strong py-2">{day}</span>
+              </div>
+              <div className="flex min-w-0 flex-col gap-1">
+                <span className="text-title-medium-strong">
+                  {weekday}, {time}
+                </span>
+                <span className="text-body-medium-default text-foreground-neutral-faded flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="flex items-center gap-1.5">
+                    <Video className="size-4" />
+                    15-minute video call
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <Stethoscope className="size-4" />
+                    With a physical therapist
+                  </span>
+                </span>
+              </div>
+            </div>
+            {/* Notes */}
+            <div className="flex flex-col gap-3">
+              <span className="text-body-medium-strong">Good to know</span>
+              <ul className="flex flex-col gap-3">
+                {(
+                  [
+                    [
+                      MessageCircle,
+                      'Your physical therapist will go over your answers with you.',
+                    ],
+                    [
+                      Mail,
+                      'We’ll send the link to your email and phone, and remind you before the call.',
+                    ],
+                    [
+                      Smartphone,
+                      'In the meantime, download the Sword app and log in. Your plan will be ready there after the call.',
+                    ],
+                  ] as const
+                ).map(([Icon, text]) => (
+                  <li
+                    key={text}
+                    className="text-body-medium-default text-foreground-neutral-faded flex items-start gap-3"
+                  >
+                    <Icon className="text-foreground-brand-default mt-0.5 size-5 shrink-0" />
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        );
+      }
+      footer = (
+        <Footer
+          label="Add to calendar"
+          onContinue={() => {}}
+          secondary={{ label: 'Get the app', onClick: () => {} }}
+        />
+      );
+      break;
+    case 'stop':
+      eyebrow = 'Before you continue';
+      title = 'Sword can’t support an open worker’s comp case';
+      description = (
+        <>
+          Because this is part of an open workers’ compensation case, we can’t
+          enroll you for it right now. Once the case is closed, you can come
+          back and join anytime.
+        </>
+      );
+      footer = <Footer label="Change my answer" onContinue={back} />;
+      break;
+  }
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh flex-col overflow-hidden">
+        <header className="relative z-20 mx-auto flex min-h-16 w-full max-w-(--breakpoint-md) shrink-0 items-center gap-4 px-4 py-2 lg:min-h-20">
+          {canGoBack ? (
+            <BackButton onClick={back} />
+          ) : (
+            <span className="size-10 shrink-0" />
+          )}
+          <div className="flex flex-1 justify-center">
+            {hasProgress ? (
+              <SectionProgress
+                names={SECTION_NAMES}
+                sections={barSections.map((list) => list.length)}
+                section={section}
+                step={step}
+              />
+            ) : (
+              <SwordLogo className="h-6 w-[97px]" />
+            )}
+          </div>
+          <Drawer open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+            <DrawerTrigger
+              aria-label="Jump to a screen"
+              className="flex size-10 shrink-0 cursor-pointer items-center justify-center"
+            >
+              <Menu className="size-6" strokeWidth={1.75} />
+            </DrawerTrigger>
+            <DrawerContent>
+              <div className="mx-auto flex min-h-0 w-full max-w-(--breakpoint-sm) flex-col">
+                <DrawerHeader>
+                  <DrawerTitle>Jump to a screen</DrawerTitle>
+                  <DrawerDescription>
+                    Prototype only. Your answers so far are kept.
+                  </DrawerDescription>
+                </DrawerHeader>
+                <div className="px-5 pt-2">
+                  <div
+                    role="radiogroup"
+                    aria-label="Version"
+                    className="bg-background-neutral-faded grid grid-cols-2 gap-1 rounded-2xl p-1"
+                  >
+                    {(
+                      [
+                        ['all', '1 · All use cases'],
+                        ['pain', '2 · Pain only'],
+                      ] as const
+                    ).map(([id, label]) => {
+                      const isOn = (answers.version ?? 'pain') === id;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          role="radio"
+                          aria-checked={isOn}
+                          onClick={() => switchVersion(id)}
+                          className={cn(
+                            'text-body-medium-strong cursor-pointer rounded-xl px-3 py-2.5 transition-colors',
+                            isOn
+                              ? 'bg-background-neutral-default shadow-[0_1px_4px_rgb(0_0_0/0.08)]'
+                              : 'text-foreground-neutral-faded',
+                          )}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <nav className="flex min-h-0 flex-col gap-5 overflow-y-auto px-5 pt-4 pb-6">
+                  {JUMP_GROUPS.map(([group, items]) => (
+                    <div key={group} className="flex flex-col gap-1">
+                      <span className="text-body-small-strong text-foreground-neutral-faded px-3 pb-1">
+                        {group}
+                      </span>
+                      {items.map(([id, label]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => jumpTo(id)}
+                          className={cn(
+                            'text-body-medium-default flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left',
+                            id === current
+                              ? 'bg-background-brand-default/10 text-foreground-brand-default'
+                              : 'hover:bg-background-neutral-faded',
+                          )}
+                        >
+                          {label}
+                          {!menuFlow.includes(id) && (
+                            <span className="text-body-small-default text-foreground-neutral-faded">
+                              Not on this path
+                            </span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </nav>
+              </div>
+            </DrawerContent>
+          </Drawer>
+        </header>
+        <AnimatePresence mode="wait">
+          <motion.main
+            key={`${current}-${history.length}`}
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto"
+            initial={false}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: EASE }}
+          >
+            {screen ? (
+              screen
+            ) : isSideHero ? (
+              <div className="mx-auto grid w-full max-w-(--breakpoint-xl) gap-8 px-6 pt-6 pb-40 lg:my-auto lg:grid-cols-[1.3fr_1fr] lg:items-center lg:gap-16 lg:px-10 lg:pt-6 lg:pb-32">
+                <motion.div
+                  {...rise(0.2)}
+                  className="lg:[&_img]:max-h-[calc(100svh-15rem)]"
+                >
+                  {hero}
+                </motion.div>
+                <motion.div {...rise(0.4)} className="flex flex-col gap-8">
+                  <div className="flex flex-col gap-3">
+                    {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+                    <SubHeader title={title} description={description} />
+                  </div>
+                  {content}
+                </motion.div>
+              </div>
+            ) : (
+              <Container
+                className="pt-6 lg:pt-8"
+                header={
+                  <div
+                    className={cn(
+                      'flex flex-col gap-3',
+                      current === 'gender' && 'items-center text-center',
+                    )}
+                  >
+                    {hero && <div className="mb-3">{hero}</div>}
+                    {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+                    <SubHeader title={title} description={description} />
+                  </div>
+                }
+              >
+                {content}
+              </Container>
+            )}
+          </motion.main>
+        </AnimatePresence>
+        {footer}
+      </div>
+    </MotionConfig>
+  );
+}
