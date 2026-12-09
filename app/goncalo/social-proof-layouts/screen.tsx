@@ -1,19 +1,15 @@
 'use client';
 
-// Converged direction, built from the Figma frame: one big number, one testimonial.
+// Final direction, built from the Figma frame: one big number, one testimonial.
 // The number counts up in grey-900, then the gradient fades in over it.
 
-import { cn } from '@/design/utils';
 import { animate, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
-import { Avatar, MEMBERS, ProofScreen, QuoteMark } from './parts';
+import { Avatar, MARCELO, ProofScreen, QuoteMark } from './parts';
 
 const START = 100_000;
 const TARGET = 1_000_000;
 const EASE = [0.16, 1, 0.3, 1] as const;
-
-// Copy from the Figma frame; the role is the member's condition there.
-const MARCELO = { ...MEMBERS[0], role: 'Low back pain' };
 
 // Starts at six digits so the number is already wide from the first frame;
 // only the leading "1," opens up at the end. It counts from the first frame and
@@ -101,7 +97,7 @@ function BigNumber({
   );
 }
 
-export function VariantG() {
+export function SocialProofScreen() {
   const { value, done, started } = useCountUp();
   return (
     <ProofScreen>
@@ -117,9 +113,7 @@ export function VariantG() {
             People just like you are getting back to the things they love
           </p>
           <figure
-            className={cn(
-              'border-border-neutral-subtle flex w-full max-w-[560px] flex-col gap-8 rounded-3xl border bg-white p-6 text-left',
-            )}
+            className="border-border-neutral-subtle flex w-full max-w-[560px] flex-col gap-8 rounded-3xl border bg-white p-6 text-left"
           >
             <div className="flex flex-col gap-2">
               <QuoteMark />
