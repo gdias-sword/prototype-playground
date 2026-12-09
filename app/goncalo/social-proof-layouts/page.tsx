@@ -9,7 +9,7 @@ import {
   VariantE,
   VariantF,
 } from './variants';
-import { VariantG, VariantH, VariantI, VariantJ } from './simple-variants';
+import { VariantG } from './simple-variants';
 
 const VARIANTS = {
   A: { label: 'Photo strip', Component: VariantA },
@@ -18,10 +18,7 @@ const VARIANTS = {
   D: { label: 'Bento, tap to feature', Component: VariantD },
   E: { label: 'Stories', Component: VariantE },
   F: { label: 'The number, then the faces', Component: VariantF },
-  G: { label: 'Simple: centered stage', Component: VariantG },
-  H: { label: 'Simple: editorial split', Component: VariantH },
-  I: { label: 'Simple: dark stage', Component: VariantI },
-  J: { label: 'Simple: dot field', Component: VariantJ },
+  G: { label: 'Simple: number + one quote', Component: VariantG },
 } as const;
 
 type VariantId = keyof typeof VARIANTS;
@@ -43,7 +40,7 @@ export default function SocialProofLayouts() {
       ]}
     >
       {({ variant }) => {
-        const Component = VARIANTS[variant as VariantId]?.Component ?? VariantA;
+        const Component = VARIANTS[variant as VariantId]?.Component ?? VariantG;
         return <Component />;
       }}
     </VariantSidebar>
