@@ -16,24 +16,25 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const MARCELO = { ...MEMBERS[0], role: 'Low back pain' };
 
 // Starts at six digits so the number is already wide from the first frame;
-// only the leading "1," opens up at the end.
+// only the leading "1," opens up at the end. It counts from the first frame and
+// stays hidden until the first tick, so a static value is never visible.
 function useCountUp() {
   const reduce = useReducedMotion();
-  const [state, setState] = useState({ value: START, done: false });
+  const [state, setState] = useState({ value: START, done: false, started: false });
 
   useEffect(() => {
     if (reduce) return;
     const controls = animate(START, TARGET, {
       duration: 2.2,
-      delay: 0.3,
       ease: EASE,
-      onUpdate: (v) => setState((s) => ({ ...s, value: Math.round(v) })),
-      onComplete: () => setState({ value: TARGET, done: true }),
+      onUpdate: (v) =>
+        setState((s) => ({ ...s, value: Math.round(v), started: true })),
+      onComplete: () => setState({ value: TARGET, done: true, started: true }),
     });
     return () => controls.stop();
   }, [reduce]);
 
-  return reduce ? { value: TARGET, done: true } : state;
+  return reduce ? { value: TARGET, done: true, started: true } : state;
 }
 
 /** Fixed-width digit cells so nothing jitters while the value changes. */
@@ -67,12 +68,21 @@ function NumberText({ value, done }: { value: number; done: boolean }) {
 }
 
 /** Foreground-default while counting; the gradient fades in once it lands. */
-function BigNumber({ value, done }: { value: number; done: boolean }) {
+function BigNumber({
+  value,
+  done,
+  started,
+}: {
+  value: number;
+  done: boolean;
+  started: boolean;
+}) {
   return (
     <span
       role="img"
       aria-label="1,000,000+"
-      className="inline-grid justify-items-center font-serif text-[56px] leading-[64px] tracking-[-1.12px] whitespace-nowrap sm:text-[72px] sm:leading-[80px] sm:tracking-[-1.44px] lg:text-[96px] lg:leading-[104px] lg:tracking-[-1.92px]"
+      style={{ opacity: started ? 1 : 0 }}
+      className="inline-grid justify-items-center font-serif transition-opacity duration-500 ease-out text-[56px] leading-[64px] tracking-[-1.12px] whitespace-nowrap sm:text-[72px] sm:leading-[80px] sm:tracking-[-1.44px] lg:text-[96px] lg:leading-[104px] lg:tracking-[-1.92px]"
     >
       <span
         aria-hidden
@@ -92,12 +102,12 @@ function BigNumber({ value, done }: { value: number; done: boolean }) {
 }
 
 export function VariantG() {
-  const { value, done } = useCountUp();
+  const { value, done, started } = useCountUp();
   return (
     <ProofScreen>
       <div className="mx-auto flex w-full max-w-[960px] flex-1 flex-col items-center justify-center gap-10 px-6 pt-4 pb-40 text-center lg:pt-0 lg:pb-28">
         <div className="flex flex-col items-center gap-4">
-          <BigNumber value={value} done={done} />
+          <BigNumber value={value} done={done} started={started} />
           <h1 className="font-serif text-[28px] leading-9 tracking-[-0.4px] sm:text-[32px] sm:leading-10 lg:text-[40px] lg:leading-[48px]">
             members are feeling better
           </h1>
