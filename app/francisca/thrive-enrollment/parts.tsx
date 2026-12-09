@@ -6,17 +6,17 @@ import { IconChevronDown } from '@/design/icons/chevron-down';
 import { IconChevronRight } from '@/design/icons/chevron-right';
 import { cn } from '@/design/utils';
 import gradient from '@/design/assets/gradients/thrive-mesh-gradient.webp';
-import kitBox from '@/design/assets/kits/sword-welcome-kit-box.webp';
-import lungePhoto from '@/design/assets/exercises/side-lunge-female-caucasian-55.webp';
 import { SwordLogo } from '@/design/assets/logos/sword';
 import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
+  CalendarDays,
+  Footprints,
+  MapPin,
   Lightbulb,
   Plus,
   Quote,
-  Star,
   type LucideIcon,
 } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -29,9 +29,12 @@ export function ChoiceCard({
   description,
   image,
   imageClassName,
+  isImageCompact = false,
   icon: Icon,
+  iconTone,
   isSelected,
   isMulti = false,
+  isDisabled = false,
   onSelect,
   children,
 }: {
@@ -39,9 +42,15 @@ export function ChoiceCard({
   description?: string;
   image?: ImageSource;
   imageClassName?: string;
+  /** A small round photo, so the card is the regular height. */
+  isImageCompact?: boolean;
   icon?: LucideIcon;
+  /** Colours for the icon badge; brand blue when left out. */
+  iconTone?: string;
   isSelected: boolean;
   isMulti?: boolean;
+  /** Greyed out and not clickable, e.g. an option we don't offer yet. */
+  isDisabled?: boolean;
   onSelect: () => void;
   /** Shown inside the card once it's picked, e.g. a text box for "Something else". */
   children?: ReactNode;
@@ -51,17 +60,25 @@ export function ChoiceCard({
     'bg-background-neutral-default w-full rounded-2xl border transition-[border-color,box-shadow]',
     isSelected
       ? 'border-background-brand-default shadow-[inset_0_0_0_1px_var(--color-background-brand-default)]'
-      : 'border-border-neutral-default hover:border-border-neutral-strong',
+      : isDisabled
+        ? 'border-border-neutral-subtle'
+        : 'border-border-neutral-default hover:border-border-neutral-strong',
   );
   const button = (
     <button
       type="button"
       role={isMulti ? 'checkbox' : 'radio'}
       aria-checked={isSelected}
+      disabled={isDisabled}
       onClick={onSelect}
       className={cn(
         'flex min-h-[62px] w-full cursor-pointer items-center px-4 text-left',
-        image ? 'gap-5 py-4 lg:py-5' : Icon ? 'gap-4 py-3' : 'gap-4 py-3.5',
+        isDisabled && 'cursor-not-allowed opacity-50',
+        image && !isImageCompact
+          ? 'gap-5 py-4 lg:py-5'
+          : Icon || image
+            ? 'gap-4 py-3'
+            : 'gap-4 py-3.5',
         isOpen ? 'rounded-t-2xl' : frame,
       )}
     >
@@ -71,11 +88,12 @@ export function ChoiceCard({
           src={assetSrc(image)}
           className={cn(
             'bg-background-neutral-faded size-20 shrink-0 rounded-xl object-cover lg:size-24',
+            isImageCompact && 'size-12 rounded-lg lg:size-12',
             imageClassName,
           )}
         />
       )}
-      {Icon && !image && <IconBadge icon={Icon} size="small" />}
+      {Icon && !image && <IconBadge icon={Icon} size="small" tone={iconTone} />}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-body-large-subtle text-foreground-neutral-default">
           {label}
@@ -347,14 +365,18 @@ export function BackButton({ onClick }: { onClick: () => void }) {
 export function IconBadge({
   icon: Icon,
   size = 'medium',
+  tone,
 }: {
   icon: LucideIcon;
   size?: 'small' | 'medium' | 'large';
+  /** Background and icon colour classes, to replace the brand blue. */
+  tone?: string;
 }) {
   return (
     <span
       className={cn(
-        'bg-background-brand-faded text-foreground-brand-default flex shrink-0 items-center justify-center rounded-full',
+        'flex shrink-0 items-center justify-center rounded-full',
+        tone ?? 'bg-background-brand-faded text-foreground-brand-default',
         size === 'small' && 'size-12',
         size === 'medium' && 'size-16',
         size === 'large' && 'size-24',
@@ -379,10 +401,12 @@ export function Tile({
   imageClassName,
   isSelected,
   isMulti = false,
+  isCompact = false,
   onSelect,
 }: {
   label: string;
   description?: string;
+  isCompact?: boolean;
   icon?: LucideIcon;
   image?: ImageSource;
   imageClassName?: string;
@@ -417,7 +441,12 @@ export function Tile({
               imageClassName,
             )}
           />
-          <span className="flex items-center justify-between gap-2 px-4 py-3">
+          <span
+            className={cn(
+              'flex items-center justify-between gap-2 px-4 py-3',
+              isCompact && 'max-md:px-3 max-md:py-2',
+            )}
+          >
             <span className="text-body-medium-subtle text-foreground-neutral-default">
               {label}
             </span>
@@ -546,18 +575,18 @@ export function AreaCard({
       role="radio"
       aria-checked={false}
       onClick={onSelect}
-      className="group bg-background-neutral-faded flex cursor-pointer flex-col overflow-hidden rounded-2xl text-left"
+      className="group bg-background-neutral-default border-border-neutral-subtle flex cursor-pointer flex-col overflow-hidden rounded-2xl border text-left shadow-sm transition-shadow hover:shadow-md"
     >
-      <img
-        alt=""
-        src={assetSrc(image)}
-        className="aspect-3/4 w-full object-cover transition-transform duration-300 group-hover:scale-105"
-      />
-      <span className="bg-background-neutral-inverse text-foreground-neutral-inverse relative flex flex-1 items-center justify-between gap-2 px-4 py-3">
+      <span className="relative block overflow-hidden">
+        <img
+          alt=""
+          src={assetSrc(image)}
+          className="aspect-3/4 w-full object-cover object-top transition-transform duration-300 group-hover:scale-105 lg:aspect-square"
+        />
+      </span>
+      <span className="text-foreground-neutral-default relative flex flex-1 items-center justify-between gap-2 px-4 py-3">
         <span className="text-body-medium-strong">{label}</span>
-        <span className="bg-background-neutral-default text-foreground-neutral-default flex size-6 shrink-0 items-center justify-center rounded-full">
-          <IconChevronRight className="size-4" />
-        </span>
+        <IconChevronRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
       </span>
     </button>
   );
@@ -658,26 +687,45 @@ export function BodyMap({ area, side }: { area: string; side?: string }) {
       : all.length === 2 && side === 'left'
         ? [all[1]]
         : all;
-  const limb = 'stroke-border-neutral-subtle';
   return (
     <svg
       viewBox="0 0 120 280"
       className="mx-auto h-auto max-h-64 w-full lg:max-h-80"
       aria-hidden
     >
-      <g className={limb} strokeLinecap="round" fill="none">
-        <path d="M36 60 L28 104 L22 148" strokeWidth="13" />
-        <path d="M84 60 L92 104 L98 148" strokeWidth="13" />
-        <path d="M49 132 L48 198 L47 260" strokeWidth="17" />
-        <path d="M71 132 L72 198 L73 260" strokeWidth="17" />
-        <path d="M60 38 L60 52" strokeWidth="12" />
-      </g>
-      <g className="fill-border-neutral-subtle">
-        <circle cx="60" cy="24" r="16" />
-        <rect x="35" y="50" width="50" height="92" rx="20" />
+      <defs>
+        <linearGradient id="body-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop
+            offset="0"
+            className="[stop-color:var(--color-background-brand-default)] [stop-opacity:0.3]"
+          />
+          <stop
+            offset="1"
+            className="[stop-color:var(--color-background-brand-default)] [stop-opacity:0.16]"
+          />
+        </linearGradient>
+      </defs>
+      <g fill="url(#body-fill)">
+        {/* Head and neck */}
+        <ellipse cx="60" cy="23" rx="13" ry="15.5" />
+        <path d="M54 35 h12 v14 h-12 z" />
+        {/* Torso, shoulders to hips */}
+        <path d="M45 47 Q60 44 75 47 L83 50 Q91 53 90 62 L86 92 Q82 104 81 116 L83 138 Q72 147 60 147 Q48 147 37 138 L39 116 Q38 104 34 92 L30 62 Q29 53 37 50 Z" />
+        {/* Arms, tapering to the hands */}
+        <path d="M31 56 Q25 58 24 68 L22 100 L17 146 Q16 153 21 154 Q26 155 27 148 L34 104 L38 72 Z" />
+        <path d="M89 56 Q95 58 96 68 L98 100 L103 146 Q104 153 99 154 Q94 155 93 148 L86 104 L82 72 Z" />
+        {/* Legs, tapering to the feet */}
+        <path d="M38 134 Q36 168 41 198 L42 252 Q40 262 46 264 L54 264 Q57 262 54 254 L55 198 Q59 172 59 146 Z" />
+        <path d="M82 134 Q84 168 79 198 L78 252 Q80 262 74 264 L66 264 Q63 262 66 254 L65 198 Q61 172 61 146 Z" />
       </g>
       {spots.map(([x, y]) => (
         <g key={`${x}-${y}`}>
+          <circle
+            cx={x}
+            cy={y}
+            r="16"
+            className="fill-background-brand-default/15"
+          />
           <circle
             cx={x}
             cy={y}
@@ -711,46 +759,75 @@ export function AnalyzingScreen({
   const share = 100 / items.length;
   return (
     <div className="relative isolate flex min-h-full flex-1 flex-col items-center overflow-hidden px-6 pt-6 pb-16 lg:pt-10">
-      <img
+      <motion.img
         alt=""
         src={assetSrc(gradient)}
-        className="absolute inset-x-0 bottom-0 -z-10 h-3/5 w-full [mask-image:linear-gradient(to_bottom,transparent,black_60%)] object-cover opacity-50"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.5 }}
+        transition={{ duration: 1.2, delay: 0.3 }}
+        className="absolute inset-x-0 bottom-0 -z-10 h-3/5 w-full [mask-image:linear-gradient(to_bottom,transparent,black_60%)] object-cover"
       />
       <div className="relative flex size-64 items-center justify-center lg:size-72">
+        {/* Rings ripple out from the logo one by one, then keep breathing. */}
         {[0, 1, 2].map((ring) => (
           <motion.span
             key={ring}
-            className="border-background-brand-default absolute rounded-full border-2"
+            className="absolute flex items-center justify-center"
             style={{
               width: `${44 + ring * 28}%`,
               height: `${44 + ring * 28}%`,
             }}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{
-              opacity: [0.8 - ring * 0.25, 0.2, 0.8 - ring * 0.25],
-              scale: [1, 1.05, 1],
-            }}
+            initial={{ opacity: 0, scale: 0.3 }}
+            animate={{ opacity: 1, scale: 1 }}
             transition={{
-              duration: 2.4,
-              repeat: Infinity,
-              delay: ring * 0.3,
-              ease: 'easeInOut',
+              duration: 0.8,
+              delay: 0.25 + ring * 0.18,
+              ease: [0.22, 1, 0.36, 1],
             }}
-          />
+          >
+            <motion.span
+              className="border-background-brand-default size-full rounded-full border-2"
+              initial={{ opacity: 0.8 - ring * 0.25 }}
+              animate={{
+                opacity: [0.8 - ring * 0.25, 0.2, 0.8 - ring * 0.25],
+                scale: [1, 1.05, 1],
+              }}
+              transition={{
+                duration: 2.4,
+                repeat: Infinity,
+                delay: 1.1 + ring * 0.3,
+                ease: 'easeInOut',
+              }}
+            />
+          </motion.span>
         ))}
-        <SwordLogo viewBox="0 3 34 61" className="h-14 w-8" />
+        <motion.span
+          initial={{ opacity: 0, scale: 0.5 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, ease: [0.34, 1.56, 0.64, 1] }}
+        >
+          <SwordLogo viewBox="0 3 34 61" className="h-14 w-8" />
+        </motion.span>
       </div>
       <div className="flex w-full max-w-(--breakpoint-sm) flex-col items-center gap-8 pt-6">
-        <h1 className="text-center font-serif text-[28px] leading-9 tracking-[-0.4px]">
+        <motion.h1
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.6 }}
+          className="text-center font-serif text-[28px] leading-9 tracking-[-0.4px]"
+        >
           {title}
-        </h1>
+        </motion.h1>
         <ul className="flex flex-col gap-5" aria-live="polite">
           {items.map((item, index) => {
             const isDone = load >= (index + 1) * share - 0.5;
             const isNow = !isDone && load >= index * share;
             return (
-              <li
+              <motion.li
                 key={item}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.8 + index * 0.12 }}
                 className={cn(
                   'text-body-large-default flex items-center gap-4 transition-colors',
                   !isDone && !isNow && 'text-foreground-neutral-faded',
@@ -772,7 +849,7 @@ export function AnalyzingScreen({
                   )}
                 </span>
                 {item}
-              </li>
+              </motion.li>
             );
           })}
         </ul>
@@ -928,8 +1005,9 @@ export function QuoteCarousel({ quotes }: { quotes: [string, string][] }) {
 }
 
 /** Results: where they are today, an arrow, and where they want to be. */
+const PAIN_WORDS = ['No pain', 'Mild', 'Moderate', 'Severe'];
+
 export function TodayToGoal({
-  name,
   area,
   areaLabel,
   side,
@@ -938,7 +1016,6 @@ export function TodayToGoal({
   goalIcon: GoalIcon,
   goal,
 }: {
-  name?: string;
   area: string;
   /** Shown as a tag on the body, e.g. "Lower back". */
   areaLabel: string;
@@ -949,73 +1026,107 @@ export function TodayToGoal({
   goalIcon: LucideIcon;
   goal: string;
 }) {
+  // Pull the facts apart so each layout can place them its own way.
+  const painWord = facts
+    .find(([label]) => label === 'Pain level')?.[1]
+    .split(' · ')[1];
+  const since = facts.find(([label]) => label.startsWith('Since'));
+  const hardest =
+    facts.find(([label]) => label === 'Hardest right now')?.[1].split(', ') ??
+    [];
+  // Where the "You" marker sits on the 0–10 scale, in %.
+  const markerAt = pain === undefined ? 0 : (pain / 10) * 100;
   return (
     <div className="border-border-neutral-subtle relative grid overflow-hidden rounded-3xl border lg:grid-cols-2">
       {/* Today */}
       <div className="bg-background-neutral-default flex flex-col gap-5 p-5 lg:p-6 lg:pr-8">
         <div className="flex flex-col">
-          <span className="text-body-large-strong">
-            {name ? `${name}, today` : 'You, today'}
-          </span>
+          <span className="text-body-large-strong">Your care profile</span>
           <span className="text-body-small-default text-foreground-neutral-faded">
             Where you’re starting from
           </span>
         </div>
-        <div className="flex items-center gap-5">
-          <div className="bg-background-brand-default/5 relative w-24 shrink-0 rounded-2xl px-3 pt-8 pb-3">
-            <span className="text-body-small-strong text-foreground-brand-default bg-background-neutral-default absolute top-2 left-1/2 -translate-x-1/2 rounded-full px-2 py-0.5 whitespace-nowrap shadow-sm">
-              {areaLabel}
-            </span>
-            <BodyMap area={area} side={side} />
-          </div>
-          <dl className="flex min-w-0 flex-1 flex-col gap-4">
-            {facts.map(([label, value]) => (
-              <div key={label} className="flex flex-col gap-1">
-                <dt className="text-body-small-default text-foreground-neutral-faded">
-                  {label}
-                </dt>
-                {label === 'Pain level' && pain !== undefined ? (
-                  <dd className="flex flex-col gap-2">
-                    <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-                      <span className="text-title-large-strong">{pain}</span>
-                      <span className="text-body-medium-default text-foreground-neutral-faded">
-                        /10 · {value.split(' · ')[1]}
-                      </span>
-                    </span>
-                    <span className="flex gap-0.5">
-                      {Array.from({ length: 10 }, (_, i) => (
-                        <motion.span
-                          key={i}
-                          initial={{ scaleY: 0.3, opacity: 0 }}
-                          animate={{ scaleY: 1, opacity: 1 }}
-                          transition={{ delay: 0.3 + i * 0.04 }}
-                          className={cn(
-                            'h-1.5 flex-1 rounded-full',
-                            i < pain
-                              ? 'bg-background-brand-default'
-                              : 'bg-background-brand-default/10',
-                          )}
-                        />
-                      ))}
-                    </span>
-                  </dd>
-                ) : label === 'Hardest right now' ? (
-                  <dd className="flex flex-wrap gap-1.5">
-                    {value.split(', ').map((item) => (
-                      <span
-                        key={item}
-                        className="text-body-small-strong bg-background-neutral-faded rounded-full px-2.5 py-1"
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </dd>
-                ) : (
-                  <dd className="text-body-medium-strong">{value}</dd>
-                )}
+        <div className="flex flex-col gap-5">
+          {pain !== undefined && (
+            <div className="border-border-neutral-subtle flex flex-col gap-3 rounded-2xl border p-4">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-body-medium-strong">Pain level</span>
+                <span className="text-body-small-default text-foreground-neutral-faded">
+                  Last week
+                </span>
               </div>
-            ))}
-          </dl>
+              <div className="relative mt-9">
+                <div className="h-2 rounded-full bg-linear-to-r from-(--color-teal-200) via-(--color-blue-300) to-(--color-red-400)" />
+                <motion.div
+                  initial={{ left: '0%', opacity: 0 }}
+                  animate={{ left: `${markerAt}%`, opacity: 1 }}
+                  transition={{ delay: 0.3, duration: 0.8, ease: 'easeOut' }}
+                  className="absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
+                >
+                  <span
+                    className={cn(
+                      'bg-background-brand-default text-foreground-neutral-inverse text-body-small-strong absolute bottom-full mb-2.5 rounded-lg px-2.5 py-1 whitespace-nowrap shadow-sm',
+                      // Keep the tag inside the card at the ends.
+                      markerAt <= 10
+                        ? 'left-0 -translate-x-2'
+                        : markerAt >= 90
+                          ? 'right-0 translate-x-2'
+                          : 'left-1/2 -translate-x-1/2',
+                    )}
+                  >
+                    You · {pain}
+                  </span>
+                  <span className="bg-background-neutral-default border-background-brand-default size-5 rounded-full border-[5px] shadow-md" />
+                </motion.div>
+              </div>
+              <div className="text-body-small-default text-foreground-neutral-faded grid grid-cols-4">
+                {PAIN_WORDS.map((word, i) => (
+                  <span
+                    key={word}
+                    className={cn(
+                      i === 0
+                        ? 'text-left'
+                        : i === 3
+                          ? 'text-right'
+                          : 'text-center',
+                      word === painWord &&
+                        'text-foreground-neutral-default text-body-small-strong',
+                    )}
+                  >
+                    {word}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="flex items-center gap-4">
+            <ul className="flex min-w-0 flex-1 flex-col gap-4">
+              {(
+                [
+                  [MapPin, 'Focus area', areaLabel],
+                  ...(since ? [[CalendarDays, since[0], since[1]]] : []),
+                  ...(hardest.length
+                    ? [[Footprints, 'Hardest right now', hardest.join(', ')]]
+                    : []),
+                ] as [LucideIcon, string, string][]
+              ).map(([Icon, label, value]) => (
+                <li key={label} className="flex items-center gap-3">
+                  <span className="bg-background-brand-default/10 text-foreground-brand-default flex size-10 shrink-0 items-center justify-center rounded-full">
+                    <Icon className="size-5" strokeWidth={1.75} />
+                  </span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="text-body-small-default text-foreground-neutral-faded">
+                      {label}
+                    </span>
+                    <span className="text-body-medium-strong">{value}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="w-20 shrink-0">
+              <BodyMap area={area} side={side} />
+            </div>
+          </div>
         </div>
       </div>
       {/* Your goal, on the brand gradient */}
@@ -1224,6 +1335,11 @@ const GOAL_SCENES: Record<string, { sky: string; icon: string; hint: string }> =
       sky: 'from-gray-200 via-gray-100 to-blue-50',
       icon: 'text-gray-700',
       hint: 'Sitting, standing, focusing',
+    },
+    other: {
+      sky: 'from-gray-100 via-gray-50 to-blue-50',
+      icon: 'text-foreground-neutral-faded',
+      hint: 'Tell us in your own words',
     },
   };
 
@@ -1447,276 +1563,77 @@ export function StateSelect({ label }: { label: string }) {
   );
 }
 
-/** A stand-in QR code: fixed pattern with the Sword mark in the middle. */
-function FakeQr() {
-  const size = 25;
-  const finder = (x: number, y: number) =>
-    [
-      [0, 0],
-      [size - 7, 0],
-      [0, size - 7],
-    ].some(([fx, fy]) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7);
-  const center = (x: number, y: number) =>
-    x >= 9 && x <= 15 && y >= 9 && y <= 15;
-  const cells: [number, number][] = [];
-  for (let y = 0; y < size; y++)
-    for (let x = 0; x < size; x++)
-      if (!finder(x, y) && !center(x, y) && (x * 7 + y * 13 + x * y) % 5 < 2)
-        cells.push([x, y]);
+// Country codes for the phone field. US first, as Thrive is US-only for now.
+const COUNTRIES: [string, string, string, string][] = [
+  ['US', '🇺🇸', 'United States', '+1'],
+  ['CA', '🇨🇦', 'Canada', '+1'],
+  ['MX', '🇲🇽', 'Mexico', '+52'],
+  ['PR', '🇵🇷', 'Puerto Rico', '+1'],
+  ['GB', '🇬🇧', 'United Kingdom', '+44'],
+  ['PT', '🇵🇹', 'Portugal', '+351'],
+  ['ES', '🇪🇸', 'Spain', '+34'],
+  ['FR', '🇫🇷', 'France', '+33'],
+  ['DE', '🇩🇪', 'Germany', '+49'],
+  ['BR', '🇧🇷', 'Brazil', '+55'],
+  ['IN', '🇮🇳', 'India', '+91'],
+  ['AU', '🇦🇺', 'Australia', '+61'],
+];
+
+/**
+ * Phone number with a country code picker. The picker shows the flag and
+ * code; tapping it opens the phone's own list with the full country names.
+ */
+export function PhoneField() {
+  const [country, setCountry] = useState('US');
+  const [, flag, , code] =
+    COUNTRIES.find(([id]) => id === country) ?? COUNTRIES[0];
   return (
-    <div className="relative size-36 shrink-0">
-      <svg
-        viewBox={`0 0 ${size} ${size}`}
-        className="fill-foreground-neutral-default size-full"
-      >
-        {cells.map(([x, y]) => (
-          <rect
-            key={`${x}-${y}`}
-            x={x + 0.1}
-            y={y + 0.1}
-            width={0.8}
-            height={0.8}
-            rx={0.3}
-          />
-        ))}
-        {[
-          [0, 0],
-          [size - 7, 0],
-          [0, size - 7],
-        ].map(([x, y]) => (
-          <g key={`${x}-${y}`}>
-            <rect
-              x={x + 0.5}
-              y={y + 0.5}
-              width={6}
-              height={6}
-              rx={1.6}
-              fill="none"
-              className="stroke-foreground-neutral-default"
-              strokeWidth={1}
-            />
-            <rect x={x + 2} y={y + 2} width={3} height={3} rx={0.8} />
-          </g>
-        ))}
-      </svg>
-      <span className="bg-foreground-neutral-default absolute top-1/2 left-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-lg">
-        <SwordLogo
-          viewBox="0 3 34 61"
-          className="[&_*]:fill-background-neutral-default h-5 w-auto"
+    <div className="flex flex-col gap-3">
+      <label htmlFor="phone" className="text-body-medium-strong">
+        Phone number
+      </label>
+      <div className="flex gap-2">
+        <span className="relative shrink-0">
+          <span
+            aria-hidden
+            className={cn(
+              fieldBox,
+              'pointer-events-none flex items-center gap-1.5 pr-10',
+            )}
+          >
+            <span className="text-body-large-default leading-none">{flag}</span>
+            <span>{code}</span>
+          </span>
+          <IconChevronDown className="text-foreground-neutral-faded pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2" />
+          <select
+            aria-label="Country code"
+            value={country}
+            autoComplete="tel-country-code"
+            onChange={(event) => setCountry(event.target.value)}
+            className="absolute inset-0 cursor-pointer opacity-0"
+          >
+            {COUNTRIES.map(([id, countryFlag, name, dial]) => (
+              <option key={id} value={id}>
+                {countryFlag} {name} ({dial})
+              </option>
+            ))}
+          </select>
+        </span>
+        <input
+          id="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel-national"
+          placeholder={
+            country === 'US' || country === 'CA' || country === 'PR'
+              ? '(555) 123-4567'
+              : 'Phone number'
+          }
+          className={cn(fieldBox, 'min-w-0 flex-1')}
         />
-      </span>
-    </div>
-  );
-}
-
-function StoreButton({ top, name }: { top: string; name: string }) {
-  return (
-    <a
-      href="#app"
-      className="bg-foreground-neutral-default text-foreground-neutral-inverse flex h-12 min-w-36 flex-col justify-center rounded-lg px-4 leading-none"
-    >
-      <span className="text-[10px] tracking-wide">{top}</span>
-      <span className="text-body-large-strong">{name}</span>
-    </a>
-  );
-}
-
-function NextStep({
-  index,
-  lead,
-  head,
-  isHighlighted = false,
-  children,
-}: {
-  index: number;
-  lead: string;
-  head: string;
-  isHighlighted?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        'relative overflow-hidden rounded-3xl',
-        // The last step gets a pink-to-blue gradient border.
-        isHighlighted
-          ? 'bg-linear-to-br from-red-300 via-(--color-lilac-300) to-blue-400 p-0.5'
-          : 'shadow-[inset_0_0_0_1px_var(--color-border-neutral-subtle)]',
-      )}
-    >
-      <div
-        className={cn(
-          'bg-background-neutral-default/85 relative flex overflow-hidden backdrop-blur-md',
-          isHighlighted
-            ? 'flex-row items-center gap-4 rounded-[22px] p-5 lg:min-h-52 lg:flex-col lg:items-start lg:justify-between lg:p-7'
-            : 'min-h-28 items-center gap-4 rounded-3xl p-5 lg:min-h-36 lg:gap-6 lg:p-7',
-        )}
-      >
-        <span
-          className={cn(
-            'text-body-large-strong text-foreground-neutral-inverse relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full',
-            isHighlighted
-              ? 'bg-linear-to-br from-red-400 via-(--color-lilac-400) to-blue-500'
-              : 'bg-foreground-neutral-default',
-          )}
-        >
-          {index}
-        </span>
-        <span className="text-body-large-default lg:text-title-large-subtle relative z-10 flex flex-col leading-tight lg:max-w-[50%]">
-          {lead}
-          <strong className="text-body-large-strong lg:text-title-large-strong">
-            {head}
-          </strong>
-        </span>
-        <div className="pointer-events-none absolute inset-y-0 right-0 flex w-[38%] items-center justify-end max-lg:hidden">
-          {children}
-        </div>
       </div>
     </div>
   );
 }
 
-/** Last page: get the app on the left, what comes next on a full-height gradient on the right. */
-export function EndScreen({ name, area }: { name: string; area: string }) {
-  return (
-    <div className="relative min-h-full lg:grid lg:grid-cols-[56fr_44fr]">
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="flex flex-col justify-center gap-8 px-6 pt-6 pb-10 lg:gap-12 lg:py-16 lg:pr-16 lg:pl-[max(4rem,calc((100vw-80rem)/2))]"
-      >
-        <div className="flex flex-col gap-6">
-          <span className="bg-foreground-neutral-default text-foreground-neutral-inverse flex size-10 items-center justify-center rounded-full">
-            <IconCheck className="size-5" />
-          </span>
-          <div className="flex flex-col gap-3">
-            <span className="text-body-large-default text-foreground-neutral-faded">
-              You’re all set{name ? `, ${name}` : ''}
-            </span>
-            <h1 className="font-serif text-[32px] leading-10 tracking-[-0.4px] lg:text-[52px] lg:leading-[60px] [&_strong]:font-semibold">
-              <strong>Download the Sword Health app</strong> to start your{' '}
-              {area} program
-            </h1>
-          </div>
-        </div>
-        <div className="flex items-center gap-8">
-          <span className="max-lg:hidden">
-            <FakeQr />
-          </span>
-          <div className="flex flex-col gap-4">
-            <span className="text-title-medium-strong font-normal max-lg:hidden">
-              <strong className="font-semibold">Scan the QR code</strong> to
-              download
-            </span>
-            <span className="flex items-center gap-3">
-              <span className="bg-background-neutral-default flex size-10 items-center justify-center rounded-xl shadow-md">
-                <SwordLogo viewBox="0 3 34 61" className="h-5 w-auto" />
-              </span>
-              <span className="text-foreground-neutral-default flex gap-0.5">
-                {[0, 1, 2, 3, 4].map((star) => (
-                  <Star
-                    key={star}
-                    className={cn(
-                      'size-4 fill-current',
-                      star === 4 && 'opacity-50',
-                    )}
-                  />
-                ))}
-              </span>
-              <span className="text-body-large-strong">4.8/5</span>
-            </span>
-            <span className="flex flex-wrap gap-3 max-lg:hidden">
-              <StoreButton top="GET IT ON" name="Google Play" />
-              <StoreButton top="Download on the" name="App Store" />
-            </span>
-          </div>
-        </div>
-      </motion.div>
-      {/* Right side: full-height gradient panel that runs behind the header on desktop. */}
-      <div className="relative lg:static">
-        <div className="relative isolate flex flex-col justify-center gap-5 overflow-hidden px-6 pt-8 pb-40 lg:fixed lg:inset-y-0 lg:right-0 lg:-z-10 lg:w-[44%] lg:px-12 lg:py-24 xl:px-16">
-          <div className="absolute inset-0 -z-10 bg-linear-to-b from-blue-50 via-blue-100 to-red-100" />
-          <img
-            alt=""
-            src={assetSrc(gradient)}
-            className="absolute top-1/4 -right-1/3 -z-10 w-[160%] max-w-none opacity-80"
-          />
-          <span className="text-body-large-default text-foreground-neutral-faded">
-            Here’s what comes next
-          </span>
-          {[
-            <NextStep
-              key="1"
-              index={1}
-              lead="Log in to the"
-              head="Sword Health app"
-            >
-              <div className="border-border-neutral-subtle bg-background-neutral-default/60 -mr-2 grid h-[120%] grid-cols-3 content-center gap-3 rounded-3xl border px-4">
-                <span className="bg-background-neutral-default flex size-12 items-center justify-center rounded-xl shadow-md">
-                  <SwordLogo viewBox="0 3 34 61" className="h-6 w-auto" />
-                </span>
-                {[0, 1, 2, 3, 4].map((tile) => (
-                  <span
-                    key={tile}
-                    className="bg-background-neutral-faded size-12 rounded-xl"
-                  />
-                ))}
-              </div>
-            </NextStep>,
-            <NextStep
-              key="2"
-              index={2}
-              lead="Unlock your"
-              head="personalized program"
-            >
-              <div className="flex h-full w-full flex-col justify-center gap-2">
-                <span className="text-body-medium-default text-foreground-neutral-faded bg-background-neutral-default/60 rounded-l-xl py-1.5 pl-4 opacity-60">
-                  Bridge · 12 reps
-                </span>
-                <span className="bg-background-neutral-default flex items-center gap-3 rounded-l-2xl py-2 pl-2 shadow-lg">
-                  <img
-                    alt=""
-                    src={assetSrc(lungePhoto)}
-                    className="size-12 rounded-lg object-cover"
-                  />
-                  <span className="flex flex-col">
-                    <span className="text-body-medium-strong">Side lunge</span>
-                    <span className="text-body-small-default text-foreground-neutral-faded">
-                      10 reps
-                    </span>
-                  </span>
-                </span>
-                <span className="text-body-medium-default text-foreground-neutral-faded bg-background-neutral-default/60 rounded-l-xl py-1.5 pl-4 opacity-60">
-                  Hamstring stretch
-                </span>
-              </div>
-            </NextStep>,
-            <NextStep
-              key="3"
-              index={3}
-              lead="Claim your"
-              head="free welcome kit"
-              isHighlighted
-            >
-              <img
-                alt=""
-                src={assetSrc(kitBox)}
-                className="-mr-4 h-[110%] w-auto max-w-none object-contain"
-              />
-            </NextStep>,
-          ].map((step, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 + i * 0.12 }}
-            >
-              {step}
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
+export { EndScreen } from './summary/end-screen';
