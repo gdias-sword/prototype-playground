@@ -213,11 +213,11 @@ export const WANT_BACK: Record<
     plan: 'get back to sport',
     icon: Dumbbell,
   },
-  sleep: {
-    label: 'A full night’s sleep',
-    headline: 'Sleeping through the night',
-    plan: 'sleep through the night',
-    icon: Moon,
+  myself: {
+    label: 'Feeling like myself again',
+    headline: 'Feeling like yourself again',
+    plan: 'feel like yourself again',
+    icon: Smile,
   },
   work: {
     label: 'A full day of work without pain',

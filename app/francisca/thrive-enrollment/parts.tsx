@@ -1326,10 +1326,10 @@ const GOAL_SCENES: Record<string, { sky: string; icon: string; hint: string }> =
       icon: 'text-(--color-lilac-800)',
       hint: 'Running, lifting, playing',
     },
-    sleep: {
+    myself: {
       sky: 'from-blue-300 via-(--color-lilac-200) to-(--color-lilac-50)',
       icon: 'text-blue-800',
-      hint: 'Waking up rested',
+      hint: 'Confident in my body',
     },
     work: {
       sky: 'from-gray-200 via-gray-100 to-blue-50',
