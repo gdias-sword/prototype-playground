@@ -1,6 +1,6 @@
 'use client';
 
-import { VariantSwitcher } from '@/components/variant-switcher';
+import { VariantSidebar } from '@/components/variant-sidebar';
 import {
   VariantA,
   VariantB,
@@ -23,16 +23,24 @@ type VariantId = keyof typeof VARIANTS;
 
 export default function SocialProofLayouts() {
   return (
-    <VariantSwitcher
-      variants={Object.entries(VARIANTS).map(([id, { label }]) => ({
-        id,
-        label,
-      }))}
+    <VariantSidebar
+      title="Social Proof Layouts"
+      author="Gonçalo"
+      groups={[
+        {
+          param: 'variant',
+          title: 'Layout',
+          options: Object.entries(VARIANTS).map(([id, { label }]) => ({
+            id,
+            label,
+          })),
+        },
+      ]}
     >
-      {(variant) => {
+      {({ variant }) => {
         const Component = VARIANTS[variant as VariantId]?.Component ?? VariantA;
         return <Component />;
       }}
-    </VariantSwitcher>
+    </VariantSidebar>
   );
 }
