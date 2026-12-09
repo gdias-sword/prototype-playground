@@ -5,7 +5,8 @@
 
 import { animate, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
-import { Avatar, MARCELO, ProofScreen, QuoteMark } from './parts';
+import { IconQuote } from '@/design/icons/quote';
+import { Avatar, MARCELO, ProofScreen } from './parts';
 
 const START = 100_000;
 const TARGET = 1_000_000;
@@ -116,7 +117,7 @@ export function SocialProofScreen() {
             className="border-border-neutral-subtle flex w-full max-w-[560px] flex-col gap-8 rounded-3xl border bg-white p-6 text-left"
           >
             <div className="flex flex-col gap-2">
-              <QuoteMark />
+              <IconQuote className="size-8" />
               <blockquote className="text-[16px] leading-[22px] tracking-[0.2px]">
                 {MARCELO.quote}
               </blockquote>

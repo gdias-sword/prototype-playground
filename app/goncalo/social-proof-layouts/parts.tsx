@@ -57,27 +57,6 @@ export function ProofScreen({
   );
 }
 
-export function QuoteMark({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 32 32"
-      className={cn('size-8', className)}
-    >
-      <defs>
-        <linearGradient id="quote-mark" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#e58bb4" />
-          <stop offset="1" stopColor="#7a7be8" />
-        </linearGradient>
-      </defs>
-      <path
-        fill="url(#quote-mark)"
-        d="M4 20c0-6 3-10 8-12l1.4 2.4C10.6 11.8 9.6 13.4 9.6 15H13v9H4v-4zm15 0c0-6 3-10 8-12l1.4 2.4c-2.8 1.4-3.8 3-3.8 4.6H28v9h-9v-4z"
-      />
-    </svg>
-  );
-}
-
 export function Portrait({
   member,
   className,
