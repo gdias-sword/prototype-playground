@@ -1,8 +1,13 @@
 'use client';
 
+import { CelebrationMark } from './summary/celebration';
+import { IconChevronRight } from '@/design/icons/chevron-right';
+import meshGradient from '@/design/assets/gradients/thrive-mesh-gradient.webp';
 import backPhoto from '@/design/assets/conditions/back.webp';
 import neckPhoto from '@/design/assets/conditions/neck.webp';
 import kneeRaiseHomePhoto from './assets/knee-raise-home.webp';
+import lowerBackPhoto from './assets/back-lower.png';
+import upperBackPhoto from './assets/back-upper.png';
 import repFeedbackPhoto from './assets/rep-feedback.webp';
 import kitPhoto from '@/design/assets/kits/sword-welcome-kit-box.webp';
 import alexPhoto from '@/design/assets/specialists/alex-bevacqua.webp';
@@ -58,6 +63,7 @@ import {
   GENDERS,
   healthFlags,
   MINDSET_REPLY,
+  MINDSET_TONES,
   QUESTION_OPTIONS,
   REASONS,
   SECTION_NAMES,
@@ -66,6 +72,7 @@ import {
   SURGERY_TYPES_JOINT,
   TRIED_INFO,
   WANT_BACK,
+  movementOptions,
   WHEN_PAIN,
   WHEN_SURGERY,
   TIME_OF_DAY,
@@ -95,6 +102,7 @@ import {
   GoalTile,
   StateSelect,
   TimeTile,
+  PhoneField,
   TodayToGoal,
   QuoteCarousel,
   Tile,
@@ -166,11 +174,12 @@ function buildFlow(
           : []),
       ]
     : [];
-  // Version 1 covers all four use cases; version 2 (default) is pain only.
-  const isAllCases = a.version === 'all';
+  // Covers all four use cases: pain, surgery, injury and getting stronger.
   const sections: string[][] = [
     [
-      ...(isAllCases ? ['reason', 'reasonInfo', 'also'] : []),
+      'reason',
+      'reasonInfo',
+      'also',
       'area',
       ...(SIDED_AREAS.includes(a.area as string) ? ['side'] : []),
       ...(a.area === 'back' ? ['where'] : []),
@@ -180,7 +189,8 @@ function buildFlow(
       ...(reason === 'stronger' ? ['painYN', 'pastEvent'] : []),
       ...(hasPain ? ['pain'] : []),
       'surgeryChance',
-      ...(surgeryChance >= 20 ? ['surgeryPlanned'] : []),
+      // Only ask about a planned surgery when they think it's more likely than not.
+      ...(surgeryChance > 50 ? ['surgeryPlanned'] : []),
       'tried',
       // Nothing tried yet: no reassurance screen needed.
       ...(((a.tried as string[] | undefined) ?? []).some(
@@ -251,7 +261,7 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
     'Your pain',
     [
       ['area', 'Where do you feel pain?'],
-      ['side', 'Which side hurts more?'],
+      ['side', 'Which side?'],
       ['where', 'Where does your back hurt most?'],
       ['surgeryType', 'Type of surgery'],
       ['when', 'When did your pain start?'],
@@ -380,22 +390,10 @@ export default function ThriveEnrollment() {
     setCurrent(id);
   }
 
-  // Prototype: switch between version 1 (all use cases) and 2 (pain only), and restart.
-  function switchVersion(version: 'all' | 'pain') {
-    const url = new URL(window.location.href);
-    if (version === 'all') url.searchParams.set('version', 'all');
-    else url.searchParams.delete('version');
-    window.history.replaceState(null, '', url);
-    setAnswers(version === 'all' ? { version: 'all' } : {});
-    setHistory([]);
-    setCurrent('gender');
-    setIsMenuOpen(false);
-  }
-
-  // Open version 1 straight from a link: ?version=all
+  // Fetch the second screen's photo on load so it shows instantly.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('version') === 'all')
-      setAnswers((value) => ({ ...value, version: 'all' }));
+    const photo = new Image();
+    photo.src = assetSrc(repFeedbackPhoto);
   }, []);
 
   function jumpTo(id: string) {
@@ -432,7 +430,8 @@ export default function ThriveEnrollment() {
     // "Something else" stays on screen so they can write it in.
     if (
       (id === 'surgeryType' && value === 'other') ||
-      (id === 'restrictions' && value === 'yes')
+      (id === 'restrictions' && value === 'yes') ||
+      (id === 'wantBack' && value === 'other')
     ) {
       setAnswers({ ...answers, [id]: value });
       return;
@@ -443,6 +442,7 @@ export default function ThriveEnrollment() {
     if (id === 'area' && value !== answers.area) {
       delete nextAnswers.struggles;
       delete nextAnswers.side;
+      delete nextAnswers.movements;
     }
     setAnswers(nextAnswers);
     let nextFlags = flags;
@@ -470,11 +470,15 @@ export default function ThriveEnrollment() {
     if (current !== 'loader1' && current !== 'loader2') return;
     // Smooth, frame-by-frame progress over 3.5 seconds.
     setLoad(0);
-    const duration = 3500;
+    // Starts once the opening animation has settled.
+    const duration = 3000;
     let start: number | null = null;
     let frame = requestAnimationFrame(function tick(time) {
-      start ??= time;
-      const value = Math.min(100, ((time - start) / duration) * 100);
+      start ??= time + 900;
+      const value = Math.max(
+        0,
+        Math.min(100, ((time - start) / duration) * 100),
+      );
       setLoad(value);
       if (value < 100) frame = requestAnimationFrame(tick);
     });
@@ -488,7 +492,14 @@ export default function ThriveEnrollment() {
     }
   });
 
-  const goal = WANT_BACK[(answers.wantBack as string) ?? 'hiking'];
+  const writtenGoal = (writeIns.wantBack ?? '').trim();
+  const goal =
+    answers.wantBack === 'other' && writtenGoal
+      ? {
+          ...WANT_BACK.other,
+          headline: writtenGoal[0].toUpperCase() + writtenGoal.slice(1),
+        }
+      : WANT_BACK[(answers.wantBack as string) ?? 'hiking'];
 
   let eyebrow: string | undefined;
   let title: ReactNode = '';
@@ -502,6 +513,8 @@ export default function ThriveEnrollment() {
     'triedInfo',
     'consistencyInfo',
   ].includes(current);
+  // Short reassurance screens: content sits in the middle of the page.
+  const isCentered = current === 'reasonInfo' || current === 'gotYou';
   let content: ReactNode = null;
   let footer: ReactNode = <Footer onContinue={() => next()} />;
   // A screen with its own full layout (skips the standard header and container).
@@ -722,7 +735,6 @@ export default function ThriveEnrollment() {
   const struggleLabels = (STRUGGLES[areaItem.id] ?? [])
     .filter((item) => struggleIds.includes(item.id))
     .map((item) => item.label);
-  const goalLine = goal.headline.replace(/^Back/, 'back');
 
   // One screen with a slider for each struggle they picked.
   if (current === 'bother') {
@@ -760,42 +772,42 @@ export default function ThriveEnrollment() {
         (item) => sliders[`bother:${item.id}`] === 'set',
       );
       footer = <Footer isDisabled={!allSet} onContinue={() => next()} />;
+      const setValue = (id: string, n: number, state: 'moving' | 'set') => {
+        setBother((all) => ({ ...all, [id]: n }));
+        setSliders((all) => ({ ...all, [id]: state }));
+      };
       content = (
         <div className="flex flex-col gap-4">
           {shown.map((item) => {
             const id = `bother:${item.id}`;
             const state = sliders[id];
             const value = bother[id] ?? 0;
+            // The full sentence, with the activity in bold.
+            const words = (item.description ?? item.label).split(' ');
             return (
-              <Card key={id} className="gap-5">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex flex-col gap-1">
-                    <span className="text-body-large-strong">{item.label}</span>
-                    {item.description && (
-                      <span className="text-body-medium-default text-foreground-neutral-faded">
-                        {item.description}
-                      </span>
-                    )}
-                  </div>
-                  <span
-                    className={cn(
-                      'flex min-w-16 shrink-0 flex-col items-center rounded-2xl px-3 py-2 transition-colors',
-                      state
-                        ? 'bg-background-brand-default/10 text-foreground-brand-default'
-                        : 'bg-background-neutral-faded text-foreground-neutral-faded',
-                    )}
-                  >
-                    <span className="text-display-small-strong">
+              <Card key={id} className="gap-5 p-5">
+                {/* The score sits on the right, level with the sentence. Its
+                    column keeps one width, so the sentence never reflows. */}
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-body-large-default">
+                    <strong className="font-semibold">{words[0]}</strong>{' '}
+                    {words.slice(1).join(' ')}
+                  </p>
+                  <div className="flex w-20 shrink-0 flex-col items-center">
+                    <span
+                      className={cn(
+                        'text-title-large-strong',
+                        state
+                          ? 'text-foreground-brand-default'
+                          : 'text-foreground-neutral-faded',
+                      )}
+                    >
                       {state ? value : '–'}
                     </span>
-                    <span className="text-body-small-strong whitespace-nowrap">
-                      {state === 'set'
-                        ? verdict(value)
-                        : state
-                          ? '\u00a0'
-                          : 'Not set'}
+                    <span className="text-body-small-strong text-foreground-neutral-faded whitespace-nowrap">
+                      {state === 'set' ? verdict(value) : ' '}
                     </span>
-                  </span>
+                  </div>
                 </div>
                 <Scale
                   value={value}
@@ -805,14 +817,8 @@ export default function ThriveEnrollment() {
                   lowLabel="0 · Not at all"
                   highLabel="10 · Severely"
                   isEmpty={!state}
-                  onChange={(n) => {
-                    setBother((all) => ({ ...all, [id]: n }));
-                    setSliders((all) => ({ ...all, [id]: 'moving' }));
-                  }}
-                  onRelease={(n) => {
-                    setBother((all) => ({ ...all, [id]: n }));
-                    setSliders((all) => ({ ...all, [id]: 'set' }));
-                  }}
+                  onChange={(n) => setValue(id, n, 'moving')}
+                  onRelease={(n) => setValue(id, n, 'set')}
                 />
               </Card>
             );
@@ -863,7 +869,8 @@ export default function ThriveEnrollment() {
       title = 'Physical therapy from home';
       description = 'Choose your gender to start';
       content = (
-        <div className="flex flex-col gap-5">
+        // Narrower on desktop so the whole screen fits without scrolling.
+        <div className="flex flex-col gap-5 lg:mx-auto lg:w-full lg:max-w-[600px]">
           <div role="radiogroup" className="grid grid-cols-2 gap-3">
             {GENDERS.map((item) => (
               <AreaCard
@@ -877,15 +884,12 @@ export default function ThriveEnrollment() {
           <button
             type="button"
             onClick={() => answer('gender', 'other')}
-            className="text-body-medium-strong border-border-neutral-default hover:border-border-neutral-strong flex h-12 cursor-pointer items-center justify-center rounded-2xl border transition-colors"
+            className="text-body-medium-strong text-foreground-neutral-default border-border-neutral-default bg-background-neutral-default hover:border-border-neutral-strong group flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border transition-colors"
           >
             Other or prefer not to say
+            <IconChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
           </button>
-        </div>
-      );
-      footer = (
-        <div className="mx-auto w-full max-w-(--breakpoint-md) shrink-0 px-6 pt-3 pb-6">
-          <p className="text-body-small-default text-foreground-neutral-faded text-center">
+          <p className="text-body-small-default text-foreground-neutral-faded -mt-2 text-center">
             By choosing and continuing, you agree to our{' '}
             <a href="#terms" className="underline underline-offset-2">
               Terms of Service
@@ -895,6 +899,20 @@ export default function ThriveEnrollment() {
               Privacy Policy
             </a>
             , and to the processing of your health data.
+          </p>
+        </div>
+      );
+      footer = (
+        // A divider sets the login link apart from the rest of the page.
+        <div className="border-border-neutral-default bg-background-neutral-faded w-full shrink-0 border-t px-6 py-4">
+          <p className="text-body-medium-default text-foreground-neutral-faded text-center">
+            Already have an account?{' '}
+            <a
+              href="#login"
+              className="text-foreground-brand-default text-body-medium-strong underline underline-offset-2"
+            >
+              Log in
+            </a>
           </p>
         </div>
       );
@@ -909,7 +927,9 @@ export default function ThriveEnrollment() {
         <img
           alt="A member doing a knee raise at home while the app tracks his movement and says: Perfect form! Now raise your knee a bit more."
           src={assetSrc(repFeedbackPhoto)}
-          className="bg-background-neutral-faded aspect-video w-full rounded-3xl object-cover lg:aspect-4/3"
+          fetchPriority="high"
+          decoding="async"
+          className="bg-background-neutral-faded aspect-video w-full rounded-3xl object-cover lg:mx-auto lg:aspect-4/3 lg:w-[85%]"
         />
       );
       title =
@@ -950,9 +970,15 @@ export default function ThriveEnrollment() {
                 key={id}
                 label={item.label}
                 icon={item.icon}
-                isSelected={picked === id}
+                // Get stronger isn't covered yet: once tapped, say so and grey it out.
+                description={
+                  id === 'stronger' && picked === 'stronger'
+                    ? 'Coming soon'
+                    : undefined
+                }
+                isDisabled={id === 'stronger' && picked === 'stronger'}
+                isSelected={picked === id && id !== 'stronger'}
                 onSelect={() =>
-                  // Get stronger isn't covered yet: stay here and say so.
                   id === 'stronger'
                     ? setAnswers({ ...answers, reason: id })
                     : answer('reason', id)
@@ -964,7 +990,7 @@ export default function ThriveEnrollment() {
             <motion.div {...rise(0)}>
               <Insight
                 head="Thank you for your interest"
-                body="We’ll soon help you get stronger and improve your mobility. For now, please choose another option."
+                body="We’ll soon help you get stronger and improve your mobility. For now, we recommend you continue with “Overcome pain or stiffness”."
               />
             </motion.div>
           )}
@@ -978,14 +1004,7 @@ export default function ThriveEnrollment() {
     }
     case 'reasonInfo': {
       const item = REASONS[reason];
-      hero = (
-        <Hero>
-          <div className="flex flex-col items-center gap-4 text-center">
-            <IconBadge icon={item.icon} size="large" />
-            <span className="text-title-large-strong">{item.short}</span>
-          </div>
-        </Hero>
-      );
+      hero = <IconBadge icon={item.infoIcon} size="small" />;
       title = item.head;
       description = item.body;
       break;
@@ -1023,13 +1042,16 @@ export default function ThriveEnrollment() {
       content = (
         <div
           role="radiogroup"
-          className="grid grid-cols-2 gap-3 md:grid-cols-4"
+          className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3"
         >
           {AREAS.map((item) => (
             <Tile
               key={item.id}
               label={item.label}
               image={item.image}
+              // Shorter photos on phones so all eight areas fit on one screen.
+              imageClassName="max-md:aspect-[2/1]"
+              isCompact
               isSelected={answers.area === item.id}
               onSelect={() => answer('area', item.id)}
             />
@@ -1049,8 +1071,23 @@ export default function ThriveEnrollment() {
       description = `Your physical therapist will build your plan around your ${areaName} and adjust it as you start to feel better.`;
       break;
     case 'side':
-      title = `Which ${areaItem.name} hurts more?`;
-      content = singleChoice('side', QUESTION_OPTIONS.side);
+      title =
+        reason === 'surgery'
+          ? `Which ${areaItem.name} did you have surgery on?`
+          : reason === 'injury'
+            ? `Which ${areaItem.name} did you injure?`
+            : reason === 'stronger'
+              ? `Which ${areaItem.name} would you like to focus on?`
+              : `Which ${areaItem.name} hurts more?`;
+      content = singleChoice(
+        'side',
+        // "About the same" only makes sense when comparing pain.
+        reason && reason !== 'chronic'
+          ? QUESTION_OPTIONS.side.map((option) =>
+              option.id === 'both' ? { ...option, label: 'Both' } : option,
+            )
+          : QUESTION_OPTIONS.side,
+      );
       break;
     case 'where':
       title =
@@ -1070,16 +1107,15 @@ export default function ThriveEnrollment() {
             {
               id: 'upper',
               label: 'Upper or middle back',
-              image: neckPhoto,
-              position: 'object-bottom',
+              image: upperBackPhoto,
             },
-            { id: 'lower', label: 'Lower back', image: backPhoto },
+            { id: 'lower', label: 'Lower back', image: lowerBackPhoto },
           ].map((item) => (
             <ChoiceCard
               key={item.id}
               label={item.label}
               image={item.image}
-              imageClassName={item.position}
+              isImageCompact
               isSelected={answers.where === item.id}
               onSelect={() => answer('where', item.id)}
             />
@@ -1221,9 +1257,9 @@ export default function ThriveEnrollment() {
     case 'surgeryChance': {
       title =
         reason === 'surgery'
-          ? `How likely do you think it is that you’ll need another ${areaItem.name} surgery?`
-          : `How likely do you think it is that you’ll need ${areaItem.name} surgery?`;
-      description = 'Your best guess is fine.';
+          ? `How likely do you think it is that you’ll need another ${areaItem.name} surgery in the next year?`
+          : `How likely do you think it is that you’ll need ${areaItem.name} surgery in the next year?`;
+      description = 'An estimate is all we need.';
       content = (
         <div className="flex flex-col gap-4">
           {sliderCard({
@@ -1259,18 +1295,26 @@ export default function ThriveEnrollment() {
       break;
     }
     case 'surgeryPlanned':
-      title = 'Do you have a surgery planned?';
+      title =
+        reason === 'surgery'
+          ? 'Do you have another surgery planned?'
+          : 'Do you have a surgery planned?';
       content = singleChoice('surgeryPlanned', QUESTION_OPTIONS.surgeryPlanned);
       break;
     case 'tried':
-      title = 'What have you tried so far to relieve your pain?';
+      title =
+        reason === 'surgery' || reason === 'injury'
+          ? 'What have you tried so far to help your recovery?'
+          : reason === 'stronger' && answers.painYN !== 'yes'
+            ? 'What have you tried so far to get stronger?'
+            : 'What have you tried so far to relieve your pain?';
       description = 'Choose all that apply.';
       content = multiChoice('tried', QUESTION_OPTIONS.tried, 'nothing');
       break;
     case 'triedInfo': {
       const tried = (answers.tried as string[] | undefined) ?? [];
       const key =
-        ['digital', 'inperson', 'meds', 'inject', 'chiro'].find((id) =>
+        ['inperson', 'meds', 'inject', 'chiro'].find((id) =>
           tried.includes(id),
         ) ?? 'nothing';
       const [head, body] = TRIED_INFO[key];
@@ -1413,7 +1457,7 @@ export default function ThriveEnrollment() {
       break;
     }
     case 'limitations':
-      title = 'Is there anything else that limits your ability to exercise?';
+      title = 'Does anything make exercise harder for you?';
       description = 'Choose all that apply.';
       content = multiChoice(
         'limitations',
@@ -1438,12 +1482,25 @@ export default function ThriveEnrollment() {
       break;
     case 'movements':
       title = 'Are there any movements you can’t do or need to avoid?';
-      description = 'Your physical therapist will leave them out of your plan.';
+      description =
+        'Your physical therapist will use this to tailor your plan.';
       content = multiChoice(
         'movements',
-        QUESTION_OPTIONS.movements,
+        movementOptions(answers.area as string | undefined),
         'none',
         true,
+        {
+          other: (
+            <TextField
+              aria-label="Other movement"
+              autoFocus
+              placeholder="Which movement?"
+              {...writeIn('movement')}
+            />
+          ),
+        },
+        ((answers.movements as string[] | undefined) ?? []).includes('other') &&
+          isBlank('movement'),
       );
       break;
     case 'movementCause':
@@ -1589,8 +1646,16 @@ export default function ThriveEnrollment() {
       const rows: { icon: LucideIcon; head: string; items: string[] }[] = [
         {
           icon: Ban,
-          head: 'We’ll leave out',
-          items: labelsOf(QUESTION_OPTIONS.movements, moveIds),
+          head: 'We’ll be mindful of',
+          // "Something else" shows what they wrote.
+          items: labelsOf(
+            movementOptions(answers.area as string | undefined),
+            moveIds,
+          ).map((label) =>
+            label === 'Something else' && !isBlank('movement')
+              ? (writeIns.movement ?? '').trim()
+              : label,
+          ),
         },
         {
           icon: SlidersHorizontal,
@@ -1607,7 +1672,7 @@ export default function ThriveEnrollment() {
       hero = <IconBadge icon={Check} size="small" />;
       title = 'We got you!';
       description =
-        'Your physical therapist will adapt every exercise to what you told us.';
+        'Your physical therapist will adapt your sessions to what you told us.';
       content = rows.length > 0 && (
         <Card className="gap-5">
           {rows.map((row) => (
@@ -1641,7 +1706,7 @@ export default function ThriveEnrollment() {
             : value === 'no'
               ? {
                   head: 'No problem',
-                  body: 'Your physical therapist will go over this with you on your onboarding call and decide the best next steps for your care.',
+                  body: 'A member of your care team will go over this with you on your onboarding call and decide the best next steps for your care.',
                 }
               : null,
       );
@@ -1667,14 +1732,6 @@ export default function ThriveEnrollment() {
         ...(hasPain
           ? [['Pain level', `${pain}/10 · ${painWord}`] as [string, string]]
           : []),
-        ...(struggleLabels.length
-          ? [
-              ['Hardest right now', struggleLabels.join(', ')] as [
-                string,
-                string,
-              ],
-            ]
-          : []),
         ...(answers.when
           ? [
               [
@@ -1685,6 +1742,14 @@ export default function ThriveEnrollment() {
                     : 'Since',
                 `${WHEN_TEXT[answers.when as string]} ago`,
               ] as [string, string],
+            ]
+          : []),
+        ...(struggleLabels.length
+          ? [
+              ['Hardest right now', struggleLabels.join(', ')] as [
+                string,
+                string,
+              ],
             ]
           : []),
       ];
@@ -1703,7 +1768,7 @@ export default function ThriveEnrollment() {
             : pain >= 4
               ? 'We’ll start with gentle mobility, then build strength step by step so everyday moves feel easier.'
               : 'Since your pain is mild, we can focus on strength early, to help keep it from coming back.',
-        `From there, we work toward getting you ${goalLine}.`,
+        `From there, we work toward helping you ${goal.plan}.`,
       ].join(' ');
       eyebrow = 'Your results';
       title = 'Here’s where you are, and where you’re going';
@@ -1711,7 +1776,6 @@ export default function ThriveEnrollment() {
       content = (
         <div className="flex flex-col gap-6">
           <TodayToGoal
-            name={firstName}
             areaLabel={
               answers.where === 'upper'
                 ? 'Upper back'
@@ -1732,7 +1796,11 @@ export default function ThriveEnrollment() {
           />
           <ClinicianNote>{note}</ClinicianNote>
           <div className="flex items-center gap-3">
-            <ShieldCheck className="text-foreground-brand-default size-5 shrink-0" />
+            <img
+              alt=""
+              src={assetSrc(juliePhoto)}
+              className="bg-background-brand-faded size-9 shrink-0 rounded-full object-cover object-top"
+            />
             <span className="text-body-medium-default text-foreground-neutral-faded">
               Your answers will be shared with your physical therapist, so your
               plan fits you from day one.
@@ -1748,29 +1816,42 @@ export default function ThriveEnrollment() {
         'Pick the one that matters most. Your plan will build toward it.';
       footer =
         answers.wantBack && !isAdvancing ? (
-          <Footer onContinue={() => next()} />
+          <Footer
+            isDisabled={answers.wantBack === 'other' && isBlank('wantBack')}
+            onContinue={() => next()}
+          />
         ) : null;
       content = (
-        <div
-          role="radiogroup"
-          className="grid grid-cols-2 gap-3 lg:grid-cols-3"
-        >
-          {QUESTION_OPTIONS.wantBack.map((option) => (
-            <GoalTile
-              key={option.id}
-              id={option.id}
-              label={option.label}
-              icon={option.icon}
-              isSelected={answers.wantBack === option.id}
-              onSelect={() => answer('wantBack', option.id)}
+        <div className="flex flex-col gap-4">
+          <div
+            role="radiogroup"
+            className="grid grid-cols-2 gap-3 lg:grid-cols-3"
+          >
+            {QUESTION_OPTIONS.wantBack.map((option) => (
+              <GoalTile
+                key={option.id}
+                id={option.id}
+                label={option.label}
+                icon={option.icon}
+                isSelected={answers.wantBack === option.id}
+                onSelect={() => answer('wantBack', option.id)}
+              />
+            ))}
+          </div>
+          {answers.wantBack === 'other' && (
+            <TextField
+              aria-label="What you'd love to do again"
+              autoFocus
+              placeholder="What would you love to do again?"
+              {...writeIn('wantBack')}
             />
-          ))}
+          )}
         </div>
       );
       break;
     case 'projection': {
       const hardest = struggleLabels[0];
-      title = `Your plan to get ${goalLine}`;
+      title = `Your plan to ${goal.plan}`;
       content = (
         <div className="flex flex-col gap-10">
           <div className="flex flex-col gap-4">
@@ -1778,14 +1859,14 @@ export default function ThriveEnrollment() {
               steps={[
                 {
                   when: 'Week 1',
-                  head: 'Your physical therapist builds your plan',
-                  body: 'Based on everything you told us, with your first sessions at home.',
+                  head: 'Start today, from home',
+                  body: 'Your first sessions are built around everything you told us.',
                 },
                 {
                   when: 'Weeks 2 to 4',
                   head: hardest
-                    ? `${hardest} starts to get easier`
-                    : 'Moving starts to get easier',
+                    ? `${hardest} starts to feel easier`
+                    : 'Moving starts to feel easier',
                   body: 'Short daily sessions ease pain and stiffness.',
                 },
                 {
@@ -1846,19 +1927,42 @@ export default function ThriveEnrollment() {
       title = 'When you think about your recovery, how does it feel?';
       description =
         'There’s no right answer. Pick what feels most honest right now.';
-      content = choiceWithFeedback(
-        'mindset',
-        QUESTION_OPTIONS.mindset,
-        (value) => {
-          const reply = MINDSET_REPLY[value];
-          return {
-            head: reply.tag,
-            body:
-              value === 'afraid'
-                ? `${reply.body} Staying active speeds up recovery. Resting in bed doesn’t.`
-                : reply.body,
-          };
-        },
+      footer = (
+        <Footer isDisabled={!answers.mindset} onContinue={() => next()} />
+      );
+      content = (
+        <div className="flex flex-col gap-4">
+          <div role="radiogroup" className="grid gap-3">
+            {QUESTION_OPTIONS.mindset.map((option) => (
+              <ChoiceCard
+                key={option.id}
+                label={option.label}
+                icon={option.icon}
+                iconTone={MINDSET_TONES[option.id]}
+                isSelected={answers.mindset === option.id}
+                onSelect={() => setAnswers({ ...answers, mindset: option.id })}
+              />
+            ))}
+          </div>
+          {answers.mindset && (
+            <motion.div
+              key={answers.mindset as string}
+              {...rise(0)}
+              className="scroll-mb-32"
+              onAnimationComplete={() =>
+                document
+                  .getElementById('choice-feedback')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+              }
+              id="choice-feedback"
+            >
+              <Insight
+                head={MINDSET_REPLY[answers.mindset as string].tag}
+                body={MINDSET_REPLY[answers.mindset as string].body}
+              />
+            </motion.div>
+          )}
+        </div>
       );
       break;
     case 'okay': {
@@ -1975,9 +2079,9 @@ export default function ThriveEnrollment() {
       break;
     case 'eligibility': {
       eyebrow = 'Your coverage';
-      title = 'Sword is fully covered by your employer';
+      title = 'Sword is fully covered by PepsiCo';
       description =
-        'You’re most likely covered already. We just need a few details to double-check.';
+        'Enter your details as they appear on your ID or insurance card, and we’ll confirm your coverage in seconds.';
       const isReady = consents.terms && consents.hipaa;
       content = (
         <div className="flex flex-col gap-6">
@@ -1985,7 +2089,8 @@ export default function ThriveEnrollment() {
             <TextField
               label="First name"
               placeholder="Your first name"
-              onChange={(event) => setFirstName(event.target.value.trim())}
+              value={firstName}
+              onChange={(event) => setFirstName(event.target.value)}
             />
             <TextField label="Last name" placeholder="Your last name" />
           </div>
@@ -2034,7 +2139,7 @@ export default function ThriveEnrollment() {
           <span className="bg-background-positive-default text-foreground-neutral-inverse flex size-6 items-center justify-center rounded-full">
             <IconCheck className="size-3.5" />
           </span>
-          You’re covered
+          Your coverage is confirmed
         </span>
       );
       title = 'Just a few more details before you start';
@@ -2067,12 +2172,12 @@ export default function ThriveEnrollment() {
               [
                 [
                   'referral',
-                  'Medical referral',
+                  'Getting your referral',
                   'Required',
-                  'You need a referral to join. We’ll share your answers with Wheel or OpenLoop so one of their clinicians can review them and refer you.',
+                  'Your state requires a medical referral to start physical therapy.',
                   <>
-                    I agree to share my information with Wheel or OpenLoop to
-                    get a medical referral.
+                    I agree to share my answers with Wheel or OpenLoop to get my
+                    referral.
                   </>,
                 ],
                 [
@@ -2095,7 +2200,17 @@ export default function ThriveEnrollment() {
             ).map(([id, head, tag, body, label]) => (
               <div
                 key={id}
-                className="border-border-neutral-subtle flex flex-col gap-3 rounded-2xl border p-4"
+                // Tapping anywhere on the card ticks it (the checkbox and links handle their own taps).
+                onClick={(event) => {
+                  if ((event.target as HTMLElement).closest('label, a')) return;
+                  setConsents((all) => ({ ...all, [id]: !all[id] }));
+                }}
+                className={cn(
+                  'flex cursor-pointer flex-col gap-3 rounded-2xl border p-4 transition-colors',
+                  consents[id]
+                    ? 'border-background-brand-default bg-background-brand-faded/40'
+                    : 'border-border-neutral-subtle hover:border-border-neutral-strong',
+                )}
               >
                 <div className="flex flex-col gap-1">
                   <span className="flex items-center gap-2">
@@ -2137,9 +2252,9 @@ export default function ThriveEnrollment() {
       );
       break;
     case 'account':
-      eyebrow = 'Almost there';
-      title = `Finish creating your account${firstName ? `, ${firstName}` : ''}`;
-      description = 'This is how you’ll log in to the Sword app.';
+      eyebrow = 'Last step';
+      title = `Finish creating your account${firstName.trim() ? `, ${firstName.trim()}` : ''}`;
+      description = 'You’ll use these to log in to the Sword app.';
       content = (
         <div className="flex flex-col gap-6">
           {/* The email they gave earlier, so they know which one to log in with. */}
@@ -2157,16 +2272,14 @@ export default function ThriveEnrollment() {
             type="password"
             placeholder="Create a password"
           />
-          <TextField
-            label="Phone number"
-            type="tel"
-            placeholder="Phone number"
-          />
+          <PhoneField />
           <Consent
             isChecked={!!consents.sms}
             onToggle={() => setConsents((all) => ({ ...all, sms: !all.sms }))}
           >
-            Optional: send me text reminders and updates.
+            I agree to be contacted about Sword’s products and offers, and I
+            know I can opt out anytime.{' '}
+            <span className="text-foreground-neutral-faded">(Optional)</span>
           </Consent>
         </div>
       );
@@ -2175,9 +2288,9 @@ export default function ThriveEnrollment() {
     case 'end':
       if (isFlagged && answers.clearance !== 'yes') {
         eyebrow = 'You’re in';
-        title = `Let’s talk first${firstName ? `, ${firstName}` : ''}`;
+        title = `Let’s talk first${firstName.trim() ? `, ${firstName.trim()}` : ''}`;
         description =
-          'Based on your answers, a physical therapist will check in with you before you start exercising. It’s a short 15-minute video call.';
+          'Based on your answers, a Sword Physical Therapist will check in with you before you start exercising. It’s a short 15-minute video call.';
         // Next 7 weekdays from today, each with its own open times.
         const days: Date[] = [];
         for (let d = new Date(); days.length < 7;) {
@@ -2288,22 +2401,19 @@ export default function ThriveEnrollment() {
         );
         break;
       }
-      screen = <EndScreen name={firstName} area={areaName} />;
+      screen = <EndScreen name={firstName.trim()} area={areaName} />;
       // On phones the app buttons sit in the page; this is a big tap target too.
       footer = (
         <div className="lg:hidden">
-          <Footer label="Get the app" onContinue={() => {}} />
+          <Footer label="Continue in the Sword app" onContinue={() => {}} />
         </div>
       );
       break;
     case 'callBooked':
-      hero = (
-        <span className="bg-background-positive-default text-foreground-neutral-inverse flex size-12 items-center justify-center rounded-full">
-          <IconCheck className="size-6" />
-        </span>
-      );
-      title = `You’re all set${firstName ? `, ${firstName}` : ''}`;
-      description = 'Your call with a physical therapist is booked.';
+      // Same check mark as the final screen.
+      hero = <CelebrationMark celebration="confetti" />;
+      title = `You’re all set${firstName.trim() ? `, ${firstName.trim()}` : ''}`;
+      description = 'Your call with a Sword Physical Therapist is booked.';
       {
         // slot reads like "Friday, December 11, 12:30 PM".
         const tomorrow = new Date(Date.now() + 864e5);
@@ -2339,7 +2449,7 @@ export default function ThriveEnrollment() {
                   </span>
                   <span className="flex items-center gap-1.5">
                     <Stethoscope className="size-4" />
-                    With a physical therapist
+                    With a Sword Physical Therapist
                   </span>
                 </span>
               </div>
@@ -2350,10 +2460,7 @@ export default function ThriveEnrollment() {
               <ul className="flex flex-col gap-3">
                 {(
                   [
-                    [
-                      MessageCircle,
-                      'Your physical therapist will go over your answers with you.',
-                    ],
+                    [MessageCircle, 'They’ll go over your answers with you.'],
                     [
                       Mail,
                       'We’ll send the link to your email and phone, and remind you before the call.',
@@ -2401,7 +2508,15 @@ export default function ThriveEnrollment() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh flex-col overflow-hidden">
+      {/* Phones: no double-tap zoom, and 16px fields so iOS doesn't zoom in on focus. */}
+      <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh touch-manipulation flex-col overflow-hidden max-md:[&_input]:text-[16px] max-md:[&_select]:text-[16px] max-md:[&_textarea]:text-[16px]">
+        {current === 'gender' && (
+          <img
+            alt=""
+            src={assetSrc(meshGradient)}
+            className="pointer-events-none absolute top-[34%] left-1/2 -z-10 w-[200%] max-w-none -translate-x-1/2 -translate-y-1/2 md:top-[40%] md:w-[85%] lg:w-[70%]"
+          />
+        )}
         <header className="relative z-20 mx-auto flex min-h-16 w-full max-w-(--breakpoint-md) shrink-0 items-center gap-4 px-4 py-2 lg:min-h-20">
           {canGoBack ? (
             <BackButton onClick={back} />
@@ -2435,39 +2550,6 @@ export default function ThriveEnrollment() {
                     Prototype only. Your answers so far are kept.
                   </DrawerDescription>
                 </DrawerHeader>
-                <div className="px-5 pt-2">
-                  <div
-                    role="radiogroup"
-                    aria-label="Version"
-                    className="bg-background-neutral-faded grid grid-cols-2 gap-1 rounded-2xl p-1"
-                  >
-                    {(
-                      [
-                        ['all', '1 · All use cases'],
-                        ['pain', '2 · Pain only'],
-                      ] as const
-                    ).map(([id, label]) => {
-                      const isOn = (answers.version ?? 'pain') === id;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          role="radio"
-                          aria-checked={isOn}
-                          onClick={() => switchVersion(id)}
-                          className={cn(
-                            'text-body-medium-strong cursor-pointer rounded-xl px-3 py-2.5 transition-colors',
-                            isOn
-                              ? 'bg-background-neutral-default shadow-[0_1px_4px_rgb(0_0_0/0.08)]'
-                              : 'text-foreground-neutral-faded',
-                          )}
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
                 <nav className="flex min-h-0 flex-col gap-5 overflow-y-auto px-5 pt-4 pb-6">
                   {JUMP_GROUPS.map(([group, items]) => (
                     <div key={group} className="flex flex-col gap-1">
@@ -2529,7 +2611,11 @@ export default function ThriveEnrollment() {
               </div>
             ) : (
               <Container
-                className="pt-6 lg:pt-8"
+                className={cn(
+                  // A little tighter between the subtitle and the first option.
+                  'gap-6 pt-6 lg:gap-8 lg:pt-8',
+                  isCentered && 'my-auto',
+                )}
                 header={
                   <div
                     className={cn(

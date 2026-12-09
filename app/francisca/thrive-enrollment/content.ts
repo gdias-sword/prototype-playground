@@ -9,6 +9,11 @@ import wrist from '@/design/assets/conditions/wrist.webp';
 import lungeFemale from '@/design/assets/exercises/side-lunge-female-caucasian-55.webp';
 import lungeMale from '@/design/assets/exercises/side-lunge-male-afro-american-55.webp';
 import {
+  Frown,
+  Laugh,
+  Meh,
+  Smile,
+  BicepsFlexed,
   ShoppingBag,
   BedDouble,
   ShieldCheck,
@@ -130,12 +135,21 @@ export const AREAS = [
 
 export const REASONS: Record<
   string,
-  { label: string; short: string; icon: LucideIcon; head: string; body: string }
+  {
+    label: string;
+    short: string;
+    icon: LucideIcon;
+    /** Shown on the reassurance screen: progress, not a finished task. */
+    infoIcon: LucideIcon;
+    head: string;
+    body: string;
+  }
 > = {
   chronic: {
     label: 'Overcome pain or stiffness',
     short: 'Overcome pain or stiffness',
     icon: HeartPulse,
+    infoIcon: TrendingUp,
     head: 'Let’s ease that pain, one session at a time',
     body: 'Your physical therapist builds a program around your pain and adjusts it as you start to feel better.',
   },
@@ -143,6 +157,7 @@ export const REASONS: Record<
     label: 'Recover from surgery',
     short: 'Recover from surgery',
     icon: Stethoscope,
+    infoIcon: Footprints,
     head: 'We’ll guide your recovery, step by step',
     body: 'Your plan is built around the surgery you had and where you are in your recovery, following your doctor’s guidance.',
   },
@@ -150,6 +165,7 @@ export const REASONS: Record<
     label: 'Recover from an injury',
     short: 'Recover from an injury',
     icon: Bandage,
+    infoIcon: BicepsFlexed,
     head: 'Let’s get you back to full strength',
     body: 'Your program rebuilds strength and confidence in the injured area, at a pace that’s safe for you.',
   },
@@ -157,6 +173,7 @@ export const REASONS: Record<
     label: 'Get stronger or improve my mobility',
     short: 'Get stronger',
     icon: Dumbbell,
+    infoIcon: Dumbbell,
     head: 'Stronger today, fewer aches tomorrow',
     body: 'Your program builds strength where you need it most, to help keep pain from coming back.',
   },
@@ -164,43 +181,65 @@ export const REASONS: Record<
 
 export const WANT_BACK: Record<
   string,
-  { label: string; headline: string; icon: LucideIcon }
+  { label: string; headline: string; plan: string; icon: LucideIcon }
 > = {
   hiking: {
     label: 'Hiking and long walks',
     headline: 'Back to hiking',
+    plan: 'get back to hiking',
     icon: Mountain,
   },
   kids: {
     label: 'Playing with my kids or grandkids',
     headline: 'Back to playing with your kids or grandkids',
+    plan: 'get back to playing with your kids or grandkids',
     icon: Baby,
   },
   garden: {
     label: 'Gardening and housework',
     headline: 'Back to gardening',
+    plan: 'get back to gardening',
     icon: Sprout,
   },
   travel: {
     label: 'Traveling comfortably',
     headline: 'Traveling comfortably',
+    plan: 'travel comfortably again',
     icon: Plane,
   },
   sport: {
     label: 'Sport or the gym',
     headline: 'Back to sport',
+    plan: 'get back to sport',
     icon: Dumbbell,
   },
   sleep: {
     label: 'A full night’s sleep',
     headline: 'Sleeping through the night',
+    plan: 'sleep through the night',
     icon: Moon,
   },
   work: {
     label: 'A full day of work without pain',
     headline: 'Full workdays without pain',
+    plan: 'get through full workdays without pain',
     icon: Briefcase,
   },
+  // They write their own goal; the headline uses what they wrote.
+  other: {
+    label: 'Something else',
+    headline: 'Back to what matters most',
+    plan: 'get back to what matters most to you',
+    icon: PenLine,
+  },
+};
+
+// Warms from red to green as the feeling gets more positive.
+export const MINDSET_TONES: Record<string, string> = {
+  worried: 'bg-red-100 text-red-600',
+  afraid: 'bg-(--color-lilac-100) text-(--color-lilac-800)',
+  hopeful: 'bg-background-brand-faded text-foreground-brand-default',
+  motivated: 'bg-(--color-green-100) text-(--color-green-700)',
 };
 
 export const MINDSET_REPLY: Record<
@@ -211,25 +250,25 @@ export const MINDSET_REPLY: Record<
     icon: Sunrise,
     tag: 'Hope is a great place to start',
     head: 'You don’t need to know the way yet',
-    body: 'Once you join, a physical therapist sets each step for you, and the app shows your progress so you can see it working.',
+    body: 'Your physical therapist sets each step for you, and the app shows your progress so you can see it working.',
   },
   afraid: {
     icon: ShieldAlert,
     tag: 'Safe, gentle, at your pace',
     head: 'It’s okay to be cautious',
-    body: 'Sessions start gently, and real-time feedback shows you’re moving safely. A physical therapist adjusts each step to how your body responds.',
+    body: 'Sessions start gently, and real-time feedback shows you’re moving safely. Your physical therapist adjusts each step to how your body responds. Staying active helps you heal; resting in bed doesn’t.',
   },
   worried: {
     icon: CloudRain,
     tag: 'You’re not doing this alone',
     head: 'It’s okay to feel unsure',
-    body: 'Many members felt the same at the start. Short, regular sessions are where progress begins.',
+    body: 'Many members felt the same at the start. Short, regular sessions are where progress begins, and your physical therapist is with you every step of the way.',
   },
   motivated: {
     icon: Zap,
     tag: 'Let’s use that energy',
     head: 'Great, you’re ready to start',
-    body: 'We’ll turn that motivation into a steady routine, with sessions that fit your day and a plan that grows with you.',
+    body: 'We’ll turn that motivation into a steady routine, with a plan that grows with you.',
   },
 };
 
@@ -317,7 +356,6 @@ export const QUESTION_OPTIONS: Record<string, Option[]> = {
   surgeryPlanned: YES_NO,
   tried: opts([
     ['inperson', 'Physical therapy in person', Stethoscope],
-    ['digital', 'Digital physical therapy', Smartphone],
     ['meds', 'Pain medication', Pill],
     ['inject', 'Injections', Syringe],
     ['chiro', 'Chiropractor or massage', Hand],
@@ -365,11 +403,14 @@ export const QUESTION_OPTIONS: Record<string, Option[]> = {
   // Red flag 2: movements, then what caused it.
   movements: opts([
     ['bend', 'Bending forward'],
-    ['twist', 'Twisting or turning'],
+    ['twist', 'Twisting or turning (back or neck)'],
     ['reach', 'Reaching overhead'],
+    ['grip', 'Gripping or lifting'],
     ['squat', 'Squatting or kneeling'],
     ['stairs', 'Climbing stairs'],
+    ['balance', 'Balancing on one leg'],
     ['floor', 'Getting up from the floor'],
+    ['other', 'Something else'],
     ['none', 'No, I can move without difficulty', CircleSlash],
   ]),
   movementCause: opts([
@@ -389,18 +430,105 @@ export const QUESTION_OPTIONS: Record<string, Option[]> = {
     label: value.label,
     icon: value.icon,
   })),
+  // From the lowest feeling to the highest, so the list reads as a scale.
   mindset: opts([
-    ['hopeful', 'Hopeful, but unsure how to get there', Sunrise],
+    ['worried', 'Worried it won’t get better, no matter what I do', Frown],
     [
       'afraid',
       'Part of me wants to try, but I’m afraid of making it worse',
-      ShieldAlert,
+      Meh,
     ],
-    ['worried', 'Worried it won’t get better, no matter what I do', CloudRain],
-    ['motivated', 'Motivated. I feel ready to work on this', Zap],
+    ['hopeful', 'Hopeful, but unsure how to get there', Smile],
+    ['motivated', 'Motivated. I feel ready to work on this', Laugh],
   ]),
   wc: YES_NO,
 };
+
+// Movements a program for each area usually needs. [Clinical to confirm]
+const AREA_MOVEMENTS: Record<string, [string, string][]> = {
+  neck: [
+    ['lookup', 'Looking up'],
+    ['lookdown', 'Looking down'],
+    ['turn', 'Turning your head'],
+    ['tilt', 'Tilting your head to the side'],
+    ['overhead', 'Reaching overhead'],
+    ['carry', 'Carrying bags'],
+  ],
+  shoulder: [
+    ['overhead', 'Reaching overhead'],
+    ['behind', 'Reaching behind your back'],
+    ['side', 'Lifting your arm out to the side'],
+    ['lift', 'Lifting or carrying'],
+    ['push', 'Pushing or pulling'],
+    ['sleep', 'Lying on that side'],
+    ['throw', 'Throwing'],
+  ],
+  elbow: [
+    ['grip', 'Gripping or lifting'],
+    ['straighten', 'Fully straightening your arm'],
+    ['bend', 'Fully bending your arm'],
+    ['twist', 'Turning your forearm, like using a screwdriver'],
+    ['push', 'Pushing up from a chair'],
+    ['carry', 'Carrying bags'],
+  ],
+  wrist: [
+    ['grip', 'Gripping or squeezing'],
+    ['weight', 'Putting weight on your hand'],
+    ['bendback', 'Bending your wrist back'],
+    ['twist', 'Turning your wrist, like opening a jar'],
+    ['type', 'Typing or using your phone'],
+    ['lift', 'Lifting objects'],
+  ],
+  back: [
+    ['bend', 'Bending forward'],
+    ['lift', 'Lifting from the floor'],
+    ['twist', 'Twisting or turning'],
+    ['arch', 'Leaning back'],
+    ['sit', 'Sitting for a long time'],
+    ['stand', 'Standing for a long time'],
+    ['floor', 'Getting up from the floor'],
+    ['roll', 'Rolling over in bed'],
+  ],
+  hip: [
+    ['squat', 'Squatting'],
+    ['stairs', 'Climbing stairs'],
+    ['legup', 'Lifting your leg, like putting on shoes'],
+    ['cross', 'Crossing your legs'],
+    ['sleep', 'Lying on that side'],
+    ['balance', 'Balancing on one leg'],
+    ['lowchair', 'Getting up from a low chair'],
+  ],
+  knee: [
+    ['squat', 'Squatting'],
+    ['kneel', 'Kneeling'],
+    ['stairs', 'Going up or down stairs'],
+    ['straighten', 'Fully straightening your knee'],
+    ['bend', 'Fully bending your knee'],
+    ['jump', 'Jumping or running'],
+    ['pivot', 'Turning or pivoting on your leg'],
+  ],
+  ankle: [
+    ['tiptoe', 'Standing on your toes'],
+    ['heels', 'Walking on your heels'],
+    ['balance', 'Balancing on one leg'],
+    ['stairs', 'Going up or down stairs'],
+    ['uneven', 'Walking on uneven ground'],
+    ['jump', 'Jumping or running'],
+    ['squat', 'Squatting'],
+  ],
+};
+
+/** The movements question for an area, always ending with "Something else" and "None". */
+export function movementOptions(area: string | undefined): Option[] {
+  const list = AREA_MOVEMENTS[area ?? ''];
+  if (!list) return QUESTION_OPTIONS.movements;
+  return [
+    ...opts(list),
+    ...QUESTION_OPTIONS.movements.filter(
+      (option) => option.id === 'other' || option.id === 'none',
+    ),
+  ];
+}
 
 // Clinical: back only. Asked again during the program to track progress.
 export const BACK_STRUGGLES: Option[] = opts([
@@ -672,7 +800,7 @@ export const ALSO: Option[] = opts([
   ['stronger', 'Get stronger', Dumbbell],
   ['surgery', 'Prevent surgery', ShieldCheck],
   ['meds', 'Reduce the need for pain medication', Pill],
-  ['none', 'None of the above', CircleSlash],
+  ['none', 'Nothing more for now', CircleSlash],
 ]);
 
 // Red flag 3. Any pick needs a doctor's clearance.
@@ -717,10 +845,6 @@ export const TRIED_INFO: Record<string, [string, string]> = {
   inperson: [
     'The same expert care, now at home',
     'In-person physical therapy works, but fitting appointments into your week is hard. Digital physical therapy brings the same care home, without the waitlists or the commute.',
-  ],
-  digital: [
-    'Digital physical therapy, the Sword way',
-    'Not all digital physical therapy is the same. At Sword, your physical therapist follows every session and adjusts your plan as you get better.',
   ],
   meds: [
     'Go beyond easing the pain',
