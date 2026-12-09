@@ -4,25 +4,29 @@
 // The number counts up in grey-900, then the gradient fades in over it.
 
 import { cn } from '@/design/utils';
-import { animate, useReducedMotion } from 'motion/react';
+import { animate, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Avatar, MEMBERS, ProofScreen, QuoteMark } from './parts';
 
+const START = 100_000;
 const TARGET = 1_000_000;
+const EASE = [0.16, 1, 0.3, 1] as const;
 
 // Copy from the Figma frame; the role is the member's condition there.
 const MARCELO = { ...MEMBERS[0], role: 'Low back pain' };
 
+// Starts at six digits so the number is already wide from the first frame;
+// only the leading "1," opens up at the end.
 function useCountUp() {
   const reduce = useReducedMotion();
-  const [state, setState] = useState({ value: 0, done: false });
+  const [state, setState] = useState({ value: START, done: false });
 
   useEffect(() => {
     if (reduce) return;
-    const controls = animate(0, TARGET, {
-      duration: 2.4,
-      delay: 0.4,
-      ease: [0.3, 0.5, 0.2, 1],
+    const controls = animate(START, TARGET, {
+      duration: 2.2,
+      delay: 0.3,
+      ease: EASE,
       onUpdate: (v) => setState((s) => ({ ...s, value: Math.round(v) })),
       onComplete: () => setState({ value: TARGET, done: true }),
     });
@@ -32,27 +36,56 @@ function useCountUp() {
   return reduce ? { value: TARGET, done: true } : state;
 }
 
+/** Fixed-width digit cells so nothing jitters while the value changes. */
+function Digits({ text }: { text: string }) {
+  return text.split('').map((char, key) =>
+    /\d/.test(char) ? (
+      <span key={key} className="inline-block w-[0.58em] text-center">
+        {char}
+      </span>
+    ) : (
+      char
+    ),
+  );
+}
+
+function NumberText({ value, done }: { value: number; done: boolean }) {
+  const body = done ? '000,000' : Math.min(value, 999_999).toLocaleString('en-US');
+  return (
+    <>
+      <motion.span
+        initial={false}
+        animate={{ width: done ? 'auto' : 0, opacity: done ? 1 : 0 }}
+        transition={{ duration: 0.8, ease: EASE }}
+        className="-mb-[0.2em] inline-block overflow-hidden pb-[0.2em] align-bottom whitespace-nowrap"
+      >
+        <Digits text="1," />
+      </motion.span>
+      <Digits text={body} />+
+    </>
+  );
+}
+
 /** Foreground-default while counting; the gradient fades in once it lands. */
 function BigNumber({ value, done }: { value: number; done: boolean }) {
-  const text = `${value.toLocaleString('en-US')}+`;
   return (
     <span
       role="img"
       aria-label="1,000,000+"
-      className="inline-grid font-serif text-[56px] leading-[64px] tracking-[-1.12px] tabular-nums sm:text-[72px] sm:leading-[80px] sm:tracking-[-1.44px] lg:text-[96px] lg:leading-[104px] lg:tracking-[-1.92px]"
+      className="inline-grid justify-items-center font-serif text-[56px] leading-[64px] tracking-[-1.12px] whitespace-nowrap sm:text-[72px] sm:leading-[80px] sm:tracking-[-1.44px] lg:text-[96px] lg:leading-[104px] lg:tracking-[-1.92px]"
     >
       <span
         aria-hidden
         className="text-foreground-neutral-default col-start-1 row-start-1"
       >
-        {text}
+        <NumberText value={value} done={done} />
       </span>
       <span
         aria-hidden
-        className="col-start-1 row-start-1 bg-linear-[169deg] from-foreground-gradient-default-start via-foreground-gradient-default-center to-foreground-gradient-default-end bg-clip-text text-transparent transition-opacity duration-700 ease-out"
+        className="col-start-1 row-start-1 bg-linear-[169deg] from-foreground-gradient-default-start via-foreground-gradient-default-center to-foreground-gradient-default-end bg-clip-text text-transparent transition-opacity duration-1000 ease-out"
         style={{ opacity: done ? 1 : 0 }}
       >
-        {text}
+        <NumberText value={value} done={done} />
       </span>
     </span>
   );
