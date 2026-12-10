@@ -10,16 +10,26 @@ import { useDiscovery } from './parts';
 // Focal point in percent and a zoom factor, for tuning a photo's crop live
 export type ImageCrop = { x: number; y: number; zoom: number };
 
+// How far the title block drops toward the card's floor, and where the
+// darkening gradient starts and how dark it gets at the bottom
+export type HeroOverlay = {
+  titleOffset: number;
+  gradientStart: number;
+  gradientOpacity: number;
+};
+
 export function MovementCheckCard({
   layout,
   image = movementCheck.src,
   crop,
+  overlay,
   hasAction = true,
   className,
 }: {
   layout: CardLayout;
   image?: string;
   crop?: ImageCrop;
+  overlay?: HeroOverlay;
   hasAction?: boolean;
   className?: string;
 }) {
@@ -49,8 +59,18 @@ export function MovementCheckCard({
           }
         }
       />
-      <div className="absolute inset-0 -z-1 bg-linear-to-b from-transparent from-50% to-black" />
-      <div className="flex flex-col gap-2">
+      <div
+        className="absolute inset-0 -z-1 bg-linear-to-b from-transparent from-50% to-black"
+        style={
+          overlay && {
+            backgroundImage: `linear-gradient(to bottom, transparent ${overlay.gradientStart}%, rgb(0 0 0 / ${overlay.gradientOpacity}))`,
+          }
+        }
+      />
+      <div
+        className="flex flex-col gap-2"
+        style={overlay && { transform: `translateY(${overlay.titleOffset}px)` }}
+      >
         <p className="text-title-large-strong leading-[30px]">
           {isHero ? 'Show us how you’re moving' : 'Movement Assessment'}
         </p>

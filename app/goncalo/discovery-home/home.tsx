@@ -9,7 +9,7 @@ import { useState, type ReactNode } from 'react';
 import homeGlow from './assets/home-glow.webp';
 import programGuide from './assets/program-guide.webp';
 import { LockedTab } from './locked-tabs';
-import type { ImageCrop } from './movement-check-card';
+import type { HeroOverlay, ImageCrop } from './movement-check-card';
 import {
   member,
   StatusBar,
@@ -28,12 +28,14 @@ export function DiscoveryHomeScreen({
   kit,
   heroImage,
   heroCrop,
+  heroOverlay,
   isHeroCompact,
 }: {
   layout: CardLayout;
   kit: KitPlacement;
   heroImage?: string;
   heroCrop?: ImageCrop;
+  heroOverlay?: HeroOverlay;
   isHeroCompact?: boolean;
 }) {
   const { openIntro } = useDiscovery();
@@ -64,6 +66,7 @@ export function DiscoveryHomeScreen({
               <KitStage
                 image={heroImage}
                 crop={heroCrop}
+                overlay={heroOverlay}
                 isCompact={isHeroCompact}
               />
             ) : (

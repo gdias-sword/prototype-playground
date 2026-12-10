@@ -13,11 +13,44 @@ import { ControlsSidebar } from '@/components/controls-sidebar';
 import { VariantSidebar } from '@/components/variant-sidebar';
 import { Flow, type Version } from './flow';
 
-// Crop for the standing march photo in the Discovery Home hero
-const heroCrop = {
-  x: { label: 'Focus X', value: 50, min: 0, max: 100, unit: '%' },
-  y: { label: 'Focus Y', value: 50, min: 0, max: 100, unit: '%' },
-  zoom: { label: 'Zoom', value: 1.25, min: 1, max: 2.5, step: 0.01, unit: '×' },
+// Crop for the standing march photo in the Discovery Home hero, plus the
+// title position and gradient that keep the title legible over it
+const hero = {
+  x: { label: 'Focus X', value: 50, min: 0, max: 100, unit: '%', group: 'Crop' },
+  y: { label: 'Focus Y', value: 50, min: 0, max: 100, unit: '%', group: 'Crop' },
+  zoom: {
+    label: 'Zoom',
+    value: 1.25,
+    min: 1,
+    max: 2.5,
+    step: 0.01,
+    unit: '×',
+    group: 'Crop',
+  },
+  titleOffset: {
+    label: 'Push down',
+    value: 0,
+    min: 0,
+    max: 80,
+    unit: 'px',
+    group: 'Title',
+  },
+  gradientStart: {
+    label: 'Starts at',
+    value: 50,
+    min: 0,
+    max: 90,
+    unit: '%',
+    group: 'Gradient',
+  },
+  gradientOpacity: {
+    label: 'Intensity',
+    value: 1,
+    min: 0.3,
+    max: 1,
+    step: 0.01,
+    group: 'Gradient',
+  },
 };
 
 export default function DiscoveryHomeFlow() {
@@ -42,9 +75,14 @@ export default function DiscoveryHomeFlow() {
       ]}
     >
       {({ variant }) => (
-        <ControlsSidebar title="Hero crop" controls={heroCrop}>
-          {(crop) => (
-            <Flow key={variant} version={variant as Version} heroCrop={crop} />
+        <ControlsSidebar title="Hero" controls={hero}>
+          {({ x, y, zoom, titleOffset, gradientStart, gradientOpacity }) => (
+            <Flow
+              key={variant}
+              version={variant as Version}
+              heroCrop={{ x, y, zoom }}
+              heroOverlay={{ titleOffset, gradientStart, gradientOpacity }}
+            />
           )}
         </ControlsSidebar>
       )}

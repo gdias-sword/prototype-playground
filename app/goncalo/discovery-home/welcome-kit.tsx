@@ -12,7 +12,11 @@ import { IconGift } from '@/design/icons/gift';
 import { cn } from '@/design/utils';
 import { motion } from 'motion/react';
 import welcomeKit from '@/design/assets/kits/sword-welcome-kit-box.webp';
-import { MovementCheckCard, type ImageCrop } from './movement-check-card';
+import {
+  MovementCheckCard,
+  type HeroOverlay,
+  type ImageCrop,
+} from './movement-check-card';
 import { rewards, useDiscovery } from './parts';
 
 const kit = rewards[0];
@@ -69,10 +73,12 @@ export function KitTray() {
 export function KitStage({
   image,
   crop,
+  overlay,
   isCompact = false,
 }: {
   image?: string;
   crop?: ImageCrop;
+  overlay?: HeroOverlay;
   isCompact?: boolean;
 }) {
   const { startAssessment } = useDiscovery();
@@ -83,6 +89,7 @@ export function KitStage({
         layout="hero"
         image={image}
         crop={crop}
+        overlay={overlay}
         hasAction={false}
         className={cn(isCompact ? 'h-[400px]' : 'h-[480px]', 'pb-25')}
       />

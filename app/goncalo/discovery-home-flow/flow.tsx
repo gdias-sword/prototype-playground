@@ -2,7 +2,10 @@
 
 import assessmentMember from '@/app/goncalo/discovery-home/assets/assessment-member.webp';
 import { DiscoveryHomeScreen } from '@/app/goncalo/discovery-home/home';
-import type { ImageCrop } from '@/app/goncalo/discovery-home/movement-check-card';
+import type {
+  HeroOverlay,
+  ImageCrop,
+} from '@/app/goncalo/discovery-home/movement-check-card';
 import {
   DiscoveryContext,
   IntroSheet,
@@ -74,9 +77,11 @@ function DeviceFrame({
 export function Flow({
   version,
   heroCrop,
+  heroOverlay,
 }: {
   version: Version;
   heroCrop: ImageCrop;
+  heroOverlay: HeroOverlay;
 }) {
   const [screen, setScreen] = useState<Screen>('welcome');
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -209,6 +214,7 @@ export function Flow({
                   kit="stage"
                   heroImage={standingMarch.src}
                   heroCrop={heroCrop}
+                  heroOverlay={heroOverlay}
                   isHeroCompact
                 />
               )}
