@@ -25,9 +25,13 @@ export type KitPlacement = 'tray' | 'stage' | 'goal' | 'unlock';
 export function DiscoveryHomeScreen({
   layout,
   kit,
+  heroImage,
+  isHeroCompact,
 }: {
   layout: CardLayout;
   kit: KitPlacement;
+  heroImage?: string;
+  isHeroCompact?: boolean;
 }) {
   const { openIntro } = useDiscovery();
   const [tab, setTab] = useState<Tab>('home');
@@ -54,7 +58,7 @@ export function DiscoveryHomeScreen({
             )}
           >
             {isHero ? (
-              <KitStage />
+              <KitStage image={heroImage} isCompact={isHeroCompact} />
             ) : (
               <div className="-mx-4 flex flex-col gap-2">
                 <StatusBar />

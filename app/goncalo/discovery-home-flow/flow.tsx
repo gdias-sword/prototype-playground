@@ -18,6 +18,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import standingMarch from './assets/standing-march.webp';
 import { HomeScreen } from './home';
 import { activityWindow, LockScreen, type Activity } from './lock-screen';
 import { KitUnlockedScreen, ReadyScreen, WelcomeKitScreen } from './onboarding';
@@ -196,7 +197,12 @@ export function Flow({ version }: { version: Version }) {
                 />
               )}
               {screen === 'discovery' && (
-                <DiscoveryHomeScreen layout="hero" kit="stage" />
+                <DiscoveryHomeScreen
+                  layout="hero"
+                  kit="stage"
+                  heroImage={standingMarch.src}
+                  isHeroCompact
+                />
               )}
               {screen === 'assessment' && (
                 <AssessmentStub

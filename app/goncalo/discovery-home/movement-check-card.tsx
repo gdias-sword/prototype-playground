@@ -9,10 +9,12 @@ import { useDiscovery } from './parts';
 
 export function MovementCheckCard({
   layout,
+  image = movementCheck.src,
   hasAction = true,
   className,
 }: {
   layout: CardLayout;
+  image?: string;
   hasAction?: boolean;
   className?: string;
 }) {
@@ -28,7 +30,7 @@ export function MovementCheckCard({
       )}
     >
       <img
-        src={movementCheck.src}
+        src={image}
         alt=""
         className="absolute inset-0 -z-1 size-full object-cover object-[center_35%]"
       />
