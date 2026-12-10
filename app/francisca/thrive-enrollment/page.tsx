@@ -1,7 +1,7 @@
 'use client';
 
 import { CelebrationMark } from './summary/celebration';
-import { GotYouAnswers, type GotYouRow } from './got-you';
+import { ADAPT, GotYouAnswers, type GotYouItem } from './got-you';
 import { IconChevronRight } from '@/design/icons/chevron-right';
 import meshGradient from '@/design/assets/gradients/thrive-mesh-gradient.webp';
 import backPhoto from '@/design/assets/conditions/back.webp';
@@ -60,7 +60,6 @@ import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import {
   ALSO,
   STRUGGLES,
-  SURGERIES,
   AREAS,
   GENDERS,
   healthFlags,
@@ -70,8 +69,7 @@ import {
   REASONS,
   SECTION_NAMES,
   SIDED_AREAS,
-  SURGERY_TYPES_BACK,
-  SURGERY_TYPES_JOINT,
+  surgeryTypes,
   TRIED_INFO,
   WANT_BACK,
   movementOptions,
@@ -147,10 +145,22 @@ const NO_BAR = new Set([
   'stop',
 ]);
 
+function flagInput(a: Answers) {
+  return {
+    gender: a.gender as string | undefined,
+    area: a.area as string | undefined,
+    when: a.when as string | undefined,
+  };
+}
+
 function isRedFlagged(a: Answers, flags: string[]) {
   const limits = (a.limitations as string[] | undefined) ?? [];
+  // Only flags still on the list count (area or duration may have changed).
+  const shown = healthFlags(flagInput(a)).map((item) => item.id);
   return (
-    flags.length > 0 || limits.includes('falls') || limits.includes('condition')
+    flags.some((id) => shown.includes(id)) ||
+    limits.includes('falls') ||
+    limits.includes('condition')
   );
 }
 
@@ -211,7 +221,7 @@ function buildFlow(
         ? ['movementCause']
         : []),
       ...(moves.length && a.movementCause === 'surgery'
-        ? ['surgeryDetails']
+        ? ['surgeryDetails', 'surgeryWhen']
         : []),
       'limitations',
       'healthFlags',
@@ -260,7 +270,7 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
     ],
   ],
   [
-    'Your pain',
+    'Your condition',
     [
       ['area', 'Where do you feel pain?'],
       ['side', 'Which side?'],
@@ -278,14 +288,15 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
     ],
   ],
   [
-    'About you',
+    'Your health',
     [
       ['activity', 'How active are you?'],
       ['timeOfDay', 'Best time for sessions'],
       ['consistencyInfo', 'Consistency info'],
       ['movements', 'Movements to avoid'],
       ['movementCause', 'How the limitation started'],
-      ['surgeryDetails', 'Surgery details'],
+      ['surgeryDetails', 'Which surgery (limitation)'],
+      ['surgeryWhen', 'When was the surgery (limitation)'],
       ['limitations', 'Limits to exercise'],
       ['healthFlags', 'Health flags'],
       ['gotYou', 'We got you'],
@@ -293,7 +304,7 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
     ],
   ],
   [
-    'Goals',
+    'Your goals',
     [
       ['struggles', 'Struggling with most'],
       ['bother', 'How much it bothers you'],
@@ -408,6 +419,15 @@ export default function ThriveEnrollment() {
         movements: ['bend', 'lift'],
         limitations: ['aid', 'prosthesis'],
       }));
+    // The limitation's surgery screens only show after "After a surgery".
+    if (id === 'surgeryDetails' || id === 'surgeryWhen')
+      setAnswers((value) => ({
+        ...value,
+        movements: (value.movements as string[] | undefined)?.length
+          ? value.movements
+          : ['bend'],
+        movementCause: 'surgery',
+      }));
     setIsMenuOpen(false);
     goTo(id);
   }
@@ -438,7 +458,7 @@ export default function ThriveEnrollment() {
   function answer(id: string, value: string) {
     // "Something else" stays on screen so they can write it in.
     if (
-      (id === 'surgeryType' && value === 'other') ||
+      ((id === 'surgeryType' || id === 'surgeryName') && value === 'other') ||
       (id === 'restrictions' && value === 'yes') ||
       (id === 'wantBack' && value === 'other')
     ) {
@@ -1019,13 +1039,29 @@ export default function ThriveEnrollment() {
       break;
     }
     case 'also':
-      title = 'What else would you like to achieve with Sword?';
+      // Builds on the goal they just picked.
+      title = `Beyond ${
+        reason === 'surgery'
+          ? 'recovering from surgery'
+          : reason === 'injury'
+            ? 'recovering from your injury'
+            : reason === 'stronger'
+              ? 'getting stronger'
+              : 'overcoming pain'
+      }, is there anything else you would like to achieve with Sword?`;
       description = 'Choose all that apply.';
       content = multiChoice(
         'also',
         ALSO.filter(
           (item) => !(item.id === 'stronger' && reason === 'stronger'),
-        ),
+        )
+          // After surgery, "Prevent surgery" goes last, just before "Nothing more".
+          .sort((x, y) => {
+            if (reason !== 'surgery') return 0;
+            const rank = (id: string) =>
+              id === 'none' ? 2 : id === 'surgery' ? 1 : 0;
+            return rank(x.id) - rank(y.id);
+          }),
         'none',
       );
       break;
@@ -1133,10 +1169,7 @@ export default function ThriveEnrollment() {
       title = 'What surgery did you have?';
       content = (
         <div role="radiogroup" className="grid gap-3">
-          {(areaItem.id === 'back'
-            ? SURGERY_TYPES_BACK
-            : SURGERY_TYPES_JOINT
-          ).map((option) => (
+          {surgeryTypes(areaItem.id).map((option) => (
             <ChoiceCard
               key={option.id}
               label={option.id === 'other' ? 'Something else' : option.label}
@@ -1282,20 +1315,6 @@ export default function ThriveEnrollment() {
             highLabel: '100% · Certain',
             onChange: setSurgeryChance,
           })}
-          {sliders.surgeryChance === 'set' &&
-            areaItem.id === 'back' &&
-            reason !== 'surgery' && (
-              <motion.div {...rise(0)}>
-                <Insight
-                  body={
-                    <>
-                      <strong className="font-semibold">More than 90%</strong>{' '}
-                      of people with back pain recover without surgery.
-                    </>
-                  }
-                />
-              </motion.div>
-            )}
         </div>
       );
       break;
@@ -1309,11 +1328,9 @@ export default function ThriveEnrollment() {
       break;
     case 'tried':
       title =
-        reason === 'surgery' || reason === 'injury'
-          ? 'What have you tried so far to help your recovery?'
-          : reason === 'stronger' && answers.painYN !== 'yes'
-            ? 'What have you tried so far to get stronger?'
-            : 'What have you tried so far to relieve your pain?';
+        reason === 'stronger' && answers.painYN !== 'yes'
+          ? 'What have you tried so far to get stronger?'
+          : 'What have you tried so far to relieve your pain?';
       description = 'Choose all that apply.';
       content = multiChoice('tried', QUESTION_OPTIONS.tried, 'nothing');
       break;
@@ -1513,72 +1530,53 @@ export default function ThriveEnrollment() {
       title = 'How did that limitation start?';
       content = singleChoice('movementCause', QUESTION_OPTIONS.movementCause);
       break;
+    // Same two screens as the surgery path: which surgery, then when.
     case 'surgeryDetails':
-      title = 'Tell us about your surgery';
+      title = 'What surgery did you have?';
       content = (
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-3">
-            <span className="text-body-medium-strong">
-              What surgery did you have?
-            </span>
-            <div role="radiogroup" className="grid gap-2">
-              {[
-                ...(SURGERIES[areaItem.id] ?? []),
-                { id: 'other', label: 'Something else' },
-              ].map((option) => (
-                <ChoiceCard
-                  key={option.id}
-                  label={option.label}
-                  isSelected={answers.surgeryName === option.id}
-                  onSelect={() =>
-                    setAnswers({ ...answers, surgeryName: option.id })
-                  }
-                >
-                  {option.id === 'other' && (
-                    <TextField
-                      aria-label="Name of your surgery"
-                      autoFocus
-                      placeholder="Type the name of your surgery"
-                      {...writeIn('surgeryName')}
-                    />
-                  )}
-                </ChoiceCard>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-col gap-3">
-            <span className="text-body-medium-strong">When was it?</span>
-            <div role="radiogroup" className="grid gap-2">
-              {WHEN_SURGERY.map((option) => (
-                <ChoiceCard
-                  key={option.id}
-                  label={option.label}
-                  isSelected={answers.surgeryWhen === option.id}
-                  onSelect={() =>
-                    setAnswers({ ...answers, surgeryWhen: option.id })
-                  }
+        <div role="radiogroup" className="grid gap-3">
+          {surgeryTypes(areaItem.id).map((option) => (
+            <ChoiceCard
+              key={option.id}
+              label={option.id === 'other' ? 'Something else' : option.label}
+              isSelected={answers.surgeryName === option.id}
+              onSelect={() => answer('surgeryName', option.id)}
+            >
+              {option.id === 'other' && (
+                <TextField
+                  aria-label="Name of your surgery"
+                  autoFocus
+                  placeholder="Type the name of your surgery"
+                  {...writeIn('surgeryName')}
                 />
-              ))}
-            </div>
-          </div>
+              )}
+            </ChoiceCard>
+          ))}
         </div>
       );
-      footer = (
-        <Footer
-          isDisabled={
-            !answers.surgeryName ||
-            !answers.surgeryWhen ||
-            (answers.surgeryName === 'other' && isBlank('surgeryName'))
-          }
-          onContinue={() => next()}
-        />
+      footer =
+        answers.surgeryName && !isAdvancing ? (
+          <Footer
+            isDisabled={
+              answers.surgeryName === 'other' && isBlank('surgeryName')
+            }
+            onContinue={() => next()}
+          />
+        ) : null;
+      break;
+    case 'surgeryWhen':
+      title = 'When was your surgery?';
+      content = singleChoice(
+        'surgeryWhen',
+        WHEN_SURGERY.map(({ id, label }) => ({ id, label })),
       );
       break;
     case 'healthFlags': {
-      const list = healthFlags(answers.gender as string | undefined);
+      const list = healthFlags(flagInput(answers));
       const ids = list.map((item) => item.id);
-      title = 'Is there anything else we should know about your health?';
-      description = 'Choose all that apply. This helps us keep you safe.';
+      title = 'Has any of this happened to you?';
+      description =
+        'Tap any that sound like you. It helps your physical therapist keep you safe.';
       content = (
         <div role="group" className="grid gap-2">
           {list.map((item) => (
@@ -1623,7 +1621,7 @@ export default function ThriveEnrollment() {
           }
           onContinue={() => next()}
           secondary={{
-            label: 'None of these apply to me',
+            label: 'No, none of these',
             onClick: () => {
               const nextFlags = flags.filter((value) => !ids.includes(value));
               setFlags(nextFlags);
@@ -1642,46 +1640,36 @@ export default function ThriveEnrollment() {
       const limitIds = (
         (answers.limitations as string[] | undefined) ?? []
       ).filter((id) => id !== 'none');
-      const labelsOf = (options: Option[], ids: string[]) =>
-        options
-          .filter((item) => ids.includes(item.id))
-          .map((item) => item.label);
-      const conditionLabel = QUESTION_OPTIONS.limitations.find(
-        (item) => item.id === 'condition',
-      )?.label;
-      const rows: GotYouRow[] = [
-        {
-          icon: Ban,
-          head: 'We’ll be mindful of',
-          action: 'We’ll ease into or swap this move',
-          // "Something else" shows what they wrote.
-          items: labelsOf(
-            movementOptions(answers.area as string | undefined),
-            moveIds,
-          ).map((label) =>
-            label === 'Something else' && !isBlank('movement')
-              ? (writeIns.movement ?? '').trim()
-              : label,
-          ),
-        },
-        {
-          icon: SlidersHorizontal,
-          head: 'We’ll adapt for',
-          action: 'Your sessions will be adjusted for this',
-          items: labelsOf(QUESTION_OPTIONS.limitations, limitIds).map(
-            (label) =>
-              label === conditionLabel && conditionName.trim()
+      // Each answer is paired with what we'll do about it.
+      const items: GotYouItem[] = [
+        ...movementOptions(answers.area as string | undefined)
+          .filter((item) => moveIds.includes(item.id))
+          .map((item) => ({
+            // "Something else" shows what they wrote.
+            label:
+              item.id === 'other' && !isBlank('movement')
+                ? (writeIns.movement ?? '').trim()
+                : item.label,
+            adapt: ADAPT.movement,
+            icon: Activity,
+          })),
+        ...QUESTION_OPTIONS.limitations
+          .filter((item) => limitIds.includes(item.id))
+          .map((item) => ({
+            label:
+              item.id === 'condition' && conditionName.trim()
                 ? conditionName.trim()[0].toUpperCase() +
                   conditionName.trim().slice(1)
-                : label,
-          ),
-        },
-      ].filter((row) => row.items.length);
+                : item.label,
+            adapt: ADAPT[item.id] ?? 'Your sessions will be adjusted for this',
+            icon: item.icon ?? SlidersHorizontal,
+          })),
+      ];
       hero = <IconBadge icon={Check} size="small" />;
       title = 'We got you!';
       description =
         'Your physical therapist will adapt your sessions to what you told us.';
-      content = rows.length > 0 && <GotYouAnswers rows={rows} />;
+      content = items.length > 0 && <GotYouAnswers items={items} />;
       break;
     }
     case 'clearance':

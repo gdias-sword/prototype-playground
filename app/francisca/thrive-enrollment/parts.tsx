@@ -822,16 +822,15 @@ export function AnalyzingScreen({
           {items.map((item, index) => {
             const isDone = load >= (index + 1) * share - 0.5;
             const isNow = !isDone && load >= index * share;
+            // One at a time: the next point appears once the one before is checked.
+            if (!isDone && !isNow) return null;
             return (
               <motion.li
                 key={item}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.8 + index * 0.12 }}
-                className={cn(
-                  'text-body-large-default flex items-center gap-4 transition-colors',
-                  !isDone && !isNow && 'text-foreground-neutral-faded',
-                )}
+                transition={{ duration: 0.4, delay: index === 0 ? 0.8 : 0 }}
+                className="text-body-large-default flex items-center gap-4"
               >
                 <span className="flex size-6 shrink-0 items-center justify-center">
                   {isDone ? (
@@ -842,10 +841,8 @@ export function AnalyzingScreen({
                     >
                       <IconCheck className="size-3.5" />
                     </motion.span>
-                  ) : isNow ? (
-                    <span className="border-background-brand-default size-5 animate-spin rounded-full border-2 border-t-transparent" />
                   ) : (
-                    <span className="border-border-neutral-default size-5 rounded-full border-2" />
+                    <span className="border-background-brand-default size-5 animate-spin rounded-full border-2 border-t-transparent" />
                   )}
                 </span>
                 {item}

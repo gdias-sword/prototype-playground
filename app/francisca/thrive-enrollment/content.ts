@@ -71,7 +71,7 @@ export type Option = {
   icon?: LucideIcon;
 };
 
-export const SECTION_NAMES = ['Your pain', 'About you', 'Goals'];
+export const SECTION_NAMES = ['Your condition', 'Your health', 'Your goals'];
 
 /** Why each question is asked. Shown on the canvas now; later behind a hidden toggle. */
 // Areas with a left and right side: we ask which one hurts more.
@@ -313,23 +313,16 @@ export const WHEN_TEXT: Record<string, string> = {
   gt1y: 'More than a year',
 };
 
-export const SURGERY_TYPES_BACK = opts([
-  ['discectomy', 'Discectomy or microdiscectomy'],
-  ['laminectomy', 'Laminectomy'],
-  ['fusion', 'Spinal fusion'],
-  ['disc', 'Disc replacement'],
-  ['other', 'Other'],
-  ['unsure', 'I’m not sure'],
-]);
-
-export const SURGERY_TYPES_JOINT = opts([
-  ['replacement', 'Joint replacement'],
-  ['arthroscopy', 'Arthroscopy (keyhole surgery)'],
-  ['repair', 'Ligament or tendon repair'],
-  ['fracture', 'Fracture repair'],
-  ['other', 'Other'],
-  ['unsure', 'I’m not sure'],
-]);
+// "What surgery did you have?": the surgeries for their body area, then Other and Not sure.
+export function surgeryTypes(area: string | undefined): Option[] {
+  return [
+    ...(SURGERIES[area ?? ''] ?? SURGERIES.back),
+    ...opts([
+      ['other', 'Other'],
+      ['unsure', 'I’m not sure'],
+    ]),
+  ];
+}
 
 export const YES_NO = opts([
   ['yes', 'Yes'],
@@ -804,40 +797,59 @@ export const ALSO: Option[] = opts([
 ]);
 
 // Red flag 3. Any pick needs a doctor's clearance.
-export function healthFlags(gender?: string): Option[] {
-  const cancer: Option = {
-    id: 'cancer',
-    label: 'I have cancer',
-    icon: Ribbon,
-  };
-  const pregnant: Option = {
-    id: 'pregnant',
-    label: 'I’m pregnant',
-    icon: Baby,
-  };
-  return [
-    ...(gender !== 'male' ? [pregnant] : []),
-    {
+// Some flags only apply to certain body areas or to recent pain (clinical sheet).
+// The surgery path has its own time options: under 6 weeks counts as "under a
+// month", 6 weeks to 3 months as "1 to 3 months". No duration asked: not recent.
+export function healthFlags({
+  gender,
+  area,
+  when,
+}: {
+  gender?: string;
+  area?: string;
+  when?: string;
+}): Option[] {
+  const underMonth = when === 'lt2' || when === '2to4' || when === 'lt6w';
+  const underQuarter = underMonth || when === '1to3' || when === '6wto3m';
+  const inArea = (...areas: string[]) => !!area && areas.includes(area);
+  const list: (Option | false)[] = [
+    gender !== 'male' && {
+      id: 'pregnant',
+      label: 'I’m pregnant',
+      icon: Baby,
+    },
+    underMonth && {
       id: 'fever',
-      label: 'I’ve had a fever, chills, or redness or swelling where it hurts',
-      description: 'Since my pain started',
+      label: 'I’ve had a fever or chills, or it looks red or swollen',
+      description: 'Since the pain started',
       icon: Thermometer,
     },
-    {
+    underMonth && {
+      id: 'trauma',
+      label: 'It started after a bad fall, an accident or a broken bone',
+      icon: Bandage,
+    },
+    inArea('hip', 'neck', 'back') && {
       id: 'strength',
-      label: 'I’ve suddenly lost strength or feeling in my arms or legs',
-      description: 'In the past 2 weeks',
+      label: 'My arms or legs suddenly feel weak or numb',
+      description: 'In the last 2 weeks',
       icon: Hand,
     },
-    {
-      id: 'bowel',
-      label: 'I’ve had a sudden change in bowel or bladder control',
-      description: 'In the past 2 weeks',
-      icon: Droplets,
+    inArea('hip', 'back') &&
+      underMonth && {
+        id: 'bowel',
+        label: 'I’ve suddenly had trouble controlling my bladder or bowels',
+        description: 'In the last 2 weeks',
+        icon: Droplets,
+      },
+    underQuarter && {
+      id: 'cancer',
+      label: 'I have cancer, or I’m being treated for it',
+      icon: Ribbon,
     },
-    cancer,
-    { id: 'other', label: 'Something else', icon: PenLine },
+    { id: 'other', label: 'Something else about my health', icon: PenLine },
   ];
+  return list.filter((item): item is Option => !!item);
 }
 
 export const TRIED_INFO: Record<string, [string, string]> = {

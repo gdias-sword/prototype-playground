@@ -1,98 +1,106 @@
 'use client';
 
-// Variants for the answers block on the "We got you" screen:
-// A — Current: one card, a heading per group, answers as grey lines
-// B — Tags: answers as tags under a small label, no card around them
-// C — One row each: every answer is its own row, with what we'll do about it
-// D — Note from your PT: a PT photo and a short note that lists the answers
+// Variants for the answers block on the "We got you" screen. Each answer is
+// paired with what we'll do about it, so the two read as one thing:
+// A — You said / So we'll: one card per answer, their words on top, our plan below
+// B — Chat: their answer as a message, our reply right under it
+// C — Two columns: "What you told us" next to "How we'll adapt"
+// D — Note from your PT: a PT photo, then each answer with the plan for it
+// E — Current: the previous design, for comparison
 
 import { VariantSwitcher } from '@/components/variant-switcher';
 import { assetSrc } from '@/design/blueprints/enrollment/shell';
 import { IconCheck } from '@/design/icons/check';
 import juliePhoto from '@/design/assets/specialists/julie-scott.webp';
-import type { LucideIcon } from 'lucide-react';
+import { ArrowDown, ArrowRight, type LucideIcon } from 'lucide-react';
 
-export type GotYouRow = {
+export type GotYouItem = {
+  /** What they picked, in their words. */
+  label: string;
+  /** What we'll do about it. */
+  adapt: string;
   icon: LucideIcon;
-  head: string;
-  /** What we'll do about each answer in this group. */
-  action: string;
-  items: string[];
 };
 
-function Current({ rows }: { rows: GotYouRow[] }) {
-  return (
-    <div className="bg-background-neutral-default border-border-neutral-subtle flex flex-col gap-5 rounded-2xl border p-5">
-      {rows.map((row) => (
-        <div key={row.head} className="flex gap-4">
-          <row.icon className="text-foreground-brand-default mt-0.5 size-5 shrink-0" />
-          <div className="flex flex-col gap-1">
-            <span className="text-body-medium-strong">{row.head}</span>
-            <ul className="text-body-medium-default text-foreground-neutral-faded flex flex-col gap-0.5">
-              {row.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
+// What we'll do for each limitation. Movements share one line.
+export const ADAPT: Record<string, string> = {
+  condition: 'Gentler sessions, with breaks whenever you need them',
+  falls: 'Exercises with a chair or wall nearby for support',
+  aid: 'Exercises you can do seated or with support',
+  prosthesis: 'Exercises adapted to your prosthesis',
+  movement: 'We’ll start gently and build up to it',
+};
 
-function Tags({ rows }: { rows: GotYouRow[] }) {
-  return (
-    <div className="flex flex-col gap-6">
-      {rows.map((row) => (
-        <div key={row.head} className="flex flex-col gap-3">
-          <span className="text-body-small-strong text-foreground-neutral-faded tracking-[0.4px] uppercase">
-            {row.head}
-          </span>
-          <ul className="flex flex-wrap gap-2">
-            {row.items.map((item) => (
-              <li
-                key={item}
-                className="bg-background-brand-faded text-body-medium-default text-foreground-neutral-default inline-flex items-center gap-2 rounded-full px-4 py-2"
-              >
-                <row.icon className="text-foreground-brand-default size-4 shrink-0" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function RowEach({ rows }: { rows: GotYouRow[] }) {
+function YouSaid({ items }: { items: GotYouItem[] }) {
   return (
     <ul className="flex flex-col gap-3">
-      {rows.flatMap((row) =>
-        row.items.map((item) => (
-          <li
-            key={row.head + item}
-            className="border-border-neutral-subtle flex items-center gap-4 rounded-2xl border p-4"
-          >
-            <span className="bg-background-brand-faded text-foreground-brand-default flex size-10 shrink-0 items-center justify-center rounded-full">
-              <row.icon className="size-5" />
+      {items.map((item) => (
+        <li
+          key={item.label}
+          className="border-border-neutral-subtle bg-background-neutral-default flex flex-col overflow-hidden rounded-2xl border"
+        >
+          <span className="bg-background-neutral-subtle flex flex-col gap-0.5 px-4 py-3">
+            <span className="text-body-small-default text-foreground-neutral-faded">
+              You said
             </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-body-medium-strong">{item}</span>
-              <span className="text-body-small-default text-foreground-neutral-faded">
-                {row.action}
-              </span>
-            </span>
-            <IconCheck className="text-foreground-brand-default size-5 shrink-0" />
-          </li>
-        )),
-      )}
+            <span className="text-body-medium-default">{item.label}</span>
+          </span>
+          <span className="flex items-start gap-3 px-4 py-3">
+            <item.icon className="text-foreground-brand-default mt-0.5 size-5 shrink-0" />
+            <span className="text-body-medium-strong">{item.adapt}</span>
+          </span>
+        </li>
+      ))}
     </ul>
   );
 }
 
-function PtNote({ rows }: { rows: GotYouRow[] }) {
-  const items = rows.flatMap((row) => row.items);
+function Chat({ items }: { items: GotYouItem[] }) {
+  return (
+    <ul className="flex flex-col gap-5">
+      {items.map((item) => (
+        <li key={item.label} className="flex flex-col gap-2">
+          <span className="bg-background-neutral-subtle text-body-medium-default max-w-[80%] self-end rounded-2xl rounded-br-md px-4 py-2.5">
+            {item.label}
+          </span>
+          <span className="bg-background-brand-faded/50 text-body-medium-default flex max-w-[85%] items-start gap-2 self-start rounded-2xl rounded-bl-md px-4 py-2.5">
+            <IconCheck className="text-foreground-brand-default mt-0.5 size-4 shrink-0" />
+            {item.adapt}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function TwoColumns({ items }: { items: GotYouItem[] }) {
+  return (
+    <div className="border-border-neutral-subtle bg-background-neutral-default flex flex-col rounded-2xl border">
+      <div className="text-body-small-strong text-foreground-neutral-faded border-border-neutral-subtle hidden grid-cols-[1fr_auto_1fr] gap-4 border-b px-5 py-3 sm:grid">
+        <span>What you told us</span>
+        <span className="w-5" />
+        <span>How we’ll adapt</span>
+      </div>
+      <ul className="divide-border-neutral-subtle flex flex-col divide-y">
+        {items.map((item) => (
+          <li
+            key={item.label}
+            className="grid gap-1 px-5 py-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-4"
+          >
+            <span className="text-body-medium-default text-foreground-neutral-faded">
+              {item.label}
+            </span>
+            <ArrowRight className="text-foreground-brand-default hidden size-5 sm:block" />
+            <ArrowDown className="text-foreground-brand-default size-4 sm:hidden" />
+            <span className="text-body-medium-strong">{item.adapt}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function PtNote({ items }: { items: GotYouItem[] }) {
   return (
     <div className="bg-background-neutral-subtle flex flex-col gap-4 rounded-3xl p-5 lg:p-6">
       <div className="flex items-center gap-3">
@@ -111,16 +119,18 @@ function PtNote({ rows }: { rows: GotYouRow[] }) {
         </div>
       </div>
       <p className="text-body-large-default">
-        Thanks for telling us. I&rsquo;ll plan your sessions around:
+        Thanks for telling us. Here’s how I’ll plan around it:
       </p>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-3">
         {items.map((item) => (
-          <li
-            key={item}
-            className="text-body-medium-default flex items-start gap-3"
-          >
+          <li key={item.label} className="flex items-start gap-3">
             <IconCheck className="text-foreground-brand-default mt-0.5 size-5 shrink-0" />
-            {item}
+            <span className="flex flex-col">
+              <span className="text-body-medium-strong">{item.label}</span>
+              <span className="text-body-medium-default text-foreground-neutral-faded">
+                {item.adapt}
+              </span>
+            </span>
           </li>
         ))}
       </ul>
@@ -128,23 +138,38 @@ function PtNote({ rows }: { rows: GotYouRow[] }) {
   );
 }
 
-export function GotYouAnswers({ rows }: { rows: GotYouRow[] }) {
+function Current({ items }: { items: GotYouItem[] }) {
+  return (
+    <div className="bg-background-neutral-default border-border-neutral-subtle flex flex-col gap-1 rounded-2xl border p-5">
+      <span className="text-body-medium-strong">We’ll adapt for</span>
+      <ul className="text-body-medium-default text-foreground-neutral-faded flex flex-col gap-0.5">
+        {items.map((item) => (
+          <li key={item.label}>{item.label}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function GotYouAnswers({ items }: { items: GotYouItem[] }) {
   return (
     <VariantSwitcher
       className="top-20 bottom-auto"
       variants={[
-        { id: 'A', label: 'Current' },
-        { id: 'B', label: 'Tags' },
-        { id: 'C', label: 'One row each' },
+        { id: 'A', label: 'You said / So we’ll' },
+        { id: 'B', label: 'Chat' },
+        { id: 'C', label: 'Two columns' },
         { id: 'D', label: 'Note from your PT' },
+        { id: 'E', label: 'Current' },
       ]}
     >
       {(variant) => (
         <>
-          {variant === 'A' && <Current rows={rows} />}
-          {variant === 'B' && <Tags rows={rows} />}
-          {variant === 'C' && <RowEach rows={rows} />}
-          {variant === 'D' && <PtNote rows={rows} />}
+          {variant === 'A' && <YouSaid items={items} />}
+          {variant === 'B' && <Chat items={items} />}
+          {variant === 'C' && <TwoColumns items={items} />}
+          {variant === 'D' && <PtNote items={items} />}
+          {variant === 'E' && <Current items={items} />}
         </>
       )}
     </VariantSwitcher>
