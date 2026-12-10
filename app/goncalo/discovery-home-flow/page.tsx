@@ -16,8 +16,22 @@ import { Flow, type Version } from './flow';
 // Crop for the standing march photo in the Discovery Home hero, plus the
 // title position and gradient that keep the title legible over it
 const hero = {
-  x: { label: 'Focus X', value: 50, min: 0, max: 100, unit: '%', group: 'Crop' },
-  y: { label: 'Focus Y', value: 50, min: 0, max: 100, unit: '%', group: 'Crop' },
+  x: {
+    label: 'Focus X',
+    value: 50,
+    min: 0,
+    max: 100,
+    unit: '%',
+    group: 'Crop',
+  },
+  y: {
+    label: 'Focus Y',
+    value: 50,
+    min: 0,
+    max: 100,
+    unit: '%',
+    group: 'Crop',
+  },
   zoom: {
     label: 'Zoom',
     value: 1.25,
@@ -37,8 +51,16 @@ const hero = {
   },
   gradientStart: {
     label: 'Starts at',
-    value: 50,
+    value: 25,
     min: 0,
+    max: 90,
+    unit: '%',
+    group: 'Gradient',
+  },
+  gradientMidpoint: {
+    label: 'Midpoint',
+    value: 50,
+    min: 10,
     max: 90,
     unit: '%',
     group: 'Gradient',
@@ -76,12 +98,25 @@ export default function DiscoveryHomeFlow() {
     >
       {({ variant }) => (
         <ControlsSidebar title="Hero" controls={hero}>
-          {({ x, y, zoom, titleOffset, gradientStart, gradientOpacity }) => (
+          {({
+            x,
+            y,
+            zoom,
+            titleOffset,
+            gradientStart,
+            gradientMidpoint,
+            gradientOpacity,
+          }) => (
             <Flow
               key={variant}
               version={variant as Version}
               heroCrop={{ x, y, zoom }}
-              heroOverlay={{ titleOffset, gradientStart, gradientOpacity }}
+              heroOverlay={{
+                titleOffset,
+                gradientStart,
+                gradientMidpoint,
+                gradientOpacity,
+              }}
             />
           )}
         </ControlsSidebar>

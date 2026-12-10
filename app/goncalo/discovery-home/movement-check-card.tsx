@@ -10,13 +10,25 @@ import { useDiscovery } from './parts';
 // Focal point in percent and a zoom factor, for tuning a photo's crop live
 export type ImageCrop = { x: number; y: number; zoom: number };
 
-// How far the title block drops toward the card's floor, and where the
-// darkening gradient starts and how dark it gets at the bottom
+// How far the title block drops toward the card's floor, where the
+// darkening gradient starts, how dark it gets at the bottom, and its midpoint:
+// the share of the gradient's length where it reaches half its darkness.
+// A late midpoint keeps the photo clean longer and darkens only near the floor
 export type HeroOverlay = {
   titleOffset: number;
   gradientStart: number;
+  gradientMidpoint: number;
   gradientOpacity: number;
 };
+
+function overlayGradient({
+  gradientStart: start,
+  gradientMidpoint: midpoint,
+  gradientOpacity: opacity,
+}: HeroOverlay) {
+  const hint = start + ((100 - start) * midpoint) / 100;
+  return `linear-gradient(to bottom, transparent ${start}%, ${hint}%, rgb(0 0 0 / ${opacity}))`;
+}
 
 export function MovementCheckCard({
   layout,
@@ -63,7 +75,7 @@ export function MovementCheckCard({
         className="absolute inset-0 -z-1 bg-linear-to-b from-transparent from-50% to-black"
         style={
           overlay && {
-            backgroundImage: `linear-gradient(to bottom, transparent ${overlay.gradientStart}%, rgb(0 0 0 / ${overlay.gradientOpacity}))`,
+            backgroundImage: overlayGradient(overlay),
           }
         }
       />
