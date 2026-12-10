@@ -2,6 +2,7 @@
 
 // Playground sidebar for fine-tuning a prototype's values live: sliders,
 // toggles and options on the right, mirroring the variant sidebar on the left.
+// The controls themselves follow DialKit's (dialkit.dev) look and feel.
 // Values persist per page until reset, and "Copy values" hands them back to be
 // baked into code. It sets `--controls-inset` on the root, so other fixed UI on
 // the right can move clear of the panel and its reveal button.
@@ -10,7 +11,7 @@
 
 import { IconChevronRight } from '@/design/icons/chevron-right';
 import { cn } from '@/design/utils';
-import { motion } from 'motion/react';
+import { LayoutGroup, motion } from 'motion/react';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
@@ -87,6 +88,10 @@ function decimalsOf(step: number) {
   return step.toString().split('.')[1]?.length ?? 0;
 }
 
+// DialKit-style rows: a faint pill per control, label left, value right
+const row =
+  'relative flex h-9 items-center justify-between gap-2 overflow-hidden rounded-lg bg-black/4 text-[13px] leading-4 font-medium text-black/60';
+
 function NumberField({
   control,
   value,
@@ -96,40 +101,160 @@ function NumberField({
   value: number;
   onChange: (value: number) => void;
 }) {
+  const { min, max } = control;
   const step = control.step ?? 1;
+  const decimals = decimalsOf(step);
+  const track = useRef<HTMLDivElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [draft, setDraft] = useState<string | null>(null);
+  const progress = Math.min(1, Math.max(0, (value - min) / (max - min)));
+
+  function snap(raw: number) {
+    const clamped = Math.min(max, Math.max(min, raw));
+    const stepped = min + Math.round((clamped - min) / step) * step;
+    return Number(stepped.toFixed(decimals));
+  }
+
+  function valueAt(clientX: number) {
+    const rect = track.current!.getBoundingClientRect();
+    return snap(min + ((clientX - rect.left) / rect.width) * (max - min));
+  }
+
+  function commit() {
+    const next = Number(draft?.replace(',', '.'));
+    if (draft !== null && !Number.isNaN(next)) onChange(snap(next));
+    setDraft(null);
+  }
 
   return (
-    <label className="flex flex-col gap-2 px-2">
-      <span className="flex items-center justify-between gap-2">
-        <span className="text-body-medium-strong text-foreground-neutral-default truncate">
-          {control.label}
-        </span>
-        <span className="text-body-small-default text-foreground-neutral-faded flex items-center tabular-nums">
-          <input
-            type="number"
-            min={control.min}
-            max={control.max}
-            step={step}
-            value={value.toFixed(decimalsOf(step))}
-            onChange={(event) => {
-              const next = Number(event.target.value);
-              if (!Number.isNaN(next)) onChange(next);
-            }}
-            className="hover:bg-background-neutral-faded focus:bg-background-neutral-subtle w-14 [appearance:textfield] rounded-md px-1 py-0.5 text-right outline-none [&::-webkit-inner-spin-button]:appearance-none"
-          />
-          {control.unit}
-        </span>
-      </span>
-      <input
-        type="range"
-        min={control.min}
-        max={control.max}
-        step={step}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="accent-foreground-neutral-default h-1 w-full cursor-pointer"
+    <div
+      ref={track}
+      role="slider"
+      tabIndex={0}
+      aria-label={control.label}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      onPointerDown={(event) => {
+        if (draft !== null) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        setIsDragging(true);
+        onChange(valueAt(event.clientX));
+      }}
+      onPointerMove={(event) => {
+        if (isDragging) onChange(valueAt(event.clientX));
+      }}
+      onPointerUp={() => setIsDragging(false)}
+      onPointerCancel={() => setIsDragging(false)}
+      onKeyDown={(event) => {
+        const delta = event.shiftKey ? step * 10 : step;
+        const next =
+          event.key === 'ArrowRight' || event.key === 'ArrowUp'
+            ? value + delta
+            : event.key === 'ArrowLeft' || event.key === 'ArrowDown'
+              ? value - delta
+              : event.key === 'Home'
+                ? min
+                : event.key === 'End'
+                  ? max
+                  : null;
+        if (next === null) return;
+        event.preventDefault();
+        onChange(snap(next));
+      }}
+      className={cn(
+        row,
+        'group cursor-ew-resize touch-none px-3 outline-none select-none focus-visible:ring-2 focus-visible:ring-black/15',
+      )}
+    >
+      <span
+        className="absolute inset-y-0 left-0 bg-black/10"
+        style={{ width: `${progress * 100}%` }}
       />
-    </label>
+      <span
+        className={cn(
+          'absolute top-2 bottom-2 w-px rounded-full bg-black/90 transition-opacity',
+          isDragging ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
+        )}
+        style={{ left: `max(6px, calc(${progress * 100}% - 6px))` }}
+      />
+      <span className="relative truncate">{control.label}</span>
+      {draft === null ? (
+        <button
+          type="button"
+          tabIndex={-1}
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={() => setDraft(value.toFixed(decimals))}
+          className="relative cursor-text font-mono tabular-nums"
+        >
+          {value.toFixed(decimals)}
+          {control.unit}
+        </button>
+      ) : (
+        <input
+          autoFocus
+          inputMode="decimal"
+          value={draft}
+          onPointerDown={(event) => event.stopPropagation()}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            event.stopPropagation();
+            if (event.key === 'Enter') commit();
+            if (event.key === 'Escape') setDraft(null);
+          }}
+          onFocus={(event) => event.target.select()}
+          className="relative w-16 bg-transparent text-right font-mono text-black/90 tabular-nums outline-none"
+        />
+      )}
+    </div>
+  );
+}
+
+function Segmented({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: readonly { id: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className={cn(row, 'pr-0.5 pl-3')}>
+      <span className="truncate">{label}</span>
+      <LayoutGroup id={label}>
+        <div role="radiogroup" aria-label={label} className="flex p-0.5">
+          {options.map((option) => {
+            const isSelected = option.id === value;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                onClick={() => onChange(option.id)}
+                className={cn(
+                  'relative cursor-pointer px-2 py-1.5 transition-colors',
+                  isSelected ? 'text-black/90' : 'hover:text-black/90',
+                )}
+              >
+                {isSelected ? (
+                  <motion.span
+                    layoutId="pill"
+                    transition={{ duration: 0.3, ease }}
+                    className="absolute inset-0 rounded-md bg-black/10"
+                  />
+                ) : null}
+                <span className="relative">{option.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </LayoutGroup>
+    </div>
   );
 }
 
@@ -143,32 +268,19 @@ function BooleanField({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={value}
-      onClick={() => onChange(!value)}
-      className="hover:bg-background-neutral-faded flex cursor-pointer items-center justify-between gap-3 rounded-2xl px-2 py-1.5 text-left transition-colors"
-    >
-      <span className="text-body-medium-strong text-foreground-neutral-default truncate">
-        {control.label}
-      </span>
-      <span
-        className={cn(
-          'relative flex h-5 w-8 shrink-0 rounded-full p-0.5 transition-colors',
-          value ? 'bg-foreground-neutral-default' : 'bg-border-neutral-default',
-        )}
-      >
-        <motion.span
-          animate={{ x: value ? 12 : 0 }}
-          transition={{ duration: 0.25, ease }}
-          className="bg-background-neutral-default size-4 rounded-full shadow-sm"
-        />
-      </span>
-    </button>
+    <Segmented
+      label={control.label}
+      options={[
+        { id: 'off', label: 'Off' },
+        { id: 'on', label: 'On' },
+      ]}
+      value={value ? 'on' : 'off'}
+      onChange={(id) => onChange(id === 'on')}
+    />
   );
 }
 
+// Up to three options read as a segmented control, more as a dropdown
 function SelectField({
   control,
   value,
@@ -178,35 +290,75 @@ function SelectField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  if (control.options.length <= 3) {
+    return (
+      <Segmented
+        label={control.label}
+        options={control.options.map((option) => ({
+          id: option,
+          label: option,
+        }))}
+        value={value}
+        onChange={onChange}
+      />
+    );
+  }
+
   return (
-    <div className="flex flex-col gap-2 px-2">
-      <span className="text-body-medium-strong text-foreground-neutral-default truncate">
-        {control.label}
+    <label className={cn(row, 'cursor-pointer pr-2 pl-3 hover:bg-black/6')}>
+      <span className="truncate">{control.label}</span>
+      <span className="flex items-center gap-1">
+        {value}
+        <IconChevronRight className="size-4 rotate-90 opacity-40" />
       </span>
-      <div
-        role="radiogroup"
+      <select
         aria-label={control.label}
-        className="bg-background-neutral-subtle flex flex-wrap gap-0.5 rounded-xl p-0.5"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="absolute inset-0 cursor-pointer opacity-0"
       >
         {control.options.map((option) => (
-          <button
-            key={option}
-            type="button"
-            role="radio"
-            aria-checked={value === option}
-            onClick={() => onChange(option)}
-            className={cn(
-              'text-body-small-strong min-w-0 flex-1 cursor-pointer truncate rounded-[10px] px-2 py-1.5 transition-colors',
-              value === option
-                ? 'bg-background-neutral-default text-foreground-neutral-default shadow-sm'
-                : 'text-foreground-neutral-faded hover:text-foreground-neutral-default',
-            )}
-          >
-            {option}
-          </button>
+          <option key={option}>{option}</option>
         ))}
-      </div>
-    </div>
+      </select>
+    </label>
+  );
+}
+
+function ControlGroup({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  const [isOpen, setIsOpen] = useState(true);
+
+  return (
+    <section aria-label={title} className="flex flex-col">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((value) => !value)}
+        className="text-body-medium-strong text-foreground-neutral-default flex cursor-pointer items-center justify-between px-1 pt-1 pb-2"
+      >
+        {title}
+        <IconChevronRight
+          className={cn(
+            'size-4 opacity-40 transition-transform duration-300',
+            isOpen ? '-rotate-90' : 'rotate-90',
+          )}
+        />
+      </button>
+      <motion.div
+        initial={false}
+        animate={{ height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 }}
+        transition={{ duration: 0.35, ease }}
+        className="overflow-hidden"
+      >
+        <div className="flex flex-col gap-1.5">{children}</div>
+      </motion.div>
+    </section>
   );
 }
 
@@ -322,61 +474,57 @@ export function ControlsSidebar<S extends ControlSchema>({
           </button>
         </header>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-3 pb-3">
-          {[...groups].map(([group, keys], groupIndex) => (
-            <section
-              key={group || 'controls'}
-              aria-label={group || title}
-              className="flex flex-col gap-4"
-            >
-              {group ? (
-                <h2 className="text-body-small-strong text-foreground-neutral-faded px-2 tracking-wide uppercase">
-                  {group}
-                </h2>
-              ) : null}
-              {keys.map((key) => {
-                const control = controls[key];
-                if (control.type === 'boolean') {
-                  return (
-                    <BooleanField
-                      key={key}
-                      control={control}
-                      value={values[key] as boolean}
-                      onChange={(value) => update(key, value)}
-                    />
-                  );
-                }
-                if (control.type === 'select') {
-                  return (
-                    <SelectField
-                      key={key}
-                      control={control}
-                      value={values[key] as string}
-                      onChange={(value) => update(key, value)}
-                    />
-                  );
-                }
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 pb-3">
+          {[...groups].map(([group, keys]) => {
+            const fields = keys.map((key) => {
+              const control = controls[key];
+              if (control.type === 'boolean') {
                 return (
-                  <NumberField
+                  <BooleanField
                     key={key}
                     control={control}
-                    value={values[key] as number}
+                    value={values[key] as boolean}
                     onChange={(value) => update(key, value)}
                   />
                 );
-              })}
-              {groupIndex < groups.size - 1 ? (
-                <div className="bg-border-neutral-subtle mx-2 h-px shrink-0" />
-              ) : null}
-            </section>
-          ))}
+              }
+              if (control.type === 'select') {
+                return (
+                  <SelectField
+                    key={key}
+                    control={control}
+                    value={values[key] as string}
+                    onChange={(value) => update(key, value)}
+                  />
+                );
+              }
+              return (
+                <NumberField
+                  key={key}
+                  control={control}
+                  value={values[key] as number}
+                  onChange={(value) => update(key, value)}
+                />
+              );
+            });
+
+            return group ? (
+              <ControlGroup key={group} title={group}>
+                {fields}
+              </ControlGroup>
+            ) : (
+              <div key="controls" className="flex flex-col gap-1.5">
+                {fields}
+              </div>
+            );
+          })}
         </div>
 
         <div className="px-3 pb-3">
           <button
             type="button"
             onClick={copy}
-            className="text-body-medium-strong bg-background-neutral-subtle text-foreground-neutral-default hover:bg-background-neutral-faded w-full cursor-pointer rounded-2xl px-3 py-2.5 transition-colors"
+            className="h-9 w-full cursor-pointer rounded-lg bg-black/4 text-[13px] leading-4 font-medium text-black/60 transition-colors hover:bg-black/6 hover:text-black/90"
           >
             {hasCopied ? 'Copied' : 'Copy values'}
           </button>

@@ -24,11 +24,11 @@ Import `ControlsSidebar` from `@/components/controls-sidebar`. Do not build a lo
 
 Wire it at the route level, inside the `VariantSidebar` if the prototype has one, and pass the values down as props. Declare the schema as a constant next to the page. Control types:
 
-- **Number** (default): `value`, `min`, `max`, optional `step` and `unit`
-- **Boolean**: `type: 'boolean'`, `value`
-- **Select**: `type: 'select'`, `value`, `options`
+- **Number** (default): `value`, `min`, `max`, optional `step` and `unit`. A DialKit-style slider row: drag anywhere on it, use the arrow keys (Shift for 10 steps), or click the value to type one.
+- **Boolean**: `type: 'boolean'`, `value`. An Off/On segmented control.
+- **Select**: `type: 'select'`, `value`, `options`. Segmented for up to three options, a dropdown beyond that.
 
-Add `group` to a control to put it under a heading. `title` names the sidebar after what is being tuned.
+Add `group` to a control to put it under a collapsible heading. `title` names the sidebar after what is being tuned.
 
 ```tsx
 import { ControlsSidebar } from '@/components/controls-sidebar';
