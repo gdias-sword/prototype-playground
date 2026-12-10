@@ -10,7 +10,7 @@ import { cn } from '@/design/utils';
 import { ArrowRight } from 'lucide-react';
 import fitbitBand from './assets/fitbit-band.webp';
 import kneePainThumb from './assets/knee-pain-thumb.webp';
-import movementSession from './assets/movement-session.webp';
+import standingMarch from './assets/standing-march.webp';
 import thriveThumb from './assets/thrive-thumb.webp';
 
 const sessions = 5;
@@ -69,11 +69,11 @@ export function HomeScreen() {
             type="button"
             className={cn(
               pressable,
-              'relative isolate flex h-[380px] shrink-0 cursor-pointer items-end overflow-hidden rounded-2xl px-4 pt-4 pb-6 text-left text-white shadow-[0_3px_6px_rgb(13_13_13/0.05)]',
+              'relative isolate flex h-[300px] shrink-0 cursor-pointer items-end overflow-hidden rounded-2xl px-4 pt-4 pb-6 text-left text-white shadow-[0_3px_6px_rgb(13_13_13/0.05)]',
             )}
           >
             <img
-              src={movementSession.src}
+              src={standingMarch.src}
               alt=""
               className="absolute inset-0 -z-1 size-full object-cover"
             />
