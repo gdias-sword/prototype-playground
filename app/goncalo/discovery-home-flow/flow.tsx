@@ -31,8 +31,7 @@ import {
 } from './sheets';
 import { TopToast, type Toast } from './top-toast';
 
-export type Version =
-  'control' | 'reminder' | 'back-to-back' | 'two-step' | 'land-then-offer';
+export type Version = 'control' | 'reminder' | 'land-then-offer';
 
 type Screen =
   | 'welcome'
@@ -109,31 +108,14 @@ export function Flow({ version }: { version: Version }) {
     });
   }
 
-  // Each variant sequences the reminder and the video offer differently
+  // Land on Discovery Home with the toast first, so the reminder reads as
+  // done before the video offer rises
   function handleSetReminder(date: Date) {
     setReminder(date);
-    setHasLeftJourney(true);
-    if (version === 'reminder') {
-      leaveJourney();
-      confirmReminder(date);
-    } else if (version === 'back-to-back') {
-      // Let the reminder sheet clear before the next one rises
-      setOverlay(null);
-      after(450, () => setOverlay('offer'));
-    } else if (version === 'land-then-offer') {
-      leaveJourney();
-      confirmReminder(date);
-      after(800, () => setOverlay('offer'));
-    }
-    // One sheet, two steps: the open reminder sheet turns into the offer
-  }
-
-  // Dismissing the offer, or the video it leads to, ends on Discovery Home.
-  // Back to back hasn't confirmed the reminder yet, so the toast lands with it
-  function finishOffer() {
     leaveJourney();
-    if (version === 'back-to-back' && reminder && screen !== 'discovery') {
-      confirmReminder(reminder);
+    confirmReminder(date);
+    if (version === 'land-then-offer') {
+      after(800, () => setOverlay('offer'));
     }
   }
 
@@ -239,20 +221,21 @@ export function Flow({ version }: { version: Version }) {
           <VideoOfferSheet
             container={frame}
             isOpen={overlay === 'offer'}
-            onClose={finishOffer}
+            onClose={() => setOverlay(null)}
             onWatch={() => setOverlay('video')}
           />
           <AnimatePresence>
             {overlay === 'video' && (
-              <VideoPlayer onClose={finishOffer} onStart={startAssessment} />
+              <VideoPlayer
+                onClose={() => setOverlay(null)}
+                onStart={startAssessment}
+              />
             )}
           </AnimatePresence>
           <ReminderSheet
             isOpen={overlay === 'reminder'}
-            reminder={version === 'two-step' ? reminder : null}
-            onClose={reminder ? finishOffer : () => setOverlay(null)}
+            onClose={() => setOverlay(null)}
             onSet={handleSetReminder}
-            onWatch={() => setOverlay('video')}
           />
           <IntroSheet
             isOpen={overlay === 'intro'}

@@ -8,12 +8,10 @@ import {
   DrawerTitle,
 } from '@/design/components/drawer';
 import { StatusBar } from '@/app/goncalo/discovery-home/parts';
-import { IconCheck } from '@/design/icons/check';
 import { Pause, Play, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   useEffect,
-  useRef,
   useState,
   type ReactNode,
   type RefObject,
@@ -327,20 +325,14 @@ export function formatReminder(date: Date) {
   return `${day} at ${time}`;
 }
 
-// Set `reminder` to turn the sheet into its second step in place: the
-// confirmation, then the video offer
 export function ReminderSheet({
   isOpen,
-  reminder,
   onClose,
   onSet,
-  onWatch,
 }: {
   isOpen: boolean;
-  reminder: Date | null;
   onClose: () => void;
   onSet: (date: Date) => void;
-  onWatch: () => void;
 }) {
   const [selection, setSelection] = useState<Selection>(() =>
     fromMinutes(1, 9 * 60),
@@ -371,136 +363,48 @@ export function ReminderSheet({
 
   return (
     <Sheet isOpen={isOpen} onClose={onClose}>
-      <AnimatedHeight>
-        <AnimatePresence mode="popLayout" initial={false}>
-          {reminder ? (
-            <motion.div
-              key="offer"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.1, ease }}
-              className="flex flex-col"
-            >
-              <div className="flex items-center gap-3 px-4 pt-4 pb-4">
-                <motion.span
-                  initial={{ scale: 0.4 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: 'spring', bounce: 0.5, delay: 0.15 }}
-                  className="bg-background-brand-default flex size-10 shrink-0 items-center justify-center rounded-full text-white"
-                >
-                  <IconCheck />
-                </motion.span>
-                <div className="flex flex-1 flex-col">
-                  <p className="text-body-large-strong leading-[22px]">
-                    Reminder set
-                  </p>
-                  <p className="text-body-medium-default text-foreground-neutral-faded">
-                    We’ll remind you {formatReminder(reminder)}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Close"
-                  onClick={onClose}
-                  className="bg-background-neutral-subtle flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
-              <OfferPhoto />
-              <div className="flex flex-col gap-2 px-6 pt-6">
-                <p className="text-[24px] leading-[30px] font-semibold">
-                  {offer.title}
-                </p>
-                <p className="text-body-large-default text-foreground-neutral-strong leading-[22px] font-medium">
-                  {offer.body}
-                </p>
-              </div>
-              <OfferActions onWatch={onWatch} onSkip={onClose} />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="reminder"
-              exit={{ opacity: 0, transition: { duration: 0.15 } }}
-              className="flex flex-col"
-            >
-              <div className="flex items-center justify-between px-4 pt-4 pb-2">
-                <p className="text-title-small-strong">
-                  When should we remind you?
-                </p>
-                <button
-                  type="button"
-                  aria-label="Close"
-                  onClick={onClose}
-                  className="bg-background-neutral-subtle flex size-8 cursor-pointer items-center justify-center rounded-full"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
-              <DateTimeWheel
-                days={days}
-                hours={hourOptions.map((hour, index) => ({
-                  label: String(hour),
-                  isDisabled: isPast({ ...selection, hour: index, minute: 11 }),
-                }))}
-                minutes={minuteOptions.map((minute, index) => ({
-                  label: String(minute).padStart(2, '0'),
-                  isDisabled: isPast({ ...selection, minute: index }),
-                }))}
-                periods={['AM', 'PM'].map((label, index) => ({
-                  label,
-                  isDisabled: isPast({
-                    ...selection,
-                    period: index,
-                    hour: 10,
-                    minute: 11,
-                  }),
-                }))}
-                value={selection}
-                onChange={handleChange}
-              />
-              <div className="px-4 pt-6 pb-[34px]">
-                <Button
-                  size="large"
-                  onClick={() => onSet(toReminderDate(selection))}
-                  className="w-full"
-                >
-                  Set reminder
-                </Button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </AnimatedHeight>
-    </Sheet>
-  );
-}
-
-// Eases the sheet between steps of different heights. The steps cross-fade
-// in a `popLayout` presence, so only the incoming one is measured
-function AnimatedHeight({ children }: { children: ReactNode }) {
-  const content = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState<number | 'auto'>('auto');
-
-  useEffect(() => {
-    if (!content.current) return;
-    const observer = new ResizeObserver(([entry]) =>
-      setHeight(entry.contentRect.height),
-    );
-    observer.observe(content.current);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <motion.div
-      initial={false}
-      animate={{ height }}
-      transition={{ duration: 0.45, ease }}
-      className="overflow-hidden"
-    >
-      <div ref={content} className="relative">
-        {children}
+      <div className="flex items-center justify-between px-4 pt-4 pb-2">
+        <p className="text-title-small-strong">When should we remind you?</p>
+        <button
+          type="button"
+          aria-label="Close"
+          onClick={onClose}
+          className="bg-background-neutral-subtle flex size-8 cursor-pointer items-center justify-center rounded-full"
+        >
+          <X className="size-4" />
+        </button>
       </div>
-    </motion.div>
+      <DateTimeWheel
+        days={days}
+        hours={hourOptions.map((hour, index) => ({
+          label: String(hour),
+          isDisabled: isPast({ ...selection, hour: index, minute: 11 }),
+        }))}
+        minutes={minuteOptions.map((minute, index) => ({
+          label: String(minute).padStart(2, '0'),
+          isDisabled: isPast({ ...selection, minute: index }),
+        }))}
+        periods={['AM', 'PM'].map((label, index) => ({
+          label,
+          isDisabled: isPast({
+            ...selection,
+            period: index,
+            hour: 10,
+            minute: 11,
+          }),
+        }))}
+        value={selection}
+        onChange={handleChange}
+      />
+      <div className="px-4 pt-6 pb-[34px]">
+        <Button
+          size="large"
+          onClick={() => onSet(toReminderDate(selection))}
+          className="w-full"
+        >
+          Set reminder
+        </Button>
+      </div>
+    </Sheet>
   );
 }
