@@ -9,14 +9,9 @@ import {
   Watch,
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import natalie from '@/design/assets/specialists/natalie-aceves.webp';
-import { IconCalories } from '@/design/icons/calories';
-import { IconCheck } from '@/design/icons/check';
-import { IconMagicStars } from '@/design/icons/magic-stars';
-import { IconTrophy } from '@/design/icons/trophy';
 import { Button } from '@/design/components/button';
-import { cn } from '@/design/utils';
 import conditionBack from './assets/condition-back.webp';
 import conditionKnee from './assets/condition-knee.webp';
 import ptIntro from './assets/pt-intro.webp';
@@ -27,11 +22,6 @@ const screens: Record<
   Exclude<Tab, 'home'>,
   { title: string; unlock: string; detail: string }
 > = {
-  progress: {
-    title: 'Progress',
-    unlock: 'See how you’re improving',
-    detail: 'Track sessions, pain and milestones once your program starts.',
-  },
   chat: {
     title: 'Chat',
     unlock: `Chat with ${therapist.name}, your PT`,
@@ -59,7 +49,6 @@ export function LockedTab({ tab }: { tab: Exclude<Tab, 'home'> }) {
       <div className="pointer-events-none flex flex-1 flex-col gap-5 overflow-hidden mask-[linear-gradient(to_bottom,black_10%,transparent_45%)] px-5 pt-4 select-none">
         <p className="text-title-large-strong">{screen.title}</p>
         <div className="flex flex-col gap-3 opacity-50 grayscale-[0.4]">
-          {tab === 'progress' && <ProgressPreview />}
           {tab === 'chat' && <ChatPreview />}
           {tab === 'library' && <LibraryPreview />}
           {tab === 'profile' && <ProfilePreview />}
@@ -106,184 +95,6 @@ function Card({ children }: { children: ReactNode }) {
   return (
     <div className="bg-background-neutral-default rounded-3xl p-4 shadow-[0_2px_12px_rgb(0_0_0/0.05)]">
       {children}
-    </div>
-  );
-}
-
-function ProgressPreview() {
-  return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <div className="bg-background-neutral-default flex items-center rounded-2xl p-3 shadow-[0_6px_17px_rgb(13_13_13/0.07)]">
-          {[
-            {
-              icon: <IconCheck className="text-blue-500" />,
-              tint: 'bg-blue-100',
-              value: 4,
-              label: 'Sessions',
-            },
-            {
-              icon: <IconCalories className="text-[#fbc241]" />,
-              tint: 'bg-[#fff4d6]',
-              value: 2,
-              label: 'Streak',
-            },
-            {
-              icon: <IconTrophy className="text-green-700" />,
-              tint: 'bg-green-100',
-              value: 4,
-              label: 'Streak record',
-            },
-          ].map((stat, index) => (
-            <Fragment key={stat.label}>
-              {index > 0 && (
-                <span className="bg-border-neutral-subtle h-19 w-px" />
-              )}
-              <div className="flex flex-1 flex-col items-center gap-1 text-center">
-                <span className={cn('rounded-full p-1.5', stat.tint)}>
-                  {stat.icon}
-                </span>
-                <div className="flex flex-col">
-                  <p className="text-body-large-strong">{stat.value}</p>
-                  <p className="text-body-small-default text-foreground-neutral-faded">
-                    {stat.label}
-                  </p>
-                </div>
-              </div>
-            </Fragment>
-          ))}
-        </div>
-
-        <div className="bg-background-neutral-default flex flex-col gap-4 rounded-2xl p-1 shadow-[0_6px_17px_rgb(13_13_13/0.07)]">
-          <div className="flex flex-col gap-4 px-3 pt-3">
-            <div className="flex items-center gap-2">
-              <p className="text-body-large-strong flex-1">Active days</p>
-              <span className="text-body-medium-subtle rounded-full bg-blue-50 px-2 py-0.5 text-blue-700">
-                Sep 24–30
-              </span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <p className="text-display-small-strong text-foreground-neutral-strong font-medium">
-                5
-              </p>
-              <p className="text-body-large-default text-foreground-neutral-faded">
-                sessions this week
-              </p>
-            </div>
-            <div className="flex items-start justify-between py-3">
-              {[
-                { day: 'Mon', isActive: true },
-                { day: 'Tue', isActive: false },
-                { day: 'Wed', isActive: false },
-                { day: 'Thu', isActive: true },
-                { day: 'Fri', isActive: true, isToday: true },
-                { day: 'Sat', isActive: false },
-                { day: 'Sun', isActive: false },
-              ].map(({ day, isActive, isToday }) => (
-                <div
-                  key={day}
-                  className={cn(
-                    'flex flex-col items-center gap-1',
-                    isToday &&
-                      'bg-border-neutral-subtle gap-0.5 rounded-full px-0.5 pt-0.5 pb-1',
-                  )}
-                >
-                  <span
-                    className={cn(
-                      'flex size-10 items-center justify-center rounded-full',
-                      isActive
-                        ? 'bg-[#fbc241] text-white'
-                        : 'border-border-neutral-subtle bg-background-neutral-faded border',
-                    )}
-                  >
-                    {isActive && <IconCalories />}
-                  </span>
-                  <p
-                    className={cn(
-                      'py-px',
-                      isToday
-                        ? 'text-body-medium-strong'
-                        : 'text-body-medium-subtle text-foreground-neutral-faded',
-                    )}
-                  >
-                    {day}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="flex gap-2 rounded-xl bg-[linear-gradient(-55deg,rgb(231_215_245/0.6)_5%,rgb(255_233_233/0.6)_45%,rgb(242_242_242/0.6)_103%)] p-2">
-            <IconMagicStars className="text-foreground-neutral-strong shrink-0" />
-            <p className="text-body-medium-default">
-              Perform your session today to keep your streak ongoing
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <p className="text-title-small-strong">How you’re feeling</p>
-          <p className="text-body-large-default text-foreground-neutral-faded">
-            Self-reported after each session
-          </p>
-        </div>
-        <div className="bg-background-neutral-default flex flex-col gap-4 rounded-2xl px-4 py-4 shadow-[0_6px_17px_rgb(13_13_13/0.07)]">
-          <div className="flex items-center gap-2">
-            <p className="text-body-large-strong flex-1">Pain</p>
-            <span className="text-body-medium-subtle rounded-full bg-green-400 px-2">
-              ↓ 6 since session 1
-            </span>
-          </div>
-          <div className="flex items-baseline gap-1">
-            <p className="text-display-small-strong font-medium">2</p>
-            <p className="text-title-small-strong text-foreground-neutral-faded font-normal">
-              of 10
-            </p>
-          </div>
-          <div className="relative flex h-45 flex-col justify-between">
-            {[10, 8, 6, 4, 2, 0].map((value) => (
-              <div key={value} className="flex items-center">
-                <span className="text-body-medium-default text-foreground-neutral-faded w-6">
-                  {value || ''}
-                </span>
-                <span className="bg-border-neutral-default h-px flex-1" />
-              </div>
-            ))}
-            <svg
-              viewBox="0 0 287 163"
-              preserveAspectRatio="none"
-              fill="none"
-              className="absolute inset-[9px_0_10px_24px] text-blue-500"
-            >
-              <path
-                d="M21 33C34.7 33 48.3 33 62 33C75.7 33 89.3 65.5 103 65.5H144C157.7 65.5 171.3 97.9 185 97.9H226C239.7 97.9 253.3 119.5 267 130.3V163H21Z"
-                className="fill-blue-100"
-              />
-              <path
-                d="M21 33C34.7 33 48.3 33 62 33C75.7 33 89.3 65.5 103 65.5H144C157.7 65.5 171.3 97.9 185 97.9H226C239.7 97.9 253.3 119.5 267 130.3"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-          </div>
-          <div className="text-body-medium-default text-foreground-neutral-faded flex pl-6 text-center">
-            {['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7'].map((session) => (
-              <span
-                key={session}
-                className={cn(
-                  'flex-1',
-                  session === 'S7' &&
-                    'text-body-medium-strong text-foreground-neutral-default',
-                )}
-              >
-                {session}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
