@@ -459,10 +459,6 @@ export function ReminderSheet({
                 value={selection}
                 onChange={handleChange}
               />
-              <p className="text-body-medium-default text-foreground-neutral-faded px-4 pt-2 text-center">
-                We’ll send you a notification{' '}
-                {formatReminder(toReminderDate(selection))}
-              </p>
               <div className="px-4 pt-6 pb-[34px]">
                 <Button
                   size="large"
