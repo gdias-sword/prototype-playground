@@ -2,13 +2,20 @@
 
 // Playground sidebar for fine-tuning a prototype's values live: sliders,
 // toggles and options on the right, mirroring the variant sidebar on the left.
-// The controls themselves follow DialKit's (dialkit.dev) look and feel.
+// The controls take DialKit's (dialkit.dev) look and feel, built from design
+// system tokens and components.
 // Values persist per page until reset, and "Copy values" hands them back to be
 // baked into code. It sets `--controls-inset` on the root, so other fixed UI on
 // the right can move clear of the panel and its reveal button.
 // Key: C shows or hides the sidebar. Neutral on purpose, so it never picks up a
 // product theme.
 
+import { Button, pressable } from '@/design/components/button';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/design/components/collapsible';
 import { IconChevronRight } from '@/design/icons/chevron-right';
 import { cn } from '@/design/utils';
 import { LayoutGroup, motion } from 'motion/react';
@@ -90,7 +97,7 @@ function decimalsOf(step: number) {
 
 // DialKit-style rows: a faint pill per control, label left, value right
 const row =
-  'relative flex h-9 items-center justify-between gap-2 overflow-hidden rounded-lg bg-black/4 text-[13px] leading-4 font-medium text-black/60';
+  'text-body-small-subtle bg-background-neutral-subtle text-foreground-neutral-faded relative flex h-9 items-center justify-between gap-2 overflow-hidden rounded-lg';
 
 function NumberField({
   control,
@@ -164,16 +171,16 @@ function NumberField({
       }}
       className={cn(
         row,
-        'group cursor-ew-resize touch-none px-3 outline-none select-none focus-visible:ring-2 focus-visible:ring-black/15',
+        'group focus-visible:ring-border-neutral-strong cursor-ew-resize touch-none px-3 outline-none select-none focus-visible:ring-2',
       )}
     >
       <span
-        className="absolute inset-y-0 left-0 bg-black/10"
+        className="bg-background-neutral-strong absolute inset-y-0 left-0"
         style={{ width: `${progress * 100}%` }}
       />
       <span
         className={cn(
-          'absolute top-2 bottom-2 w-px rounded-full bg-black/90 transition-opacity',
+          'bg-foreground-neutral-default absolute top-2 bottom-2 w-px rounded-full transition-opacity',
           isDragging ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
         )}
         style={{ left: `max(6px, calc(${progress * 100}% - 6px))` }}
@@ -185,7 +192,7 @@ function NumberField({
           tabIndex={-1}
           onPointerDown={(event) => event.stopPropagation()}
           onClick={() => setDraft(value.toFixed(decimals))}
-          className="relative cursor-text font-mono tabular-nums"
+          className="relative cursor-text tabular-nums"
         >
           {value.toFixed(decimals)}
           {control.unit}
@@ -204,7 +211,7 @@ function NumberField({
             if (event.key === 'Escape') setDraft(null);
           }}
           onFocus={(event) => event.target.select()}
-          className="relative w-16 bg-transparent text-right font-mono text-black/90 tabular-nums outline-none"
+          className="text-foreground-neutral-default relative w-16 bg-transparent text-right tabular-nums outline-none"
         />
       )}
     </div>
@@ -237,15 +244,18 @@ function Segmented({
                 aria-checked={isSelected}
                 onClick={() => onChange(option.id)}
                 className={cn(
+                  pressable,
                   'relative cursor-pointer px-2 py-1.5 transition-colors',
-                  isSelected ? 'text-black/90' : 'hover:text-black/90',
+                  isSelected
+                    ? 'text-foreground-neutral-default'
+                    : 'hover:text-foreground-neutral-default',
                 )}
               >
                 {isSelected ? (
                   <motion.span
                     layoutId="pill"
                     transition={{ duration: 0.3, ease }}
-                    className="absolute inset-0 rounded-md bg-black/10"
+                    className="bg-background-neutral-strong absolute inset-0 rounded-md"
                   />
                 ) : null}
                 <span className="relative">{option.label}</span>
@@ -305,7 +315,12 @@ function SelectField({
   }
 
   return (
-    <label className={cn(row, 'cursor-pointer pr-2 pl-3 hover:bg-black/6')}>
+    <label
+      className={cn(
+        row,
+        'hover:bg-background-neutral-strong cursor-pointer pr-2 pl-3 transition-colors',
+      )}
+    >
       <span className="truncate">{control.label}</span>
       <span className="flex items-center gap-1">
         {value}
@@ -332,33 +347,16 @@ function ControlGroup({
   title: string;
   children: ReactNode;
 }) {
-  const [isOpen, setIsOpen] = useState(true);
-
   return (
-    <section aria-label={title} className="flex flex-col">
-      <button
-        type="button"
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen((value) => !value)}
-        className="text-body-medium-strong text-foreground-neutral-default flex cursor-pointer items-center justify-between px-1 pt-1 pb-2"
-      >
+    <Collapsible defaultOpen aria-label={title} className="flex flex-col">
+      <CollapsibleTrigger className="group/trigger text-body-medium-strong text-foreground-neutral-default flex cursor-pointer items-center justify-between px-1 pt-1 pb-2">
         {title}
-        <IconChevronRight
-          className={cn(
-            'size-4 opacity-40 transition-transform duration-300',
-            isOpen ? '-rotate-90' : 'rotate-90',
-          )}
-        />
-      </button>
-      <motion.div
-        initial={false}
-        animate={{ height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 }}
-        transition={{ duration: 0.35, ease }}
-        className="overflow-hidden"
-      >
+        <IconChevronRight className="text-foreground-neutral-faded size-4 rotate-90 transition-transform duration-300 group-data-panel-open/trigger:-rotate-90" />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
         <div className="flex flex-col gap-1.5">{children}</div>
-      </motion.div>
-    </section>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
 
@@ -521,13 +519,14 @@ export function ControlsSidebar<S extends ControlSchema>({
         </div>
 
         <div className="px-3 pb-3">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="small"
             onClick={copy}
-            className="h-9 w-full cursor-pointer rounded-lg bg-black/4 text-[13px] leading-4 font-medium text-black/60 transition-colors hover:bg-black/6 hover:text-black/90"
+            className="text-foreground-neutral-default w-full"
           >
             {hasCopied ? 'Copied' : 'Copy values'}
-          </button>
+          </Button>
         </div>
 
         <footer className="border-border-neutral-subtle text-body-small-default text-foreground-neutral-faded flex items-center gap-1.5 border-t px-5 py-3.5">
