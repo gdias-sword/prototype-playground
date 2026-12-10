@@ -9,7 +9,7 @@ import {
 } from '@/app/goncalo/discovery-home/parts';
 import { SwordLogo } from '@/design/assets/logos/sword';
 import { Button } from '@/design/components/button';
-import { RotateCcw, X } from 'lucide-react';
+import { FastForward, LockKeyhole, RotateCcw, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   useCallback,
@@ -19,9 +19,11 @@ import {
   type RefObject,
 } from 'react';
 import { HomeScreen } from './home';
+import { activityWindow, LockScreen, type Activity } from './lock-screen';
 import { KitUnlockedScreen, ReadyScreen, WelcomeKitScreen } from './onboarding';
 import { RewardsScreen } from './rewards-screen';
 import {
+  currentTime,
   formatReminder,
   ReminderSheet,
   VideoOfferSheet,
@@ -29,7 +31,8 @@ import {
 } from './sheets';
 import { TopToast, type Toast } from './top-toast';
 
-export type Version = 'control' | 'video' | 'reminder';
+export type Version =
+  'control' | 'reminder' | 'back-to-back' | 'two-step' | 'land-then-offer';
 
 type Screen =
   | 'welcome'
@@ -75,8 +78,17 @@ export function Flow({ version }: { version: Version }) {
   const [hasWatchedIntro, setHasWatchedIntro] = useState(false);
   const [isLaunching, setIsLaunching] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
+  const [reminder, setReminder] = useState<Date | null>(null);
+  const [activity, setActivity] = useState<Activity | null>(null);
+  const [isDue, setIsDue] = useState(false);
   const dismissToast = useCallback(() => setToast(null), []);
   const frame = useRef<HTMLDivElement>(null);
+  const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  function after(delay: number, action: () => void) {
+    clearTimeout(pending.current);
+    pending.current = setTimeout(action, delay);
+  }
 
   function startAssessment() {
     setOverlay(null);
@@ -90,10 +102,75 @@ export function Flow({ version }: { version: Version }) {
     setScreen('discovery');
   }
 
+  function confirmReminder(date: Date) {
+    setToast({
+      title: 'Reminder set',
+      detail: `We’ll remind you ${formatReminder(date)}`,
+    });
+  }
+
+  // Each variant sequences the reminder and the video offer differently
+  function handleSetReminder(date: Date) {
+    setReminder(date);
+    setHasLeftJourney(true);
+    if (version === 'reminder') {
+      leaveJourney();
+      confirmReminder(date);
+    } else if (version === 'back-to-back') {
+      // Let the reminder sheet clear before the next one rises
+      setOverlay(null);
+      after(450, () => setOverlay('offer'));
+    } else if (version === 'land-then-offer') {
+      leaveJourney();
+      confirmReminder(date);
+      after(800, () => setOverlay('offer'));
+    }
+    // One sheet, two steps: the open reminder sheet turns into the offer
+  }
+
+  // Dismissing the offer, or the video it leads to, ends on Discovery Home.
+  // Back to back hasn't confirmed the reminder yet, so the toast lands with it
+  function finishOffer() {
+    leaveJourney();
+    if (version === 'back-to-back' && reminder && screen !== 'discovery') {
+      confirmReminder(reminder);
+    }
+  }
+
+  // Demo shortcut: the phone locks 10 minutes before the reminder, when the
+  // Live Activity starts
+  function handleLock(reminder: Date) {
+    clearTimeout(pending.current);
+    setOverlay(null);
+    setToast(null);
+    setActivity({
+      reminder,
+      from: Math.max(reminder.getTime() - activityWindow, currentTime()),
+      startedAt: Date.now(),
+    });
+  }
+
+  function handleSkip(activity: Activity) {
+    setActivity({
+      ...activity,
+      from: activity.reminder.getTime() - 5000,
+      startedAt: Date.now(),
+    });
+  }
+
+  function handleOpen() {
+    setActivity(null);
+    setReminder(null);
+    setIsDue(false);
+    setOrigin('discovery');
+    setScreen('assessment');
+  }
+
   // Killing the app throws away overlays and in-between screens. Once the
   // member has left the journey they always come back to Discovery Home; after
   // the assessment, whatever of the activation journey they hadn't seen yet
   function handleRelaunch() {
+    clearTimeout(pending.current);
     setOverlay(null);
     setToast(null);
     setIsLaunching(true);
@@ -131,17 +208,9 @@ export function Flow({ version }: { version: Version }) {
               )}
               {screen === 'ready' && (
                 <ReadyScreen
-                  exit={
-                    version === 'video'
-                      ? 'close'
-                      : version === 'reminder'
-                        ? 'later'
-                        : 'none'
-                  }
+                  exit={version === 'control' ? 'none' : 'later'}
                   onReady={startAssessment}
-                  onExit={() =>
-                    setOverlay(version === 'video' ? 'offer' : 'reminder')
-                  }
+                  onExit={() => setOverlay('reminder')}
                 />
               )}
               {screen === 'discovery' && (
@@ -170,25 +239,20 @@ export function Flow({ version }: { version: Version }) {
           <VideoOfferSheet
             container={frame}
             isOpen={overlay === 'offer'}
-            onClose={() => setOverlay(null)}
+            onClose={finishOffer}
             onWatch={() => setOverlay('video')}
-            onSkip={leaveJourney}
           />
           <AnimatePresence>
             {overlay === 'video' && (
-              <VideoPlayer onClose={leaveJourney} onStart={startAssessment} />
+              <VideoPlayer onClose={finishOffer} onStart={startAssessment} />
             )}
           </AnimatePresence>
           <ReminderSheet
             isOpen={overlay === 'reminder'}
-            onClose={() => setOverlay(null)}
-            onSet={(date) => {
-              leaveJourney();
-              setToast({
-                title: 'Reminder set',
-                detail: `We’ll remind you ${formatReminder(date)}`,
-              });
-            }}
+            reminder={version === 'two-step' ? reminder : null}
+            onClose={reminder ? finishOffer : () => setOverlay(null)}
+            onSet={handleSetReminder}
+            onWatch={() => setOverlay('video')}
           />
           <IntroSheet
             isOpen={overlay === 'intro'}
@@ -197,6 +261,15 @@ export function Flow({ version }: { version: Version }) {
             onStart={startAssessment}
           />
           <TopToast toast={toast} onDismiss={dismissToast} />
+          <AnimatePresence>
+            {activity && (
+              <LockScreen
+                activity={activity}
+                onDue={setIsDue}
+                onOpen={handleOpen}
+              />
+            )}
+          </AnimatePresence>
           <AnimatePresence>
             {isLaunching && (
               <motion.div
@@ -211,15 +284,48 @@ export function Flow({ version }: { version: Version }) {
           </AnimatePresence>
         </DiscoveryContext.Provider>
       </DeviceFrame>
-      <button
-        type="button"
-        onClick={handleRelaunch}
-        className="text-body-small-strong bg-background-neutral-inverse text-foreground-neutral-inverse fixed top-4 right-4 z-50 flex cursor-pointer items-center gap-1.5 rounded-full py-2 pr-3.5 pl-3 shadow-lg"
-      >
-        <RotateCcw className="size-3.5" />
-        Relaunch app
-      </button>
+      <div className="fixed top-4 right-4 z-50 flex flex-col items-end gap-2">
+        {!activity && (
+          <DemoButton onClick={handleRelaunch}>
+            <RotateCcw className="size-3.5" />
+            Relaunch app
+          </DemoButton>
+        )}
+        {reminder && !activity && (
+          <DemoButton onClick={() => handleLock(reminder)}>
+            <LockKeyhole className="size-3.5" />
+            Jump to 10 min before
+          </DemoButton>
+        )}
+        {activity && !isDue && (
+          <DemoButton onClick={() => handleSkip(activity)}>
+            <FastForward className="size-3.5" />
+            Skip to reminder time
+          </DemoButton>
+        )}
+      </div>
     </>
+  );
+}
+
+function DemoButton({
+  onClick,
+  children,
+}: {
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <motion.button
+      type="button"
+      layout
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      onClick={onClick}
+      className="text-body-small-strong bg-background-neutral-inverse text-foreground-neutral-inverse flex cursor-pointer items-center gap-1.5 rounded-full py-2 pr-3.5 pl-3 shadow-lg"
+    >
+      {children}
+    </motion.button>
   );
 }
 

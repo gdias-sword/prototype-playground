@@ -34,10 +34,14 @@ function Wheel({
     }
   }, [value]);
 
+  // The wheel can unmount mid-settle, when its sheet closes or changes step
+  useEffect(() => () => clearTimeout(settle.current), []);
+
   function handleScroll() {
     clearTimeout(settle.current);
     settle.current = setTimeout(() => {
-      const index = Math.round(ref.current!.scrollTop / rowHeight);
+      if (!ref.current) return;
+      const index = Math.round(ref.current.scrollTop / rowHeight);
       if (index !== value) onChange(index);
     }, 90);
   }
