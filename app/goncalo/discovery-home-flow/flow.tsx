@@ -36,6 +36,16 @@ import {
 } from './sheets';
 import { TopToast, type Toast } from './top-toast';
 
+// Crop for the standing march photo in the Discovery Home hero, and the title
+// drop and gradient that keep the title legible over it
+const heroCrop: ImageCrop = { x: 50, y: 50, zoom: 1.25 };
+const heroOverlay: HeroOverlay = {
+  titleOffset: 12,
+  gradientStart: 40,
+  gradientMidpoint: 40,
+  gradientOpacity: 1,
+};
+
 export type Version = 'control' | 'reminder' | 'land-then-offer';
 
 type Screen =
@@ -74,15 +84,7 @@ function DeviceFrame({
   );
 }
 
-export function Flow({
-  version,
-  heroCrop,
-  heroOverlay,
-}: {
-  version: Version;
-  heroCrop: ImageCrop;
-  heroOverlay: HeroOverlay;
-}) {
+export function Flow({ version }: { version: Version }) {
   const [screen, setScreen] = useState<Screen>('welcome');
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [origin, setOrigin] = useState<Screen>('ready');
