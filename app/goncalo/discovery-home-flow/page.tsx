@@ -9,8 +9,16 @@
 //   we offer anything
 // "Relaunch app" mimics killing and reopening the app at any point
 
+import { ControlsSidebar } from '@/components/controls-sidebar';
 import { VariantSidebar } from '@/components/variant-sidebar';
 import { Flow, type Version } from './flow';
+
+// Crop for the standing march photo in the Discovery Home hero
+const heroCrop = {
+  x: { label: 'Focus X', value: 50, min: 0, max: 100, unit: '%' },
+  y: { label: 'Focus Y', value: 50, min: 0, max: 100, unit: '%' },
+  zoom: { label: 'Zoom', value: 1.25, min: 1, max: 2.5, step: 0.01, unit: '×' },
+};
 
 export default function DiscoveryHomeFlow() {
   return (
@@ -33,7 +41,13 @@ export default function DiscoveryHomeFlow() {
         },
       ]}
     >
-      {({ variant }) => <Flow key={variant} version={variant as Version} />}
+      {({ variant }) => (
+        <ControlsSidebar title="Hero crop" controls={heroCrop}>
+          {(crop) => (
+            <Flow key={variant} version={variant as Version} heroCrop={crop} />
+          )}
+        </ControlsSidebar>
+      )}
     </VariantSidebar>
   );
 }

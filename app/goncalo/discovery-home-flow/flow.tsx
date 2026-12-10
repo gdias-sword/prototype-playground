@@ -20,7 +20,6 @@ import {
   type RefObject,
 } from 'react';
 import standingMarch from './assets/standing-march.webp';
-import { CropControls, defaultCrop } from './crop-controls';
 import { HomeScreen } from './home';
 import { activityWindow, LockScreen, type Activity } from './lock-screen';
 import { KitUnlockedScreen, ReadyScreen, WelcomeKitScreen } from './onboarding';
@@ -72,7 +71,13 @@ function DeviceFrame({
   );
 }
 
-export function Flow({ version }: { version: Version }) {
+export function Flow({
+  version,
+  heroCrop,
+}: {
+  version: Version;
+  heroCrop: ImageCrop;
+}) {
   const [screen, setScreen] = useState<Screen>('welcome');
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [origin, setOrigin] = useState<Screen>('ready');
@@ -83,7 +88,6 @@ export function Flow({ version }: { version: Version }) {
   const [reminder, setReminder] = useState<Date | null>(null);
   const [activity, setActivity] = useState<Activity | null>(null);
   const [isDue, setIsDue] = useState(false);
-  const [crop, setCrop] = useState<ImageCrop>(defaultCrop);
   const dismissToast = useCallback(() => setToast(null), []);
   const frame = useRef<HTMLDivElement>(null);
   const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -204,7 +208,7 @@ export function Flow({ version }: { version: Version }) {
                   layout="hero"
                   kit="stage"
                   heroImage={standingMarch.src}
-                  heroCrop={crop}
+                  heroCrop={heroCrop}
                   isHeroCompact
                 />
               )}
@@ -277,7 +281,7 @@ export function Flow({ version }: { version: Version }) {
           </AnimatePresence>
         </DiscoveryContext.Provider>
       </DeviceFrame>
-      <div className="fixed top-4 right-4 z-50 flex flex-col items-end gap-2">
+      <div className="fixed top-4 right-[calc(var(--controls-inset,0px)+1rem)] z-50 flex flex-col items-end gap-2 transition-[right] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)]">
         {!activity && (
           <DemoButton onClick={handleRelaunch}>
             <RotateCcw className="size-3.5" />
@@ -289,9 +293,6 @@ export function Flow({ version }: { version: Version }) {
             <LockKeyhole className="size-3.5" />
             Jump to 10 min before
           </DemoButton>
-        )}
-        {screen === 'discovery' && !activity && (
-          <CropControls crop={crop} onChange={setCrop} />
         )}
         {activity && !isDue && (
           <DemoButton onClick={() => handleSkip(activity)}>
