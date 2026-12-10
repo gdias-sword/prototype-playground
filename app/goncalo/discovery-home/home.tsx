@@ -9,6 +9,7 @@ import { useState, type ReactNode } from 'react';
 import homeGlow from './assets/home-glow.webp';
 import programGuide from './assets/program-guide.webp';
 import { LockedTab } from './locked-tabs';
+import type { ImageCrop } from './movement-check-card';
 import {
   member,
   StatusBar,
@@ -26,11 +27,13 @@ export function DiscoveryHomeScreen({
   layout,
   kit,
   heroImage,
+  heroCrop,
   isHeroCompact,
 }: {
   layout: CardLayout;
   kit: KitPlacement;
   heroImage?: string;
+  heroCrop?: ImageCrop;
   isHeroCompact?: boolean;
 }) {
   const { openIntro } = useDiscovery();
@@ -58,7 +61,11 @@ export function DiscoveryHomeScreen({
             )}
           >
             {isHero ? (
-              <KitStage image={heroImage} isCompact={isHeroCompact} />
+              <KitStage
+                image={heroImage}
+                crop={heroCrop}
+                isCompact={isHeroCompact}
+              />
             ) : (
               <div className="-mx-4 flex flex-col gap-2">
                 <StatusBar />

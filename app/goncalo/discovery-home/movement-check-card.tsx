@@ -7,14 +7,19 @@ import movementCheck from './assets/movement-check.webp';
 import type { CardLayout } from './home';
 import { useDiscovery } from './parts';
 
+// Focal point in percent and a zoom factor, for tuning a photo's crop live
+export type ImageCrop = { x: number; y: number; zoom: number };
+
 export function MovementCheckCard({
   layout,
   image = movementCheck.src,
+  crop,
   hasAction = true,
   className,
 }: {
   layout: CardLayout;
   image?: string;
+  crop?: ImageCrop;
   hasAction?: boolean;
   className?: string;
 }) {
@@ -32,7 +37,17 @@ export function MovementCheckCard({
       <img
         src={image}
         alt=""
-        className="absolute inset-0 -z-1 size-full object-cover object-[center_35%]"
+        className={cn(
+          'absolute inset-0 -z-1 size-full object-cover',
+          !crop && 'object-[center_35%]',
+        )}
+        style={
+          crop && {
+            objectPosition: `${crop.x}% ${crop.y}%`,
+            transform: `scale(${crop.zoom})`,
+            transformOrigin: `${crop.x}% ${crop.y}%`,
+          }
+        }
       />
       <div className="absolute inset-0 -z-1 bg-linear-to-b from-transparent from-50% to-black" />
       <div className="flex flex-col gap-2">

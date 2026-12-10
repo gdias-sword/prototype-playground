@@ -12,7 +12,7 @@ import { IconGift } from '@/design/icons/gift';
 import { cn } from '@/design/utils';
 import { motion } from 'motion/react';
 import welcomeKit from '@/design/assets/kits/sword-welcome-kit-box.webp';
-import { MovementCheckCard } from './movement-check-card';
+import { MovementCheckCard, type ImageCrop } from './movement-check-card';
 import { rewards, useDiscovery } from './parts';
 
 const kit = rewards[0];
@@ -68,9 +68,11 @@ export function KitTray() {
 
 export function KitStage({
   image,
+  crop,
   isCompact = false,
 }: {
   image?: string;
+  crop?: ImageCrop;
   isCompact?: boolean;
 }) {
   const { startAssessment } = useDiscovery();
@@ -80,8 +82,9 @@ export function KitStage({
       <MovementCheckCard
         layout="hero"
         image={image}
+        crop={crop}
         hasAction={false}
-        className={cn(isCompact ? 'h-[300px]' : 'h-[480px]', 'pb-25')}
+        className={cn(isCompact ? 'h-[400px]' : 'h-[480px]', 'pb-25')}
       />
       <div className="from-background-brand-faded/70 to-background-neutral-default bg-background-neutral-default relative z-1 mx-4 -mt-12 flex flex-col items-center gap-5 rounded-3xl bg-radial-[ellipse_at_50%_0%] to-60% px-5 pt-22 pb-5 text-center shadow-[0_8px_24px_rgb(13_13_13/0.08)]">
         <motion.img

@@ -2,6 +2,7 @@
 
 import assessmentMember from '@/app/goncalo/discovery-home/assets/assessment-member.webp';
 import { DiscoveryHomeScreen } from '@/app/goncalo/discovery-home/home';
+import type { ImageCrop } from '@/app/goncalo/discovery-home/movement-check-card';
 import {
   DiscoveryContext,
   IntroSheet,
@@ -19,6 +20,7 @@ import {
   type RefObject,
 } from 'react';
 import standingMarch from './assets/standing-march.webp';
+import { CropControls, defaultCrop } from './crop-controls';
 import { HomeScreen } from './home';
 import { activityWindow, LockScreen, type Activity } from './lock-screen';
 import { KitUnlockedScreen, ReadyScreen, WelcomeKitScreen } from './onboarding';
@@ -81,6 +83,7 @@ export function Flow({ version }: { version: Version }) {
   const [reminder, setReminder] = useState<Date | null>(null);
   const [activity, setActivity] = useState<Activity | null>(null);
   const [isDue, setIsDue] = useState(false);
+  const [crop, setCrop] = useState<ImageCrop>(defaultCrop);
   const dismissToast = useCallback(() => setToast(null), []);
   const frame = useRef<HTMLDivElement>(null);
   const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -201,6 +204,7 @@ export function Flow({ version }: { version: Version }) {
                   layout="hero"
                   kit="stage"
                   heroImage={standingMarch.src}
+                  heroCrop={crop}
                   isHeroCompact
                 />
               )}
@@ -285,6 +289,9 @@ export function Flow({ version }: { version: Version }) {
             <LockKeyhole className="size-3.5" />
             Jump to 10 min before
           </DemoButton>
+        )}
+        {screen === 'discovery' && !activity && (
+          <CropControls crop={crop} onChange={setCrop} />
         )}
         {activity && !isDue && (
           <DemoButton onClick={() => handleSkip(activity)}>
