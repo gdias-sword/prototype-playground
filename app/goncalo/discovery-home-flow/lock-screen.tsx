@@ -68,19 +68,19 @@ function LiveActivity({
       <img
         src={standingMarch.src}
         alt=""
-        className="pointer-events-none absolute right-6 bottom-0 aspect-[288/306] h-full object-contain"
+        className="pointer-events-none absolute -right-6 bottom-0 aspect-[288/306] h-full object-contain"
       />
       <div className="relative flex max-w-[62%] flex-col gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/[0.08]">
-            <SwordLogo viewBox="0 3 34 61" className="h-6 w-auto" />
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/[0.08]">
+            <SwordLogo viewBox="0 3 34 61" className="h-5 w-auto" />
           </span>
           <span className="truncate text-[13px] leading-4 text-white/55">
             {isDue ? 'Now' : `Today at ${formatTime(reminder.getTime())}`}
           </span>
         </div>
-        <div className="flex flex-col">
-          <p className="text-[19px] leading-6 font-semibold tracking-[-0.01em]">
+        <div className="flex flex-col gap-1">
+          <p className="text-[19px] leading-6 font-semibold tracking-[-0.01em] whitespace-nowrap">
             {isDue ? 'Ready when you are' : 'Your movement check-in'}
           </p>
           <p className="text-[15px] leading-5 text-white/60">
