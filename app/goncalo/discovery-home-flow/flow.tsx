@@ -24,12 +24,7 @@ import {
 } from 'react';
 import standingMarch from './assets/standing-march.webp';
 import { HomeScreen } from './home';
-import {
-  activityWindow,
-  LockScreen,
-  type Activity,
-  type ExerciseImage,
-} from './lock-screen';
+import { activityWindow, LockScreen, type Activity } from './lock-screen';
 import { KitUnlockedScreen, ReadyScreen, WelcomeKitScreen } from './onboarding';
 import { RewardsScreen } from './rewards-screen';
 import {
@@ -89,13 +84,7 @@ function DeviceFrame({
   );
 }
 
-export function Flow({
-  version,
-  exerciseImage,
-}: {
-  version: Version;
-  exerciseImage: ExerciseImage;
-}) {
+export function Flow({ version }: { version: Version }) {
   const [screen, setScreen] = useState<Screen>('welcome');
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [origin, setOrigin] = useState<Screen>('ready');
@@ -281,7 +270,6 @@ export function Flow({
             {activity && (
               <LockScreen
                 activity={activity}
-                image={exerciseImage}
                 onDue={setIsDue}
                 onOpen={handleOpen}
               />

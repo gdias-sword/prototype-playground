@@ -1,33 +1,14 @@
 'use client';
 
 import { SwordLogo } from '@/design/assets/logos/sword';
-import { cn } from '@/design/utils';
 import { Camera, Flashlight, Lock, LockOpen } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
-import quadStretch from './assets/activity-quad-stretch.png';
 import standingMarch from './assets/activity-standing-march.png';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const spring = { type: 'spring', stiffness: 360, damping: 30 } as const;
-
-// Tunable from the controls sidebar: which exercise the card shows and how
-// the cutout sits inside its tile
-export interface ExerciseImage {
-  exercise: 'Quad stretch' | 'Standing march';
-  size: number;
-  zoom: number;
-  x: number;
-  y: number;
-  radius: number;
-  hasTile: boolean;
-}
-
-const exercises = {
-  'Quad stretch': { src: quadStretch.src, name: 'a quad stretch' },
-  'Standing march': { src: standingMarch.src, name: 'a standing march' },
-};
 
 export const activityWindow = 10 * 60_000;
 
@@ -68,15 +49,12 @@ function AppIcon() {
 function LiveActivity({
   reminder,
   isDue,
-  image,
   onOpen,
 }: {
   reminder: Date;
   isDue: boolean;
-  image: ExerciseImage;
   onOpen: () => void;
 }) {
-  const exercise = exercises[image.exercise];
   return (
     <motion.button
       layout
@@ -87,41 +65,29 @@ function LiveActivity({
       transition={{ ...spring, delay: 1.3 }}
       className="relative flex w-full cursor-pointer flex-col gap-3 overflow-hidden rounded-[24px] bg-[#101018]/75 p-4 text-left text-white shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.14)] backdrop-blur-2xl backdrop-saturate-150"
     >
-      <div className="flex items-center gap-3.5">
-        <span
-          className={cn(
-            'relative shrink-0 overflow-hidden',
-            image.hasTile && 'bg-white/[0.12]',
-          )}
-          style={{
-            width: image.size,
-            height: image.size,
-            borderRadius: image.radius,
-          }}
-        >
-          <img
-            src={exercise.src}
-            alt=""
-            className="absolute inset-0 size-full object-contain"
-            style={{
-              transform: `translate(${image.x}%, ${image.y}%) scale(${image.zoom / 100})`,
-            }}
-          />
-        </span>
-        <div className="flex min-w-0 flex-col">
+      <img
+        src={standingMarch.src}
+        alt=""
+        className="pointer-events-none absolute right-6 bottom-0 aspect-[288/306] h-full object-contain"
+      />
+      <div className="relative flex max-w-[62%] flex-col gap-3">
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/[0.08]">
+            <SwordLogo viewBox="0 3 34 61" className="h-6 w-auto" />
+          </span>
+          <span className="truncate text-[13px] leading-4 text-white/55">
+            {isDue ? 'Now' : `Today at ${formatTime(reminder.getTime())}`}
+          </span>
+        </div>
+        <div className="flex flex-col">
           <p className="text-[19px] leading-6 font-semibold tracking-[-0.01em]">
-            Ready when you are
+            {isDue ? 'Ready when you are' : 'Your movement check-in'}
           </p>
-          <p className="truncate text-[15px] leading-5 text-white/60">
-            Start with {exercise.name}
+          <p className="text-[15px] leading-5 text-white/60">
+            3 minutes, no equipment
           </p>
         </div>
-      </div>
-      <div className="flex h-7 items-center justify-between gap-3 text-[13px] leading-4 text-white/55">
-        <span className="truncate">
-          {isDue ? 'Now' : `Today at ${formatTime(reminder.getTime())}`} · 3 min
-        </span>
-        <span className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-[13px] leading-4 font-semibold text-black">
+        <span className="self-start rounded-full bg-white px-3.5 py-1.5 text-[13px] leading-4 font-semibold text-black">
           Start
         </span>
       </div>
@@ -226,12 +192,10 @@ function useSimulatedNow({ from, startedAt }: Activity) {
 // member a moment later. Tapping the activity or swiping up opens Sword
 export function LockScreen({
   activity,
-  image,
   onDue,
   onOpen,
 }: {
   activity: Activity;
-  image: ExerciseImage;
   onDue: (isDue: boolean) => void;
   onOpen: () => void;
 }) {
@@ -319,7 +283,6 @@ export function LockScreen({
           <LiveActivity
             reminder={activity.reminder}
             isDue={isDue}
-            image={image}
             onOpen={handleOpen}
           />
           <AnimatePresence>
