@@ -6,8 +6,28 @@ import { Camera, Flashlight, Lock, LockOpen } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
+import quadStretch from './assets/activity-quad-stretch.png';
+import standingMarch from './assets/activity-standing-march.png';
+
 const ease = [0.22, 1, 0.36, 1] as const;
 const spring = { type: 'spring', stiffness: 360, damping: 30 } as const;
+
+// Tunable from the controls sidebar: which exercise the card shows and how
+// the cutout sits inside its tile
+export interface ExerciseImage {
+  exercise: 'Quad stretch' | 'Standing march';
+  size: number;
+  zoom: number;
+  x: number;
+  y: number;
+  radius: number;
+  hasTile: boolean;
+}
+
+const exercises = {
+  'Quad stretch': { src: quadStretch.src, name: 'a quad stretch' },
+  'Standing march': { src: standingMarch.src, name: 'a standing march' },
+};
 
 export const activityWindow = 10 * 60_000;
 
@@ -30,50 +50,11 @@ const wallpaper = [
   '#06070d',
 ].join(', ');
 
-function formatTimer(milliseconds: number) {
-  const seconds = Math.ceil(milliseconds / 1000);
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-}
-
 function formatTime(time: number) {
   return new Date(time).toLocaleTimeString('en-US', {
     hour: 'numeric',
     minute: '2-digit',
   });
-}
-
-// Digits roll like SwiftUI's numericText transition: counting down, the new
-// digit drops in from above. Keyed from the right so seconds stay in place
-function RollingText({
-  value,
-  className,
-}: {
-  value: string;
-  className?: string;
-}) {
-  return (
-    <span aria-label={value} className={cn('inline-flex', className)}>
-      {value.split('').map((char, index) => (
-        <span
-          key={value.length - index}
-          aria-hidden
-          className="relative inline-flex overflow-hidden"
-        >
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
-              key={char}
-              initial={{ y: '-70%', opacity: 0, filter: 'blur(3px)' }}
-              animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
-              exit={{ y: '70%', opacity: 0, filter: 'blur(3px)' }}
-              transition={{ duration: 0.45, ease }}
-            >
-              {char}
-            </motion.span>
-          </AnimatePresence>
-        </span>
-      ))}
-    </span>
-  );
 }
 
 function AppIcon() {
@@ -86,16 +67,16 @@ function AppIcon() {
 
 function LiveActivity({
   reminder,
-  remaining,
+  isDue,
+  image,
   onOpen,
 }: {
   reminder: Date;
-  remaining: number;
+  isDue: boolean;
+  image: ExerciseImage;
   onOpen: () => void;
 }) {
-  const isDue = remaining <= 0;
-  const progress = Math.min(1, Math.max(0, 1 - remaining / activityWindow));
-
+  const exercise = exercises[image.exercise];
   return (
     <motion.button
       layout
@@ -106,84 +87,43 @@ function LiveActivity({
       transition={{ ...spring, delay: 1.3 }}
       className="relative flex w-full cursor-pointer flex-col gap-3 overflow-hidden rounded-[24px] bg-[#101018]/75 p-4 text-left text-white shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.14)] backdrop-blur-2xl backdrop-saturate-150"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col">
-          <p className="text-[15px] leading-5 text-white/60">
-            {isDue ? 'Your movement assessment' : 'Movement assessment in'}
-          </p>
-          <AnimatePresence mode="popLayout" initial={false}>
-            {isDue ? (
-              <motion.p
-                key="due"
-                initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 0.5, ease }}
-                className="text-[30px] leading-[42px] font-semibold tracking-[-0.02em]"
-              >
-                It’s time to move
-              </motion.p>
-            ) : (
-              <motion.span
-                key="timer"
-                exit={{ opacity: 0, y: -12, filter: 'blur(4px)' }}
-                transition={{ duration: 0.3 }}
-              >
-                <RollingText
-                  value={formatTimer(remaining)}
-                  className="text-[38px] leading-[42px] font-semibold tracking-[-0.02em] tabular-nums"
-                />
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </div>
-        <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-white/[0.08]">
-          {isDue && (
-            <motion.span
-              initial={{ opacity: 0.6, scale: 1 }}
-              animate={{ opacity: 0, scale: 1.7 }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }}
-              className="absolute inset-0 rounded-full bg-[#F05863]/50"
-            />
+      <div className="flex items-center gap-3.5">
+        <span
+          className={cn(
+            'relative shrink-0 overflow-hidden',
+            image.hasTile && 'bg-white/[0.12]',
           )}
-          <SwordLogo viewBox="0 3 34 61" className="relative h-[26px] w-auto" />
-        </span>
-      </div>
-      <div className="relative h-1.5 rounded-full bg-white/15">
-        <div
-          className="absolute inset-0 origin-left rounded-full bg-linear-to-r from-[#3192D0] via-[#6966AC] to-[#F05863] transition-transform duration-500 ease-linear"
-          style={{ transform: `scaleX(${progress})` }}
-        />
-        <div
-          className="absolute inset-0 transition-transform duration-500 ease-linear"
-          style={{ transform: `translateX(${progress * 100}%)` }}
+          style={{
+            width: image.size,
+            height: image.size,
+            borderRadius: image.radius,
+          }}
         >
-          <motion.span
-            animate={isDue ? { scale: [1, 1.35, 1] } : { scale: 1 }}
-            transition={
-              isDue ? { duration: 1.6, repeat: Infinity, ease: 'easeOut' } : {}
-            }
-            className="absolute top-1/2 left-0 size-2.5 -translate-1/2 rounded-full bg-white shadow-[0_0_10px_2px_rgb(240_88_99/0.7)]"
+          <img
+            src={exercise.src}
+            alt=""
+            className="absolute inset-0 size-full object-contain"
+            style={{
+              transform: `translate(${image.x}%, ${image.y}%) scale(${image.zoom / 100})`,
+            }}
           />
+        </span>
+        <div className="flex min-w-0 flex-col">
+          <p className="text-[19px] leading-6 font-semibold tracking-[-0.01em]">
+            Ready when you are
+          </p>
+          <p className="truncate text-[15px] leading-5 text-white/60">
+            Start with {exercise.name}
+          </p>
         </div>
       </div>
       <div className="flex h-7 items-center justify-between gap-3 text-[13px] leading-4 text-white/55">
         <span className="truncate">
-          {isDue
-            ? '3 min · No equipment needed'
-            : `Today at ${formatTime(reminder.getTime())} · 3 min · No equipment`}
+          {isDue ? 'Now' : `Today at ${formatTime(reminder.getTime())}`} · 3 min
         </span>
-        <AnimatePresence initial={false}>
-          {isDue && (
-            <motion.span
-              initial={{ opacity: 0, scale: 0.7 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={spring}
-              className="rounded-full bg-white px-3.5 py-1.5 text-[13px] leading-4 font-semibold text-black"
-            >
-              Start
-            </motion.span>
-          )}
-        </AnimatePresence>
+        <span className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-[13px] leading-4 font-semibold text-black">
+          Start
+        </span>
       </div>
     </motion.button>
   );
@@ -286,10 +226,12 @@ function useSimulatedNow({ from, startedAt }: Activity) {
 // member a moment later. Tapping the activity or swiping up opens Sword
 export function LockScreen({
   activity,
+  image,
   onDue,
   onOpen,
 }: {
   activity: Activity;
+  image: ExerciseImage;
   onDue: (isDue: boolean) => void;
   onOpen: () => void;
 }) {
@@ -376,7 +318,8 @@ export function LockScreen({
         <div className="mt-auto flex flex-col gap-2 px-2 pb-5">
           <LiveActivity
             reminder={activity.reminder}
-            remaining={remaining}
+            isDue={isDue}
+            image={image}
             onOpen={handleOpen}
           />
           <AnimatePresence>
