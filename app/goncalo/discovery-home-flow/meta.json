@@ -2,8 +2,5 @@
   "title": "Discovery Home Flow",
   "description": "The A/B/C test for members who don't start the movement assessment right away: no exit, an ✕ that offers an educational video, or a reminder, with Discovery Home holding them until they finish it.",
   "product": "thrive",
-  "created": "2026-12-04",
-  "collaborators": [
-    "francisca"
-  ]
+  "created": "2026-12-04"
 }
