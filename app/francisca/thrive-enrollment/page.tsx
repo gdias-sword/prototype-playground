@@ -1,6 +1,13 @@
 'use client';
 
 import { CelebrationMark } from './summary/celebration';
+import {
+  CoachLanding,
+  ProofLanding,
+  SplitLanding,
+  type Landing,
+} from './landing';
+import { VariantSidebar } from '@/components/variant-sidebar';
 import { IconChevronRight } from '@/design/icons/chevron-right';
 import meshGradient from '@/design/assets/gradients/thrive-mesh-gradient.webp';
 import backPhoto from '@/design/assets/conditions/back.webp';
@@ -323,6 +330,43 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
 const JUMP_ORDER = JUMP_GROUPS.flatMap(([, items]) => items.map(([id]) => id));
 
 export default function ThriveEnrollment() {
+  return (
+    <VariantSidebar
+      title="Thrive Enrollment"
+      author="Francisca"
+      groups={[
+        {
+          param: 'variant',
+          title: 'First screen',
+          options: [
+            { id: 'cards', label: 'Current · Photo cards' },
+            {
+              id: 'proof',
+              label: 'Promise first',
+              hint: 'Hero photo and benefits, gender as buttons',
+            },
+            {
+              id: 'coach',
+              label: 'A person asks',
+              hint: 'A physical therapist asks and says why',
+            },
+            {
+              id: 'split',
+              label: 'Photo is the screen',
+              hint: 'Two full-height halves',
+            },
+          ],
+        },
+      ]}
+    >
+      {({ variant }) => (
+        <Enrollment key={variant} landing={variant as Landing} />
+      )}
+    </VariantSidebar>
+  );
+}
+
+function Enrollment({ landing }: { landing: Landing }) {
   const [current, setCurrent] = useState('gender');
   const [history, setHistory] = useState<string[]>([]);
   const [answers, setAnswers] = useState<Answers>({});
@@ -866,6 +910,10 @@ export default function ThriveEnrollment() {
       break;
     }
     case 'gender': {
+      const pick = (id: string) => answer('gender', id);
+      if (landing === 'proof') screen = <ProofLanding onSelect={pick} />;
+      if (landing === 'coach') screen = <CoachLanding onSelect={pick} />;
+      if (landing === 'split') screen = <SplitLanding onSelect={pick} />;
       title = 'Physical therapy from home';
       description = 'Choose your gender to start';
       content = (
@@ -2510,7 +2558,7 @@ export default function ThriveEnrollment() {
     <MotionConfig reducedMotion="user">
       {/* Phones: no double-tap zoom, and 16px fields so iOS doesn't zoom in on focus. */}
       <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh touch-manipulation flex-col overflow-hidden max-md:[&_input]:text-[16px] max-md:[&_select]:text-[16px] max-md:[&_textarea]:text-[16px]">
-        {current === 'gender' && (
+        {current === 'gender' && landing !== 'split' && (
           <img
             alt=""
             src={assetSrc(meshGradient)}
