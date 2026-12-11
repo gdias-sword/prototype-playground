@@ -133,7 +133,7 @@ export function PrototypeToolbar({
               layout: { duration: instant ? 0 : 0.4, ease: EASE },
             }}
             style={{ originX: 0.5, originY: 1 }}
-            className="border-border-neutral-subtle bg-background-neutral-default relative overflow-hidden rounded-full border shadow-lg"
+            className="border-border-neutral-subtle bg-background-neutral-default relative overflow-hidden rounded-2xl border shadow-lg"
             role={isHidden ? undefined : 'toolbar'}
             aria-label={isHidden ? undefined : 'Prototype tools'}
           >
@@ -180,7 +180,7 @@ export function PrototypeToolbar({
                     <MessageSquare className="size-4" />
                     {comments.availability === 'ready' &&
                     comments.openCount > 0 ? (
-                      <span className="bg-background-brand-default text-body-small-strong text-foreground-neutral-inverse absolute -top-1 -right-1 flex min-w-4 items-center justify-center rounded-full px-1">
+                      <span className="text-body-small-strong bg-background-neutral-inverse text-foreground-neutral-inverse absolute -top-1 -right-1 flex min-w-4 items-center justify-center rounded-full px-1">
                         {comments.openCount > 99 ? '99+' : comments.openCount}
                       </span>
                     ) : null}
@@ -229,7 +229,7 @@ function ToolbarButton({
       className={cn(
         'text-foreground-neutral-faded hover:bg-background-neutral-subtle hover:text-foreground-neutral-default relative flex size-9 cursor-pointer items-center justify-center rounded-xl transition-colors disabled:cursor-default disabled:opacity-40',
         pressed &&
-          'bg-background-brand-default text-foreground-neutral-inverse hover:bg-background-brand-strong hover:text-foreground-neutral-inverse',
+          'bg-background-neutral-inverse text-foreground-neutral-inverse hover:bg-background-neutral-inverse/90 hover:text-foreground-neutral-inverse',
       )}
       aria-pressed={pressed}
       aria-keyshortcuts={shortcut}
