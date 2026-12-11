@@ -1299,7 +1299,7 @@ const SKIES: Record<string, { sky: string; icon: string; hint: string }> = {
 };
 
 // Each goal gets its own colored scene, so the grid reads at a glance.
-const GOAL_SCENES: Record<string, { sky: string; icon: string; hint: string }> =
+export const GOAL_SCENES: Record<string, { sky: string; icon: string; hint: string }> =
   {
     hiking: {
       sky: 'from-teal-200 via-teal-100 to-blue-50',
