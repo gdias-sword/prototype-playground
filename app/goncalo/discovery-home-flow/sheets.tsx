@@ -4,7 +4,6 @@ import { Button } from '@/design/components/button';
 import {
   Drawer,
   DrawerDescription,
-  DrawerSwipeHandle,
   DrawerTitle,
 } from '@/design/components/drawer';
 import { StatusBar } from '@/app/goncalo/discovery-home/parts';
@@ -87,7 +86,7 @@ function OfferActions({
   );
 }
 
-function OfferPhoto({ children }: { children?: ReactNode }) {
+function OfferPhoto() {
   return (
     <div className="relative shrink-0 p-1">
       <img
@@ -96,7 +95,6 @@ function OfferPhoto({ children }: { children?: ReactNode }) {
         draggable={false}
         className="aspect-367/206 w-full rounded-[20px] object-cover object-[center_23%]"
       />
-      {children}
     </div>
   );
 }
@@ -121,11 +119,8 @@ export function VideoOfferSheet({
       showSwipeHandle={false}
     >
       <FramedDrawerContent container={container}>
-        {/* Inset 4px all round, so its radius is the sheet's 24px minus 4px.
-            The grabber floats on the photo */}
-        <OfferPhoto>
-          <DrawerSwipeHandle className="absolute inset-x-0 top-1 h-4 after:bg-white/80" />
-        </OfferPhoto>
+        {/* Inset 4px all round, so its radius is the sheet's 24px minus 4px */}
+        <OfferPhoto />
         <div className="flex flex-col gap-2 px-6 pt-6">
           <DrawerTitle className="text-[24px] leading-[30px] font-semibold">
             {offer.title}
