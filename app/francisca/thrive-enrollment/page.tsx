@@ -40,7 +40,6 @@ import {
 } from '@/design/components/drawer';
 import { cn } from '@/design/utils';
 import {
-  Activity,
   Ban,
   Check,
   SlidersHorizontal,
@@ -48,7 +47,6 @@ import {
   CalendarDays,
   Mail,
   Video,
-  House,
   Menu,
   MessageCircle,
   Package,
@@ -94,7 +92,6 @@ import {
   Chip,
   Consent,
   Eyebrow,
-  FeatureList,
   Footer,
   Hero,
   IconBadge,
@@ -980,32 +977,38 @@ function Enrollment({ landing }: { landing: Landing }) {
           className="bg-background-neutral-faded aspect-video w-full rounded-3xl object-cover lg:mx-auto lg:aspect-4/3 lg:w-[85%]"
         />
       );
-      title =
-        answers.digitalPT === 'yes' ||
-        ((answers.tried as string[] | undefined) ?? []).includes('digital')
-          ? 'Sword takes digital physical therapy further'
-          : 'Physical therapy that fits your life';
-      content = (
-        <FeatureList
-          items={[
-            {
-              icon: Stethoscope,
-              head: 'Prescribed by a licensed physical therapist',
-              body: 'Who stays with you through the whole program.',
-            },
-            {
-              icon: House,
-              head: '10 to 15 minute sessions',
-              body: 'Do your sessions anytime, anywhere.',
-            },
-            {
-              icon: Activity,
-              head: 'Feedback on every move',
-              body: 'We follow your movement and help you adjust as you go.',
-            },
-          ]}
-        />
-      );
+      // Speaks to the person, not about Sword: one bold benefit, tuned to their answer.
+      if (answers.digitalPT === 'yes') {
+        title = 'You’re already one step ahead';
+        description = (
+          <>
+            You know how it works. This time,{' '}
+            <strong className="font-semibold">
+              a physical therapist builds every session around you
+            </strong>
+            , and you get feedback on every move so you’re never guessing.
+          </>
+        );
+      } else if (answers.digitalPT === 'unsure') {
+        title = 'Think of it as physical therapy, at home';
+        description = (
+          <>
+            You follow short exercises on your phone and{' '}
+            <strong className="font-semibold">we guide every move</strong>, so
+            you know you’re doing it right. Your physical therapist plans the
+            rest.
+          </>
+        );
+      } else {
+        title = 'You can do this from your living room';
+        description = (
+          <>
+            Short sessions that{' '}
+            <strong className="font-semibold">fit around your day</strong>, at
+            your own pace. No waiting rooms, no commute, no special equipment.
+          </>
+        );
+      }
       break;
     case 'reason': {
       title = 'What brought you here?';
