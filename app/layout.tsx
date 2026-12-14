@@ -2,6 +2,7 @@ import '@/design/globals.css';
 import type { Metadata } from 'next';
 import { Figtree, Lora } from 'next/font/google';
 import { headers } from 'next/headers';
+import Scootch from 'scootch';
 
 import { CommentLayer } from '@/components/comments/comment-layer';
 import { readPlaygroundUsername } from '@/playground/identity';
@@ -35,6 +36,7 @@ export default async function RootLayout({
       >
         {children}
         <CommentLayer username={readPlaygroundUsername()} />
+        <Scootch />
       </body>
     </html>
   );
