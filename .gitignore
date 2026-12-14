@@ -43,5 +43,8 @@ next-env.d.ts
 # local profile
 .playground
 
+# scootch
+.notes/
+
 # claude
 .claude/settings.local.json
