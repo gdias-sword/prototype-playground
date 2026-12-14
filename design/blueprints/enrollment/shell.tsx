@@ -10,6 +10,8 @@ import { ArrowLeft, Menu } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 
+export const EASE = [0.2, 0.8, 0, 1] as const;
+
 function rise(delay: number) {
   return {
     initial: { opacity: 0, y: 40 },
