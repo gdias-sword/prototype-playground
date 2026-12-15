@@ -6,25 +6,13 @@ import {
   WHEN_PAIN,
   WHEN_SURGERY,
 } from '@/app/francisca/thrive-enrollment/content';
-import { HikingBoot } from './hiking-boot';
 
 // Every answer that changes the results screen, with the options enrollment
 // offers, so the controls can reach any screen a member could see.
-const WRITTEN_GOALS: Record<string, string> = {
-  'Something else (short)': 'Dancing again',
-  'Something else (long)':
-    'Getting through a whole afternoon with my grandchildren without having to stop and sit down',
-};
-
 export const OPTIONS = {
   reason: Object.values(REASONS).map(({ short }) => short),
   area: AREAS.map(({ label }) => label),
-  goal: [
-    ...Object.entries(WANT_BACK)
-      .filter(([id]) => id !== 'other')
-      .map(([, { label }]) => label),
-    ...Object.keys(WRITTEN_GOALS),
-  ],
+  goal: Object.values(WANT_BACK).map(({ label }) => label),
   // Surgery has its own time ranges, so this picks a position in either list.
   started: ['Most recent', 'Recent', 'A while ago', 'Longest ago'],
   first: ['Option 1', 'Option 2', 'Option 3', 'Option 4', 'Option 5'],
@@ -91,13 +79,9 @@ export function resultsFor(answers: Answers) {
   const area = AREAS.find(({ label }) => label === answers.area)!;
   // Enrollment also asks which part of the back; this screen assumes the lower.
   const areaName = area.id === 'back' ? 'lower back' : area.name;
-  const written = WRITTEN_GOALS[answers.goal];
-  const goalId = written
-    ? 'other'
-    : Object.keys(WANT_BACK).find(
-        (id) => WANT_BACK[id].label === answers.goal,
-      )!;
-  const goal = WANT_BACK[goalId];
+  const goal = Object.values(WANT_BACK).find(
+    ({ label }) => label === answers.goal,
+  )!;
 
   // Only members here to get stronger are asked whether they have pain at all.
   const pain =
@@ -109,11 +93,10 @@ export function resultsFor(answers: Answers) {
       ? []
       : [{ option: answers.second, score: answers.secondScore }]),
   ]
-    .map(({ option, score }) => ({
-      label: activityAt(area.id, option).label,
-      score,
-      word: botherWord(score),
-    }))
+    .map(({ option, score }) => {
+      const { label, icon } = activityAt(area.id, option);
+      return { label, icon, score, word: botherWord(score) };
+    })
     .sort((a, b) => b.score - a.score);
 
   return {
@@ -131,13 +114,13 @@ export function resultsFor(answers: Answers) {
       painWord: painWord(answers.pain),
       struggles,
     },
-    goal: written ?? goal.headline,
-    goalIcon: goalId === 'hiking' ? HikingBoot : goal.icon,
-    take: [
-      opening(reason, areaName),
-      start(reason, lower(struggles[0].label), pain),
-      `Then we’ll build the strength you need to ${goal.plan}.`,
-    ].join(' '),
+    take: {
+      headline: opening(reason, areaName),
+      body: [
+        start(reason, lower(struggles[0].label), pain),
+        `Then we’ll build the strength you need to ${goal.plan}.`,
+      ].join(' '),
+    },
   };
 }
 

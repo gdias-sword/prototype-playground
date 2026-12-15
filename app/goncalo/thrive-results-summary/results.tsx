@@ -1,6 +1,6 @@
 'use client';
 
-import { VariantSwitcher } from '@/components/variant-switcher';
+import { IconBadge } from '@/app/francisca/thrive-enrollment/parts';
 import gradient from '@/design/assets/gradients/thrive-mesh-gradient.webp';
 import therapist from '@/design/assets/specialists/julie-scott.webp';
 import {
@@ -22,126 +22,77 @@ interface Condition {
   pain?: number;
   painWord: string;
   /** What bothers them, hardest first. */
-  struggles: { label: string; score: number; word: string }[];
+  struggles: {
+    label: string;
+    icon?: LucideIcon;
+    score: number;
+    word: string;
+  }[];
+}
+
+interface Take {
+  headline: string;
+  body: string;
 }
 
 interface ResultsProps {
   condition: Condition;
-  take: string;
-  goal: string;
-  goalIcon: LucideIcon;
+  take: Take;
 }
 
-// A: one path, from where they are, through our take, to the goal.
-// B: today only, with room to show how much each activity bothers them.
-export function Results({ condition, take, goal, goalIcon }: ResultsProps) {
+// Their answers sit on a plain card so they're easy to read. The gradient
+// belongs to our take, which holds the card, so the two read as one thought.
+export function Results({ condition, take }: ResultsProps) {
   return (
-    <VariantSwitcher
-      className="bottom-28 lg:bottom-8 lg:left-8 lg:translate-x-0"
-      variants={[
-        { id: 'A', label: 'Today to goal' },
-        { id: 'B', label: 'Today only' },
-      ]}
+    <Container
+      className="gap-6 pt-4 lg:gap-8 lg:pt-6"
+      header={
+        <div className="flex flex-col gap-2">
+          <p className="text-body-medium-subtle text-foreground-neutral-faded">
+            Your results
+          </p>
+          <SubHeader title="Here’s where you are today" />
+        </div>
+      }
     >
-      {(variant) => (
-        <Container
-          key={variant}
-          className="gap-6 pt-6 lg:gap-8 lg:pt-8"
-          header={
-            <div className="flex flex-col gap-3">
-              <p className="text-body-medium-subtle">Your results</p>
-              <SubHeader
-                title={
-                  variant === 'A'
-                    ? 'Here’s where you are, and where you’re going'
-                    : 'Here’s where you are today'
-                }
-              />
-            </div>
-          }
-        >
-          {variant === 'A' ? (
-            <Path
-              condition={condition}
-              take={take}
-              goal={goal}
-              goalIcon={goalIcon}
-            />
-          ) : (
-            <ConditionCard {...condition} isDetailed />
-          )}
-        </Container>
-      )}
-    </VariantSwitcher>
+      <div className="relative isolate overflow-hidden rounded-[28px] bg-(--color-blue-50) p-1.5">
+        <img
+          alt=""
+          src={gradient.src}
+          className="absolute -bottom-52 -left-20 -z-10 w-[820px] max-w-none opacity-60 lg:-bottom-64 lg:left-16 lg:w-[1000px]"
+        />
+        <ConditionCard {...condition} />
+        <OurTake {...take} />
+      </div>
+    </Container>
   );
 }
 
-function Path({ condition, take, goal, goalIcon: GoalIcon }: ResultsProps) {
+function OurTake({ headline, body }: Take) {
   return (
-    <div className="flex flex-col">
-      <div className="relative flex flex-col">
-        <span
-          aria-hidden
-          className="absolute top-10 -left-14 z-10 size-4 -translate-x-1/2 rounded-full bg-(--color-gray-300) max-lg:hidden"
+    <motion.section
+      className="flex flex-col gap-4 px-4 pt-6 pb-5 lg:px-6 lg:pt-7 lg:pb-7"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 1.4, duration: 0.8, ease: EASE }}
+    >
+      <div className="flex items-center gap-3">
+        <img
+          alt=""
+          src={therapist.src}
+          className="bg-background-brand-faded size-10 shrink-0 rounded-full object-cover ring-2 ring-white"
         />
-        <motion.span
-          aria-hidden
-          className="absolute top-16 -bottom-3 -left-14 w-0.5 origin-top -translate-x-1/2 rounded-full bg-linear-to-b from-(--color-gray-300) to-(--color-blue-400) max-lg:hidden"
-          initial={{ scaleY: 0 }}
-          animate={{ scaleY: 1 }}
-          transition={{ delay: 0.8, duration: 1.4, ease: EASE }}
-        />
-
-        <ConditionCard {...condition} />
-
-        <section className="flex items-start gap-4 px-5 py-8 lg:px-6 lg:py-10">
-          <img
-            alt=""
-            src={therapist.src}
-            className="bg-background-brand-faded size-12 shrink-0 rounded-full object-cover"
-          />
-          <div className="flex flex-col gap-1">
-            <h2 className="text-body-medium-strong">Our take</h2>
-            <p className="text-body-large-default text-foreground-neutral-subtle">
-              {take}
-            </p>
-          </div>
-        </section>
+        <h2 className="text-body-medium-strong">Our take</h2>
       </div>
-
-      <section className="relative">
-        <motion.span
-          aria-hidden
-          className="bg-background-neutral-default text-foreground-brand-default absolute top-5 -left-20 z-10 flex size-12 items-center justify-center rounded-full shadow-[0_2px_12px_rgba(31,34,44,0.1)] max-lg:hidden"
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 1.7, duration: 0.5, ease: EASE }}
-        >
-          <GoalIcon className="size-6" strokeWidth={1.5} />
-        </motion.span>
-        <div className="bg-background-neutral-default border-border-neutral-subtle relative isolate flex min-h-52 items-start justify-between gap-4 overflow-hidden rounded-3xl border p-5 lg:min-h-60 lg:p-6">
-          <img
-            alt=""
-            src={gradient.src}
-            className="absolute -right-40 -bottom-72 -z-10 w-[640px] max-w-none lg:-right-36 lg:-bottom-80 lg:w-[760px]"
-          />
-          <div className="flex max-w-md min-w-0 flex-col gap-1">
-            <span className="text-body-medium-default text-foreground-neutral-subtle">
-              Your goal
-            </span>
-            <h2 className="font-serif text-[32px] leading-10 tracking-[-0.4px] wrap-break-word lg:text-[40px] lg:leading-12">
-              {goal}
-            </h2>
-          </div>
-          <span
-            aria-hidden
-            className="bg-background-neutral-default text-foreground-brand-default flex size-12 shrink-0 items-center justify-center rounded-full shadow-[0_2px_12px_rgba(31,34,44,0.1)] lg:hidden"
-          >
-            <GoalIcon className="size-6" strokeWidth={1.5} />
-          </span>
-        </div>
-      </section>
-    </div>
+      <div className="flex flex-col gap-2">
+        <p className="font-serif text-[20px] leading-7 tracking-[-0.2px] text-pretty lg:text-[22px] lg:leading-8">
+          {headline}
+        </p>
+        <p className="text-body-large-default text-foreground-neutral-subtle text-pretty">
+          {body}
+        </p>
+      </div>
+    </motion.section>
   );
 }
 
@@ -153,76 +104,42 @@ function ConditionCard({
   pain,
   painWord,
   struggles,
-  isDetailed = false,
-}: Condition & { isDetailed?: boolean }) {
+}: Condition) {
   return (
-    <section className="relative isolate flex flex-col gap-6 overflow-hidden rounded-3xl bg-(--color-blue-50) p-5 lg:p-6">
-      <img
-        alt=""
-        src={gradient.src}
-        className="absolute -right-32 -bottom-64 -z-10 w-[760px] max-w-none opacity-70 mix-blend-multiply"
-      />
-      <div className="absolute top-0 right-0 -z-10 size-32 overflow-hidden rounded-bl-3xl lg:size-36">
+    <section className="bg-background-neutral-default flex flex-col gap-6 rounded-[22px] p-4 shadow-[0_1px_2px_rgba(31,34,44,0.04),0_8px_24px_rgba(31,34,44,0.04)] lg:gap-7 lg:p-6">
+      <div className="flex items-center gap-4">
         <img
           alt=""
           src={assetSrc(photo)}
-          className="size-full scale-120 object-cover"
+          className="bg-background-neutral-faded size-16 shrink-0 rounded-2xl object-cover"
         />
-      </div>
-      <div className="flex min-h-28 flex-col gap-1 pr-32 lg:min-h-30 lg:pr-36">
-        <span className="text-body-medium-default text-foreground-neutral-subtle">
-          Your condition
-        </span>
-        <h2 className="font-serif text-[28px] leading-9 tracking-[-0.4px]">
-          {area}
-        </h2>
+        <div className="flex min-w-0 flex-col">
+          <span className="text-body-medium-default text-foreground-neutral-faded">
+            Your condition
+          </span>
+          <h2 className="font-serif text-[24px] leading-8 tracking-[-0.3px]">
+            {area}
+          </h2>
+        </div>
       </div>
       {when && <Stages when={when} isSurgery={isSurgery} />}
-      {pain !== undefined && (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="text-body-medium-default">Pain level</span>
-            <span className="text-body-medium-strong">
-              {pain}/10 · {painWord}
-            </span>
-          </div>
-          <ScoreBar label="Pain level" score={pain} />
-        </div>
-      )}
-      {struggles.length > 0 &&
-        (isDetailed ? (
-          <div className="flex flex-col gap-4 border-t border-(--color-blue-200) pt-6">
-            <h3 className="text-body-medium-strong">Hardest right now</h3>
-            {struggles.map(({ label, score, word }) => (
-              <div key={label} className="flex flex-col gap-2">
-                <div className="flex items-baseline justify-between gap-4">
-                  <span className="text-body-medium-default">{label}</span>
-                  <span className="text-body-medium-strong">
-                    {score}/10 · {word}
-                  </span>
-                </div>
-                <ScoreBar label={label} score={score} />
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3">
-            <h3 className="text-body-medium-default">Hardest right now</h3>
-            <ul className="flex flex-wrap gap-2">
-              {struggles.map(({ label, score }) => (
-                <li
-                  key={label}
-                  className="text-body-medium-default flex items-center gap-3 rounded-full bg-white/60 py-1 pr-1 pl-4"
-                >
-                  {label}
-                  <span className="text-body-medium-strong bg-background-neutral-default rounded-full px-3 py-1 tabular-nums">
-                    {score}/10
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+      {pain !== undefined && <PainLevel score={pain} word={painWord} />}
+      <div className="border-border-neutral-subtle flex flex-col gap-4 border-t pt-5 lg:pt-6">
+        <h3 className="text-body-medium-strong">Hardest right now</h3>
+        <ul className="grid gap-4 lg:grid-cols-2">
+          {struggles.map(({ label, icon, score, word }) => (
+            <li key={label} className="flex items-center gap-3">
+              {icon && <IconBadge icon={icon} size="small" />}
+              <span className="flex min-w-0 flex-col">
+                <span className="text-body-medium-strong">{label}</span>
+                <span className="text-body-medium-default text-foreground-neutral-faded tabular-nums">
+                  {word} · {score}/10
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -241,78 +158,79 @@ const SPANS: Record<string, [number, number]> = {
 };
 
 const STAGES = [
-  {
-    label: 'Early',
-    note: 'Up to 6 weeks',
-    start: 0,
-    end: 1.4,
-    color: 'bg-(--color-blue-200)',
-  },
-  {
-    label: 'Recovering',
-    note: '6 weeks to 3 months',
-    start: 1.4,
-    end: 3,
-    color: 'bg-(--color-blue-300)',
-  },
+  { label: 'Early', note: 'Up to 6 weeks', start: 0, end: 1.4 },
+  { label: 'Recovering', note: '6 weeks to 3 months', start: 1.4, end: 3 },
   {
     label: 'Long-lasting',
     surgeryLabel: 'Rebuilding',
     note: 'After 3 months',
     start: 3,
     end: 5,
-    color: 'bg-(--color-blue-400)',
   },
 ];
 
 function Stages({ when, isSurgery }: { when: string; isSurgery: boolean }) {
   const [from, to] = SPANS[when];
+  const middle = (from + to) / 2;
   return (
-    <div className="bg-background-neutral-default flex flex-col rounded-2xl p-4">
+    <div className="flex flex-col">
       <motion.div
-        className="relative h-11"
+        aria-hidden
+        className="relative h-9"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.2, duration: 0.5, ease: EASE }}
       >
         <span
           className="bg-background-brand-default text-foreground-neutral-inverse text-body-small-strong absolute top-0 -translate-x-1/2 rounded-full px-3 py-1 whitespace-nowrap"
-          style={{
-            left: `clamp(42px, ${(from + to) * 10}%, calc(100% - 42px))`,
-          }}
+          style={{ left: `clamp(42px, ${middle * 20}%, calc(100% - 42px))` }}
         >
           You’re here
         </span>
         <span
-          aria-hidden
-          className="border-background-brand-default absolute bottom-1.5 h-2 rounded-t-md border-2 border-b-0"
-          style={{ left: `${from * 20}%`, width: `${(to - from) * 20}%` }}
+          className="bg-background-brand-default absolute top-5 size-2 -translate-x-1/2 rotate-45 rounded-[2px]"
+          style={{ left: `clamp(20px, ${middle * 20}%, calc(100% - 20px))` }}
         />
       </motion.div>
-      <ol className="flex gap-0.5">
-        {STAGES.map(
-          ({ label, surgeryLabel, note, start, end, color }, index) => (
+      <ol className="flex gap-1">
+        {STAGES.map(({ label, surgeryLabel, note, start, end }) => {
+          const isCurrent = middle >= start && middle < end;
+          // The part of this stage their answer covers, which may be none.
+          const left = Math.max(from, start);
+          const width = Math.max(Math.min(to, end) - left, 0);
+          const share = 100 / (end - start);
+          return (
             <li
               key={label}
-              className="group flex min-w-0 flex-col gap-2"
+              aria-current={isCurrent ? 'step' : undefined}
+              className="flex min-w-0 flex-col gap-2.5"
               style={{ flex: end - start }}
             >
-              <motion.span
+              <span
                 aria-hidden
-                className={cn(
-                  'h-4 origin-left group-first:rounded-l-full group-last:rounded-r-full',
-                  start < to ? color : 'bg-(--color-gray-200)',
+                className="relative h-2 overflow-hidden rounded-full bg-(--color-blue-100)"
+              >
+                {width > 0 && (
+                  <motion.span
+                    className="bg-background-brand-default absolute inset-y-0 origin-left rounded-full"
+                    style={{
+                      left: `${(left - start) * share}%`,
+                      width: `${width * share}%`,
+                    }}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ delay: 0.8, duration: 0.8, ease: EASE }}
+                  />
                 )}
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{
-                  delay: 0.7 + index * 0.15,
-                  duration: 0.5,
-                  ease: EASE,
-                }}
-              />
+              </span>
               <span className="flex flex-col pr-1">
-                <span className="text-body-small-strong">
+                <span
+                  className={cn(
+                    isCurrent
+                      ? 'text-body-small-strong'
+                      : 'text-body-small-subtle text-foreground-neutral-faded',
+                  )}
+                >
                   {(isSurgery && surgeryLabel) || label}
                 </span>
                 <span className="text-body-small-default text-foreground-neutral-faded">
@@ -320,48 +238,58 @@ function Stages({ when, isSurgery }: { when: string; isSurgery: boolean }) {
                 </span>
               </span>
             </li>
-          ),
-        )}
+          );
+        })}
       </ol>
     </div>
   );
 }
 
-function ScoreBar({ label, score }: { label: string; score: number }) {
-  const transition = { delay: 0.9, duration: 1.2, ease: EASE };
+// Steps rather than a track with a thumb, so it doesn't look draggable.
+function PainLevel({ score, word }: { score: number; word: string }) {
   return (
-    <div
-      role="meter"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={10}
-      aria-valuenow={score}
-      className="relative h-6"
-    >
-      <span className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-white/80" />
-      <motion.span
-        className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-linear-to-r from-(--color-blue-500) via-(--color-lilac-400) to-(--color-red-400)"
-        initial={{ clipPath: 'inset(0 100% 0 0 round 99px)' }}
-        animate={{ clipPath: `inset(0 ${100 - score * 10}% 0 0 round 99px)` }}
-        transition={transition}
-      />
-      <motion.span
-        className="absolute inset-0"
-        initial={{ x: '0%' }}
-        animate={{ x: `${score * 10}%` }}
-        transition={transition}
+    <div className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-4">
+        <h3 className="text-body-medium-strong">Pain level</h3>
+        <span className="text-body-medium-default text-foreground-neutral-faded tabular-nums">
+          <span className="text-body-medium-strong text-foreground-neutral-default">
+            {word}
+          </span>{' '}
+          · {score}/10
+        </span>
+      </div>
+      <div
+        role="meter"
+        aria-label="Pain level"
+        aria-valuemin={0}
+        aria-valuemax={10}
+        aria-valuenow={score}
+        aria-valuetext={`${score} out of 10, ${word}`}
+        className="flex gap-1"
       >
-        <span
-          className="bg-background-neutral-default absolute top-0 left-0 size-6 rounded-full border-3"
-          style={{
-            translate: `${score * -10}%`,
-            borderColor:
-              score < 5
-                ? `color-mix(in oklch, var(--color-blue-500), var(--color-lilac-400) ${score * 20}%)`
-                : `color-mix(in oklch, var(--color-lilac-400), var(--color-red-400) ${(score - 5) * 20}%)`,
-          }}
-        />
-      </motion.span>
+        {Array.from({ length: 10 }, (_, index) => (
+          <span
+            key={index}
+            className="relative h-2 flex-1 overflow-hidden rounded-full bg-(--color-gray-200)"
+          >
+            <motion.span
+              className="absolute inset-0 rounded-full"
+              style={{ backgroundColor: stepColor(index) }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: index < score ? 1 : 0 }}
+              transition={{ delay: 0.9 + index * 0.06, duration: 0.4 }}
+            />
+          </span>
+        ))}
+      </div>
     </div>
   );
+}
+
+/** Blue through lilac to red, along the ten steps. */
+function stepColor(index: number) {
+  const at = (index / 9) * 200;
+  return at <= 100
+    ? `color-mix(in oklch, var(--color-lilac-400) ${at}%, var(--color-blue-500))`
+    : `color-mix(in oklch, var(--color-red-500) ${at - 100}%, var(--color-lilac-400))`;
 }
