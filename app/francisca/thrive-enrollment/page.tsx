@@ -382,7 +382,33 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
     ],
   ],
 ];
+// Prototype-only: where each screen stands with the team.
+type ScreenStatus = 'dev' | 'specs' | 'cms' | 'out';
+const STATUS_TAGS: Record<ScreenStatus, [string, string]> = {
+  dev: ['Ready for dev', 'bg-green-100 text-green-900'],
+  specs: ['Specs not closed', 'bg-amber-100 text-amber-800'],
+  cms: ['CMS', 'bg-background-brand-faded text-foreground-brand-default'],
+  out: ['Out of scope', 'bg-background-neutral-subtle text-foreground-neutral-faded'],
+};
+const SCREEN_STATUS: Record<string, ScreenStatus> = {
+  ...Object.fromEntries(
+    ['gender', 'socialProof', 'digitalPT', 'digitalInfo', 'loader1', 'email', 'eligibility', 'covered', 'account'].map((id) => [id, 'dev' as const]),
+  ),
+  ...Object.fromEntries(
+    ['reason', 'reasonInfo', 'summary', 'projection'].map((id) => [id, 'specs' as const]),
+  ),
+  ...Object.fromEntries(
+    ['end', 'callBooked', 'stop'].map((id) => [id, 'out' as const]),
+  ),
+};
 const JUMP_ORDER = JUMP_GROUPS.flatMap(([, items]) => items.map(([id]) => id));
+// Everything from "What else to achieve?" to "Mindset" comes from the CMS.
+const CMS_RANGE = [JUMP_ORDER.indexOf('also'), JUMP_ORDER.indexOf('mindset')];
+function screenStatus(id: string): ScreenStatus | undefined {
+  const index = JUMP_ORDER.indexOf(id);
+  if (index >= CMS_RANGE[0] && index <= CMS_RANGE[1]) return 'cms';
+  return SCREEN_STATUS[id];
+}
 
 export default function ThriveEnrollment() {
   return <Enrollment />;
@@ -968,8 +994,8 @@ function Enrollment() {
                 image={item.image}
                 imageClassName={
                   item.id === 'female'
-                    ? 'origin-[50%_30%] scale-[1.55]'
-                    : 'object-top'
+                    ? 'origin-[49%_5%] scale-[1.35]'
+                    : 'origin-top scale-[1.08]'
                 }
                 onSelect={() => answer('gender', item.id)}
               />
@@ -2662,7 +2688,15 @@ function Enrollment() {
       <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh touch-manipulation flex-col overflow-hidden max-md:[&_input]:text-[16px] max-md:[&_select]:text-[16px] max-md:[&_textarea]:text-[16px]">
         <GradientBackground />
         {/* Figma web-header: back + logo left, progress centered, actions right. */}
-        <header className="relative z-20 flex w-full shrink-0 items-center justify-between gap-4 px-6 py-3 lg:px-16 lg:py-5">
+        {/* Desktop: clicking the navbar (outside its buttons) opens the page list. */}
+        <header
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest('button, a')) return;
+            if (window.matchMedia('(min-width: 960px)').matches)
+              setIsMenuOpen(true);
+          }}
+          className="relative z-20 flex w-full shrink-0 items-center justify-between gap-4 px-6 py-3 lg:cursor-pointer lg:px-16 lg:py-5"
+        >
           <div className="flex items-center gap-2">
             {canGoBack && <BackButton onClick={back} />}
             <SwordLogo
@@ -2718,7 +2752,7 @@ function Enrollment() {
             <Drawer open={isMenuOpen} onOpenChange={setIsMenuOpen}>
               <DrawerTrigger
                 aria-label="Jump to a screen"
-                className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full"
+                className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full lg:hidden"
               >
                 <Menu className="size-5" strokeWidth={1.5} />
               </DrawerTrigger>
@@ -2748,12 +2782,29 @@ function Enrollment() {
                                 : 'hover:bg-background-neutral-faded',
                             )}
                           >
-                            {label}
-                            {!menuFlow.includes(id) && (
-                              <span className="text-body-small-default text-foreground-neutral-faded">
-                                Not on this path
-                              </span>
-                            )}
+                            <span className="flex flex-col">
+                              {label}
+                              {!menuFlow.includes(id) && (
+                                <span className="text-body-small-default text-foreground-neutral-faded">
+                                  Not on this path
+                                </span>
+                              )}
+                            </span>
+                            {(() => {
+                              const status = screenStatus(id);
+                              if (!status) return null;
+                              const [tag, colors] = STATUS_TAGS[status];
+                              return (
+                                <span
+                                  className={cn(
+                                    'text-body-small-strong shrink-0 rounded-full px-2.5 py-0.5',
+                                    colors,
+                                  )}
+                                >
+                                  {tag}
+                                </span>
+                              );
+                            })()}
                           </button>
                         ))}
                       </div>
