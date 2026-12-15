@@ -6,7 +6,7 @@ import {
   WHEN_PAIN,
   WHEN_SURGERY,
 } from '@/app/francisca/thrive-enrollment/content';
-import { bandOf, levelOf } from './levels';
+import { HikingBoot } from './hiking-boot';
 
 // Every answer that changes the results screen, with the options enrollment
 // offers, so the controls can reach any screen a member could see.
@@ -25,7 +25,6 @@ export const OPTIONS = {
       .map(([, { label }]) => label),
     ...Object.keys(WRITTEN_GOALS),
   ],
-  activityLevel: ['Not', 'Lightly', 'Very'],
   // Surgery has its own time ranges, so this picks a position in either list.
   started: ['Most recent', 'Recent', 'A while ago', 'Longest ago'],
   first: ['Option 1', 'Option 2', 'Option 3', 'Option 4', 'Option 5'],
@@ -36,7 +35,6 @@ export interface Answers {
   reason: string;
   area: string;
   goal: string;
-  activityLevel: string;
   started: string;
   hasPain: boolean;
   pain: number;
@@ -50,13 +48,12 @@ export const DEFAULTS: Answers = {
   reason: REASONS.chronic.short,
   area: 'Back',
   goal: WANT_BACK.hiking.label,
-  activityLevel: 'Lightly',
   started: 'A while ago',
   hasPain: true,
-  pain: 4,
+  pain: 7,
   first: 'Option 1',
   firstScore: 6,
-  second: 'Option 4',
+  second: 'Option 2',
   secondScore: 3,
 };
 
@@ -68,23 +65,23 @@ function upper(text: string) {
   return text[0].toUpperCase() + text.slice(1);
 }
 
-// The activity descriptions are written as the member; the screen speaks to them.
-function toSecondPerson(text: string) {
-  return lower(text)
-    .replace(/\bmy\b/g, 'your')
-    .replace(/\b(me|I)\b/g, 'you');
-}
-
 function activityAt(area: string, option: string) {
   return STRUGGLES[area][OPTIONS.first.indexOf(option)];
 }
 
-const ACTIVITY_NOTES: Record<string, string> = {
-  Not: 'You’re not very active right now. We’ll build up from where you are.',
-  Lightly:
-    'You’re lightly active. We’ll fit your plan around what you already do.',
-  Very: 'You’re already active. We’ll fit your plan around what you already do.',
-};
+function painWord(score: number) {
+  if (score === 0) return 'No pain';
+  if (score <= 3) return 'Mild';
+  if (score <= 6) return 'Moderate';
+  return 'Severe';
+}
+
+function botherWord(score: number) {
+  if (score === 0) return 'Not at all';
+  if (score <= 3) return 'A little';
+  if (score <= 6) return 'Quite a bit';
+  return 'Severely';
+}
 
 /** Turns the answers into everything the results screen shows. */
 export function resultsFor(answers: Answers) {
@@ -92,6 +89,8 @@ export function resultsFor(answers: Answers) {
     (id) => REASONS[id].short === answers.reason,
   )!;
   const area = AREAS.find(({ label }) => label === answers.area)!;
+  // Enrollment also asks which part of the back; this screen assumes the lower.
+  const areaName = area.id === 'back' ? 'lower back' : area.name;
   const written = WRITTEN_GOALS[answers.goal];
   const goalId = written
     ? 'other'
@@ -104,84 +103,65 @@ export function resultsFor(answers: Answers) {
   const pain =
     reason === 'stronger' && !answers.hasPain ? undefined : answers.pain;
 
-  const activities = [
-    { ...activityAt(area.id, answers.first), score: answers.firstScore },
+  const struggles = [
+    { option: answers.first, score: answers.firstScore },
     ...(answers.second === 'None' || answers.second === answers.first
       ? []
-      : [
-          {
-            ...activityAt(area.id, answers.second),
-            score: answers.secondScore,
-          },
-        ]),
-  ].map(({ id, label, description, score }) => ({
-    id,
-    label,
-    score,
-    aim: `${bandOf(score) === 'low' ? 'We’ll help you keep' : 'We’ll work toward'} ${toSecondPerson(description!)}.`,
-  }));
-
-  const hardest = activities.reduce((most, activity) =>
-    activity.score > most.score ? activity : most,
-  );
-  const struggle =
-    bandOf(hardest.score) === 'low' ? undefined : lower(hardest.label);
-
-  const when = (reason === 'surgery' ? WHEN_SURGERY : WHEN_PAIN)[
-    OPTIONS.started.indexOf(answers.started)
-  ];
-  const event = { surgery: 'Surgery', injury: 'Injured' }[reason] ?? 'Started';
+      : [{ option: answers.second, score: answers.secondScore }]),
+  ]
+    .map(({ option, score }) => ({
+      label: activityAt(area.id, option).label,
+      score,
+      word: botherWord(score),
+    }))
+    .sort((a, b) => b.score - a.score);
 
   return {
-    area: { label: area.label, image: area.image },
-    pain,
-    // Without pain there is no start date either.
-    context:
-      pain === undefined
-        ? 'Here to get stronger'
-        : `${event} ${lower(when.label)}`,
-    goal: {
-      id: goalId,
-      headline: written ?? goal.headline,
-      plan: goal.plan,
-      icon: goal.icon,
-    },
-    activities,
-    level: levelOf(
+    condition: {
+      area: upper(areaName),
+      photo: area.image,
+      when:
+        pain === undefined
+          ? undefined
+          : (reason === 'surgery' ? WHEN_SURGERY : WHEN_PAIN)[
+              OPTIONS.started.indexOf(answers.started)
+            ].id,
+      isSurgery: reason === 'surgery',
       pain,
-      activities.map(({ score }) => score),
-    ),
+      painWord: painWord(answers.pain),
+      struggles,
+    },
+    goal: written ?? goal.headline,
+    goalIcon: goalId === 'hiking' ? HikingBoot : goal.icon,
     take: [
-      opening(reason, area.name, struggle),
-      start(reason, pain),
-      `From there, we work toward helping you ${goal.plan}.`,
+      opening(reason, areaName),
+      start(reason, lower(struggles[0].label), pain),
+      `Then we’ll build the strength you need to ${goal.plan}.`,
     ].join(' '),
-    activityNote: ACTIVITY_NOTES[answers.activityLevel],
   };
 }
 
-// "Our take" follows the enrollment note. Copy to be reviewed by clinical.
-function opening(reason: string, area: string, struggle?: string) {
+// "Our take" copy to be reviewed by clinical.
+function opening(reason: string, area: string) {
   if (reason === 'surgery')
-    return `Recovering from ${area} surgery takes time, and the right exercise is one of the best ways to get your strength back${struggle ? ` and make ${struggle} easier` : ''}.`;
+    return `Recovering from ${area} surgery takes time, and the right exercise is one of the best ways to get your strength back.`;
   if (reason === 'injury')
-    return `${upper(area)} injuries${struggle ? ` that make ${struggle} hard` : ''} usually heal well with the right exercise.`;
+    return `${upper(area)} injuries like yours usually heal well with the right exercise.`;
   if (reason === 'stronger')
-    return `The right exercise builds strength in your ${area}${struggle ? ` and can make ${struggle} easier` : ''}.`;
-  return `${upper(area)} pain${struggle ? ` that makes ${struggle} hard` : ''} is very common, and it usually responds well to the right exercise.`;
+    return `The right exercise builds strength in your ${area}.`;
+  return `${upper(area)} pain like yours usually responds well to the right exercise.`;
 }
 
-function start(reason: string, pain?: number) {
+function start(reason: string, hardest: string, pain?: number) {
   if (pain === undefined)
-    return 'We’ll start at a level that feels comfortable, then build strength step by step.';
+    return `We’ll start at a level that feels comfortable, with movements that make ${hardest} easier.`;
   if (reason === 'surgery' && pain < 7)
-    return 'We’ll start gently, following your surgeon’s guidance, then build strength step by step.';
+    return `We’ll start gently, following your surgeon’s guidance, with movements that make ${hardest} easier.`;
+  if (pain >= 7)
+    return `Because your pain is high right now, we’ll start gently, with movements that make ${hardest} easier.`;
+  if (pain >= 4)
+    return `We’ll start with gentle mobility to make ${hardest} easier.`;
   if (pain === 0)
     return 'Since you’re not in pain right now, we can focus on strength early.';
-  return {
-    high: 'Because your pain is high right now, we’ll start gently, with movements that calm it down before building strength.',
-    medium:
-      'We’ll start with gentle mobility, then build strength step by step so everyday moves feel easier.',
-    low: 'Since your pain is mild, we can focus on strength early.',
-  }[bandOf(pain)];
+  return 'Since your pain is mild, we can focus on strength early, to help keep it from coming back.';
 }

@@ -1,62 +1,181 @@
 'use client';
 
-import { VariantSwitcher } from '@/components/variant-switcher';
-import { VariantF } from './variant-f';
-import { VariantG } from './variant-g';
-import { VariantH } from './variant-h';
-import { VariantI } from './variant-i';
-import { VariantJ } from './variant-j';
-import { VariantK } from './variant-k';
-import { VariantL } from './variant-l';
-import { VariantM } from './variant-m';
-import { VariantA, VariantB, VariantC, VariantD, VariantE } from './variants';
+import {
+  AREAS,
+  REASONS,
+  STRUGGLES,
+} from '@/app/francisca/thrive-enrollment/content';
+import {
+  BackButton,
+  Footer,
+  GradientBackground,
+} from '@/app/francisca/thrive-enrollment/parts';
+import { ControlsSidebar } from '@/components/controls-sidebar';
+import { SwordLogo } from '@/design/assets/logos/sword';
+import { IconAccessibility } from '@/design/icons/accessibility';
+import { IconChevronDownSmall } from '@/design/icons/chevron-down-small';
+import { IconWorld } from '@/design/icons/world';
+import { MotionConfig } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { DEFAULTS, OPTIONS, resultsFor, type Answers } from './member';
+import { Results } from './results';
 
-// M — Remix: the original goal image, pain bar and take, plus today's level and a
-// score per activity. No forecast, so it works from any starting pain.
-//
-// Focused round, from F: only what connects an answer to the goal.
-// J — Evidence: one route to the goal, then three answers that explain it.
-// K — Distance: the goal split into what it takes, each measured from today.
-// L — Sequence: the plan is a trail, and each stop shows answer → action → goal.
-//
-// Data-rich round. What each one disagrees about:
-// F — Density: everything at once, a dashboard of small charts, no reading order.
-// G — Time is the layout: one forecast fills the screen and the member scrubs it.
-// H — Pacing: one insight per screen, each with a large visual and its meaning.
-// I — Causality: the answers are the controls, and flow visibly into the plan.
-//
-// A–E are the earlier, quieter round, kept for comparison.
-const VARIANTS = {
-  M: { label: 'Original, remixed', Component: VariantM },
-  J: { label: 'One route to the goal', Component: VariantJ },
-  K: { label: 'What the goal takes', Component: VariantK },
-  L: { label: 'Trail to the goal', Component: VariantL },
-  F: { label: 'Care profile dashboard', Component: VariantF },
-  G: { label: 'Recovery forecast', Component: VariantG },
-  H: { label: 'One insight at a time', Component: VariantH },
-  I: { label: 'Answers to plan', Component: VariantI },
-  A: { label: 'Today to goal', Component: VariantA },
-  B: { label: 'Goal as hero', Component: VariantB },
-  C: { label: 'Body map', Component: VariantC },
-  D: { label: 'The path there', Component: VariantD },
-  E: { label: 'Minimal list', Component: VariantE },
-} as const;
+function controlsFor(answers: Answers) {
+  const area = AREAS.find(({ label }) => label === answers.area)!.id;
+  const nameOf = (option: string) =>
+    STRUGGLES[area][OPTIONS.first.indexOf(option)]?.label;
+  const first = nameOf(answers.first)!;
+  const second = nameOf(answers.second);
+  const isOptional = answers.reason === REASONS.stronger.short;
+  return {
+    reason: {
+      label: 'Reason',
+      type: 'select',
+      value: DEFAULTS.reason,
+      options: OPTIONS.reason,
+      group: 'Member',
+    },
+    area: {
+      label: 'Body area',
+      type: 'select',
+      value: DEFAULTS.area,
+      options: OPTIONS.area,
+      group: 'Member',
+    },
+    goal: {
+      label: 'Goal',
+      type: 'select',
+      value: DEFAULTS.goal,
+      options: OPTIONS.goal,
+      group: 'Member',
+    },
+    hasPain: {
+      label: isOptional ? 'Has pain' : 'Has pain (always)',
+      type: 'boolean',
+      value: DEFAULTS.hasPain,
+      group: 'Pain',
+    },
+    pain: {
+      label: 'Pain level',
+      value: DEFAULTS.pain,
+      min: 0,
+      max: 10,
+      group: 'Pain',
+    },
+    started: {
+      label: 'Started',
+      type: 'select',
+      value: DEFAULTS.started,
+      options: OPTIONS.started,
+      group: 'Pain',
+    },
+    first: {
+      label: first,
+      type: 'select',
+      value: DEFAULTS.first,
+      options: OPTIONS.first,
+      group: 'Struggling with',
+    },
+    firstScore: {
+      label: 'Bothers them',
+      value: DEFAULTS.firstScore,
+      min: 0,
+      max: 10,
+      group: 'Struggling with',
+    },
+    second: {
+      label: second ?? 'Second activity',
+      type: 'select',
+      value: DEFAULTS.second,
+      options: OPTIONS.second,
+      group: 'Struggling with',
+    },
+    secondScore: {
+      label: 'Bothers them',
+      value: DEFAULTS.secondScore,
+      min: 0,
+      max: 10,
+      group: 'Struggling with',
+    },
+  } as const;
+}
 
-type VariantId = keyof typeof VARIANTS;
+/** Hands the live answers back up, so the controls can name what they change. */
+function AnswersSync({
+  answers,
+  onChange,
+}: {
+  answers: Answers;
+  onChange: (answers: Answers) => void;
+}) {
+  useEffect(() => onChange(answers), [answers, onChange]);
+  return null;
+}
+
+function Header() {
+  return (
+    <header className="relative z-20 flex w-full shrink-0 items-center justify-between gap-4 px-6 py-3 lg:px-16 lg:py-5">
+      <div className="flex items-center gap-2">
+        <BackButton onClick={() => {}} />
+        <SwordLogo className="h-6 w-[97px]" />
+      </div>
+      <div className="flex items-center gap-6 max-lg:hidden">
+        <button
+          type="button"
+          className="text-body-medium-strong flex cursor-pointer items-center gap-2 tracking-[0.2px]"
+        >
+          <IconWorld className="size-6" />
+          <span className="flex items-center gap-1">
+            <span>
+              US <span className="font-normal">(EN)</span>
+            </span>
+            <IconChevronDownSmall className="size-4" />
+          </span>
+        </button>
+        <button
+          type="button"
+          aria-label="Accessibility"
+          className="flex size-6 cursor-pointer items-center justify-center"
+        >
+          <IconAccessibility className="size-6" />
+        </button>
+        <button
+          type="button"
+          className="text-body-medium-strong border-foreground-neutral-default flex h-10 cursor-pointer items-center rounded-xl border px-6 tracking-[0.2px]"
+        >
+          Log in
+        </button>
+      </div>
+    </header>
+  );
+}
 
 export default function ThriveResultsSummary() {
+  const [answers, setAnswers] = useState(DEFAULTS);
+
   return (
-    <VariantSwitcher
-      className="bottom-28 lg:top-4 lg:bottom-auto"
-      variants={Object.entries(VARIANTS).map(([id, { label }]) => ({
-        id,
-        label,
-      }))}
+    // Arrow keys on a slider would otherwise also switch the variant.
+    <div
+      className="contents"
+      onKeyDown={(event) =>
+        event.key.startsWith('Arrow') && event.stopPropagation()
+      }
     >
-      {(variant) => {
-        const Component = VARIANTS[variant as VariantId]?.Component ?? VariantM;
-        return <Component />;
-      }}
-    </VariantSwitcher>
+      <ControlsSidebar title="Member’s answers" controls={controlsFor(answers)}>
+        {(values) => (
+          <MotionConfig reducedMotion="user">
+            <AnswersSync answers={values} onChange={setAnswers} />
+            <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh flex-col overflow-hidden">
+              <GradientBackground />
+              <Header />
+              <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                <Results {...resultsFor(values)} />
+              </main>
+              <Footer label="See my plan" onContinue={() => {}} />
+            </div>
+          </MotionConfig>
+        )}
+      </ControlsSidebar>
+    </div>
   );
 }
