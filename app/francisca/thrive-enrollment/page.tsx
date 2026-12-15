@@ -1,12 +1,6 @@
 'use client';
 
 import { CelebrationMark } from './summary/celebration';
-import {
-  CoachLanding,
-  ProofLanding,
-  SplitLanding,
-  type Landing,
-} from './landing';
 import { BentoPlan, CurvePlan, PhotoPlan, type PlanVariant } from './plan';
 import { VariantSidebar } from '@/components/variant-sidebar';
 import { ADAPT, GotYouAnswers, type GotYouItem } from './got-you';
@@ -105,6 +99,7 @@ import {
   Consent,
   Eyebrow,
   FeatureList,
+  FollowUp,
   Footer,
   GenderCard,
   GradientBackground,
@@ -398,28 +393,6 @@ export default function ThriveEnrollment() {
       author="Francisca"
       groups={[
         {
-          param: 'variant',
-          title: 'First screen',
-          options: [
-            { id: 'cards', label: 'Current · Photo cards' },
-            {
-              id: 'proof',
-              label: 'Promise first',
-              hint: 'Hero photo and benefits, gender as buttons',
-            },
-            {
-              id: 'coach',
-              label: 'A person asks',
-              hint: 'A physical therapist asks and says why',
-            },
-            {
-              id: 'split',
-              label: 'Photo is the screen',
-              hint: 'Two full-height halves',
-            },
-          ],
-        },
-        {
           param: 'plan',
           title: 'Your plan screen',
           options: [
@@ -443,24 +416,12 @@ export default function ThriveEnrollment() {
         },
       ]}
     >
-      {({ variant, plan }) => (
-        <Enrollment
-          key={variant}
-          landing={variant as Landing}
-          plan={plan as PlanVariant}
-        />
-      )}
+      {({ plan }) => <Enrollment plan={plan as PlanVariant} />}
     </VariantSidebar>
   );
 }
 
-function Enrollment({
-  landing,
-  plan,
-}: {
-  landing: Landing;
-  plan: PlanVariant;
-}) {
+function Enrollment({ plan }: { plan: PlanVariant }) {
   const [current, setCurrent] = useState('gender');
   const [history, setHistory] = useState<string[]>([]);
   const [answers, setAnswers] = useState<Answers>({});
@@ -1094,13 +1055,6 @@ function Enrollment({
           </p>
         </div>
       );
-      // Gonçalo's first-screen explorations replace the photo cards.
-      {
-        const pick = (id: string) => answer('gender', id);
-        if (landing === 'proof') screen = <ProofLanding onSelect={pick} />;
-        if (landing === 'coach') screen = <CoachLanding onSelect={pick} />;
-        if (landing === 'split') screen = <SplitLanding onSelect={pick} />;
-      }
       break;
     }
     case 'socialProof': {
@@ -1376,7 +1330,7 @@ function Enrollment({
             >
               {option.id === 'other' && (
                 <TextField
-                  aria-label="Name of your surgery"
+                  aria-label="What surgery did you have?"
                   autoFocus
                   placeholder="Type the name of your surgery"
                   {...writeIn('surgeryType')}
@@ -1432,7 +1386,7 @@ function Enrollment({
             >
               {option.id === 'yes' && (
                 <TextField
-                  aria-label="What you were told to avoid"
+                  aria-label="What were you told to avoid?"
                   autoFocus
                   placeholder="What were you told to avoid?"
                   {...writeIn('restrictions')}
@@ -1544,7 +1498,7 @@ function Enrollment({
             >
               {option.id === 'other' && (
                 <TextField
-                  aria-label="Name of your planned surgery"
+                  aria-label="What surgery is planned?"
                   autoFocus
                   placeholder="Type the name of your surgery"
                   {...writeIn('plannedSurgery')}
@@ -1760,7 +1714,7 @@ function Enrollment({
         {
           other: (
             <TextField
-              aria-label="Other movement"
+              aria-label="Which other movement?"
               autoFocus
               placeholder="Which movement?"
               {...writeIn('movement')}
@@ -1789,7 +1743,7 @@ function Enrollment({
             >
               {option.id === 'other' && (
                 <TextField
-                  aria-label="Name of your surgery"
+                  aria-label="What surgery did you have?"
                   autoFocus
                   placeholder="Type the name of your surgery"
                   {...writeIn('surgeryName')}
@@ -2068,12 +2022,14 @@ function Enrollment({
             ))}
           </div>
           {answers.wantBack === 'other' && (
-            <TextField
-              aria-label="What you'd love to do again"
-              autoFocus
-              placeholder="What would you love to do again?"
-              {...writeIn('wantBack')}
-            />
+            <FollowUp label="What would you love to get back to?">
+              <TextField
+                aria-label="What would you love to get back to?"
+                autoFocus
+                placeholder="Tell us in your own words"
+                {...writeIn('wantBack')}
+              />
+            </FollowUp>
           )}
         </div>
       );
@@ -2746,9 +2702,7 @@ function Enrollment({
     <MotionConfig reducedMotion="user">
       {/* Phones: no double-tap zoom, and 16px fields so iOS doesn't zoom in on focus. */}
       <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh touch-manipulation flex-col overflow-hidden max-md:[&_input]:text-[16px] max-md:[&_select]:text-[16px] max-md:[&_textarea]:text-[16px]">
-        {!(current === 'gender' && landing === 'split') && (
-          <GradientBackground />
-        )}
+        <GradientBackground />
         {/* Figma web-header: back + logo left, progress centered, actions right. */}
         <header className="relative z-20 flex w-full shrink-0 items-center justify-between gap-4 px-6 py-3 lg:px-16 lg:py-5">
           <div className="flex items-center gap-2">

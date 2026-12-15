@@ -24,7 +24,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useState, type ReactNode } from 'react';
+import { isValidElement, useRef, useState, type ReactNode } from 'react';
 
 type ImageSource = string | { src: string };
 
@@ -56,7 +56,7 @@ export function ChoiceCard({
   /** Greyed out and not clickable, e.g. an option we don't offer yet. */
   isDisabled?: boolean;
   onSelect: () => void;
-  /** Shown inside the card once it's picked, e.g. a text box for "Something else". */
+  /** Shown under the card once it's picked, as a follow-up question (its aria-label is the question). */
   children?: ReactNode;
 }) {
   const isOpen = isSelected && !!children;
@@ -124,28 +124,69 @@ export function ChoiceCard({
     </button>
   );
   if (!isOpen) return button;
+  // The text box's label becomes the follow-up question.
+  const question =
+    isValidElement<{ 'aria-label'?: string }>(children)
+      ? children.props['aria-label']
+      : undefined;
   return (
-    <div className={frame}>
+    <div className="flex flex-col">
       {button}
-      <motion.div
-        initial={{ opacity: 0, height: 0 }}
-        animate={{ opacity: 1, height: 'auto' }}
-        transition={{ duration: 0.25 }}
-        className="overflow-hidden"
-      >
-        {/* Lines up with the option's label, like a description under it.
-            The box loses its own border and focus ring: the card is the frame. */}
-        <div
-          className={cn(
-            '[&_input]:border-border-neutral-subtle [&_input]:focus-visible:border-background-brand-default -mt-1 pb-4 [&_input]:h-auto [&_input]:rounded-none [&_input]:border-0 [&_input]:border-b [&_input]:bg-transparent [&_input]:px-0 [&_input]:pt-0 [&_input]:pb-2 [&_input]:focus-visible:ring-0',
-            Icon && !image ? 'pl-20' : 'pl-4',
-            isMulti ? 'pr-14' : 'pr-4',
-          )}
-        >
-          {children}
-        </div>
-      </motion.div>
+      <FollowUp label={question ?? ''}>{children}</FollowUp>
     </div>
+  );
+}
+
+/**
+ * Figma conditional question: a curved line from the answer above, then the
+ * question and its text box.
+ */
+export function FollowUp({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  return (
+    <motion.div
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: 'auto' }}
+      transition={{ duration: 0.25 }}
+      className="scroll-mb-36 overflow-hidden"
+      // Bring the new question into view, clear of the Continue button.
+      onAnimationComplete={() =>
+        ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+      }
+      ref={ref}
+    >
+      <div className="flex gap-4 pt-6">
+        <svg
+          aria-hidden="true"
+          width="25"
+          height="33"
+          viewBox="0 0 24.5 32.5"
+          fill="none"
+          className="text-(--color-border-neutral-strong) shrink-0"
+        >
+          <path
+            d="M0.5 0V16C0.5 24.8366 7.66344 32 16.5 32H24.5"
+            stroke="currentColor"
+          />
+        </svg>
+        <div className="flex min-w-0 flex-1 flex-col gap-4 pt-5">
+          {label && (
+            <p className="text-body-medium-strong text-foreground-neutral-default tracking-[0.2px]">
+              {label}
+            </p>
+          )}
+          <div className="[&_input]:text-body-medium-subtle [&_input]:h-16 [&_input]:px-4">
+            {children}
+          </div>
+        </div>
+      </div>
+    </motion.div>
   );
 }
 
