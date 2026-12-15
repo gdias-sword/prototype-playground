@@ -3,6 +3,7 @@
 import { EASE } from '@/design/blueprints/enrollment/shell';
 import type { LucideIcon } from 'lucide-react';
 import { motion } from 'motion/react';
+import type { ReactNode } from 'react';
 
 export interface Condition {
   area: string;
@@ -60,6 +61,42 @@ const STAGES = [
   },
 ];
 
+/** The tag that points at where the member is on a scale. */
+function Marker({
+  at,
+  halfWidth,
+  children,
+}: {
+  /** Position along the scale, in percent. */
+  at: number;
+  /** Half the tag's width in pixels, to keep it inside the scale. */
+  halfWidth: number;
+  children: ReactNode;
+}) {
+  const within = (inset: number) =>
+    `clamp(${inset}px, ${at}%, calc(100% - ${inset}px))`;
+  return (
+    <motion.div
+      aria-hidden
+      className="relative h-9"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 1.6, duration: 0.5, ease: EASE }}
+    >
+      <span
+        className="bg-background-brand-default text-foreground-neutral-inverse text-body-small-strong absolute top-0 -translate-x-1/2 rounded-full px-3 py-1 whitespace-nowrap tabular-nums"
+        style={{ left: within(halfWidth) }}
+      >
+        {children}
+      </span>
+      <span
+        className="bg-background-brand-default absolute top-5 size-2 -translate-x-1/2 rotate-45 rounded-[2px]"
+        style={{ left: within(14) }}
+      />
+    </motion.div>
+  );
+}
+
 interface StagesProps {
   when: string;
   label: string;
@@ -84,24 +121,9 @@ export function Stages({
         <span className="text-body-medium-strong shrink-0">{duration}</span>
       </div>
       <div className="flex flex-col">
-        <motion.div
-          aria-hidden
-          className="relative h-9"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.6, duration: 0.5, ease: EASE }}
-        >
-          <span
-            className="bg-background-brand-default text-foreground-neutral-inverse text-body-small-strong absolute top-0 -translate-x-1/2 rounded-full px-3 py-1 whitespace-nowrap"
-            style={{ left: `clamp(42px, ${now * 20}%, calc(100% - 42px))` }}
-          >
-            You’re here
-          </span>
-          <span
-            className="bg-background-brand-default absolute top-5 size-2 -translate-x-1/2 rotate-45 rounded-[2px]"
-            style={{ left: `${now * 20}%` }}
-          />
-        </motion.div>
+        <Marker at={now * 20} halfWidth={42}>
+          You’re here
+        </Marker>
         <ol className="flex gap-1">
           {STAGES.map(({ label, surgeryLabel, note, start, end }, index) => {
             const isCurrent = now >= start && now < end;
@@ -160,36 +182,36 @@ export function PainLevel({ score, word }: { score: number; word: string }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-4">
         <h3 className="text-body-medium-strong">Pain level</h3>
-        <span className="text-body-medium-default text-foreground-neutral-faded tabular-nums">
-          <span className="text-body-medium-strong text-foreground-neutral-default">
-            {word}
-          </span>{' '}
-          · {score}/10
-        </span>
+        <span className="text-body-medium-strong">{word}</span>
       </div>
-      <div
-        role="meter"
-        aria-label="Pain level"
-        aria-valuemin={0}
-        aria-valuemax={10}
-        aria-valuenow={score}
-        aria-valuetext={`${score} out of 10, ${word}`}
-        className="flex gap-1"
-      >
-        {Array.from({ length: 10 }, (_, index) => (
-          <span
-            key={index}
-            className="relative h-2 flex-1 overflow-hidden rounded-full bg-(--color-gray-200)"
-          >
-            <motion.span
-              className="absolute inset-0 rounded-full"
-              style={{ backgroundColor: stepColor(index) }}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: index < score ? 1 : 0 }}
-              transition={{ delay: 0.9 + index * 0.06, duration: 0.4 }}
-            />
-          </span>
-        ))}
+      <div className="flex flex-col">
+        <Marker at={score * 10} halfWidth={28}>
+          {score}/10
+        </Marker>
+        <div
+          role="meter"
+          aria-label="Pain level"
+          aria-valuemin={0}
+          aria-valuemax={10}
+          aria-valuenow={score}
+          aria-valuetext={`${score} out of 10, ${word}`}
+          className="flex gap-1"
+        >
+          {Array.from({ length: 10 }, (_, index) => (
+            <span
+              key={index}
+              className="relative h-2 flex-1 overflow-hidden rounded-full bg-(--color-gray-200)"
+            >
+              <motion.span
+                className="absolute inset-0 rounded-full"
+                style={{ backgroundColor: stepColor(index) }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: index < score ? 1 : 0 }}
+                transition={{ delay: 0.9 + index * 0.06, duration: 0.4 }}
+              />
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );
