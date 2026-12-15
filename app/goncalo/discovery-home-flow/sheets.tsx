@@ -4,13 +4,17 @@ import { Button } from '@/design/components/button';
 import {
   Drawer,
   DrawerDescription,
-  DrawerSwipeHandle,
   DrawerTitle,
 } from '@/design/components/drawer';
 import { StatusBar } from '@/app/goncalo/discovery-home/parts';
 import { Pause, Play, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState, type ReactNode, type RefObject } from 'react';
+import {
+  useEffect,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import kneePainVideo from './assets/knee-pain-video.webp';
 import { DateTimeWheel } from './date-time-wheel';
 import { FramedDrawerContent } from './framed-drawer';
@@ -57,18 +61,54 @@ export function Sheet({
   );
 }
 
+// Written for a member who has just set a reminder: not hesitating, waiting
+const offer = {
+  title: 'While you wait, learn what’s behind knee pain',
+  body: 'A 3-minute video to get you ready for your first movements.',
+};
+
+function OfferActions({
+  onWatch,
+  onSkip,
+}: {
+  onWatch: () => void;
+  onSkip: () => void;
+}) {
+  return (
+    <div className="flex flex-col gap-4 px-4 pt-8 pb-[34px]">
+      <Button size="large" onClick={onWatch} className="w-full">
+        Watch video
+      </Button>
+      <Button size="large" variant="link" onClick={onSkip} className="w-full">
+        Maybe later
+      </Button>
+    </div>
+  );
+}
+
+function OfferPhoto() {
+  return (
+    <div className="relative shrink-0 p-1">
+      <img
+        src={kneePainVideo.src}
+        alt=""
+        draggable={false}
+        className="aspect-367/206 w-full rounded-[20px] object-cover object-[center_23%]"
+      />
+    </div>
+  );
+}
+
 export function VideoOfferSheet({
   container,
   isOpen,
   onClose,
   onWatch,
-  onSkip,
 }: {
   container: RefObject<HTMLDivElement | null>;
   isOpen: boolean;
   onClose: () => void;
   onWatch: () => void;
-  onSkip: () => void;
 }) {
   return (
     <Drawer
@@ -79,38 +119,17 @@ export function VideoOfferSheet({
       showSwipeHandle={false}
     >
       <FramedDrawerContent container={container}>
-        {/* Inset 4px all round, so its radius is the sheet's 24px minus 4px.
-            The grabber floats on the photo */}
-        <div className="relative shrink-0 p-1">
-          <img
-            src={kneePainVideo.src}
-            alt=""
-            draggable={false}
-            className="aspect-367/206 w-full rounded-[20px] object-cover object-[center_23%]"
-          />
-          <DrawerSwipeHandle className="absolute inset-x-0 top-1 h-4 after:bg-white/80" />
-        </div>
+        {/* Inset 4px all round, so its radius is the sheet's 24px minus 4px */}
+        <OfferPhoto />
         <div className="flex flex-col gap-2 px-6 pt-6">
           <DrawerTitle className="text-[24px] leading-[30px] font-semibold">
-            Not sure yet? Learn a bit more first
+            {offer.title}
           </DrawerTitle>
           <DrawerDescription className="text-body-large-default text-foreground-neutral-strong leading-[22px] font-medium">
-            Understand what’s behind knee pain before your first movements.
+            {offer.body}
           </DrawerDescription>
         </div>
-        <div className="flex flex-col gap-4 px-4 pt-8 pb-[34px]">
-          <Button size="large" onClick={onWatch} className="w-full">
-            Watch video
-          </Button>
-          <Button
-            size="large"
-            variant="link"
-            onClick={onSkip}
-            className="w-full"
-          >
-            Not now
-          </Button>
-        </div>
+        <OfferActions onWatch={onWatch} onSkip={onClose} />
       </FramedDrawerContent>
     </Drawer>
   );
@@ -270,6 +289,12 @@ function fromMinutes(day: number, total: number): Selection {
   };
 }
 
+export function currentTime() {
+  const date = startOfToday();
+  date.setMinutes(now);
+  return date.getTime();
+}
+
 export function toReminderDate(selection: Selection) {
   const date = startOfToday();
   date.setDate(date.getDate() + selection.day);
@@ -366,10 +391,6 @@ export function ReminderSheet({
         value={selection}
         onChange={handleChange}
       />
-      <p className="text-body-medium-default text-foreground-neutral-faded px-4 pt-2 text-center">
-        We’ll send you a notification{' '}
-        {formatReminder(toReminderDate(selection))}
-      </p>
       <div className="px-4 pt-6 pb-[34px]">
         <Button
           size="large"

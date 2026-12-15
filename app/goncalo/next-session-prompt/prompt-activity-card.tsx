@@ -1,7 +1,6 @@
 'use client';
 
 import { Button } from '@/design/components/button';
-import { IconTimerClock } from '@/design/icons/timer-clock';
 import { motion } from 'motion/react';
 import type { PromptCopy } from './copy';
 
@@ -35,7 +34,7 @@ export function ActivityCardPrompt({
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div className="from-background-gradient-default-start via-background-gradient-default-center to-background-gradient-default-end pointer-events-none absolute inset-x-0 -top-12 h-[420px] bg-linear-to-br mask-[linear-gradient(to_bottom,black,transparent)] opacity-70" />
-      <div className="relative flex min-h-0 flex-1 flex-col justify-center px-4 pt-4">
+      <div className="relative flex min-h-0 flex-1 flex-col justify-center px-6 pt-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -52,8 +51,8 @@ export function ActivityCardPrompt({
             <p className="text-title-small-strong tracking-normal">
               {copy.session}
             </p>
-            <p className="text-body-large-subtle flex items-center gap-1 leading-[22px]">
-              <IconTimerClock /> {copy.duration}
+            <p className="text-body-large-subtle leading-[22px]">
+              {copy.duration}
             </p>
           </div>
         </motion.div>

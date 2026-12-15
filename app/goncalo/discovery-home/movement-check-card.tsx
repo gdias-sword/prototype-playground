@@ -7,12 +7,41 @@ import movementCheck from './assets/movement-check.webp';
 import type { CardLayout } from './home';
 import { useDiscovery } from './parts';
 
+// Focal point in percent and a zoom factor, for tuning a photo's crop live
+export type ImageCrop = { x: number; y: number; zoom: number };
+
+// How far the title block drops toward the card's floor, where the
+// darkening gradient starts, how dark it gets at the bottom, and its midpoint:
+// the share of the gradient's length where it reaches half its darkness.
+// A late midpoint keeps the photo clean longer and darkens only near the floor
+export type HeroOverlay = {
+  titleOffset: number;
+  gradientStart: number;
+  gradientMidpoint: number;
+  gradientOpacity: number;
+};
+
+function overlayGradient({
+  gradientStart: start,
+  gradientMidpoint: midpoint,
+  gradientOpacity: opacity,
+}: HeroOverlay) {
+  const hint = start + ((100 - start) * midpoint) / 100;
+  return `linear-gradient(to bottom, transparent ${start}%, ${hint}%, rgb(0 0 0 / ${opacity}))`;
+}
+
 export function MovementCheckCard({
   layout,
+  image = movementCheck.src,
+  crop,
+  overlay,
   hasAction = true,
   className,
 }: {
   layout: CardLayout;
+  image?: string;
+  crop?: ImageCrop;
+  overlay?: HeroOverlay;
   hasAction?: boolean;
   className?: string;
 }) {
@@ -28,12 +57,32 @@ export function MovementCheckCard({
       )}
     >
       <img
-        src={movementCheck.src}
+        src={image}
         alt=""
-        className="absolute inset-0 -z-1 size-full object-cover object-[center_35%]"
+        className={cn(
+          'absolute inset-0 -z-1 size-full object-cover',
+          !crop && 'object-[center_35%]',
+        )}
+        style={
+          crop && {
+            objectPosition: `${crop.x}% ${crop.y}%`,
+            transform: `scale(${crop.zoom})`,
+            transformOrigin: `${crop.x}% ${crop.y}%`,
+          }
+        }
       />
-      <div className="absolute inset-0 -z-1 bg-linear-to-b from-transparent from-50% to-black" />
-      <div className="flex flex-col gap-2">
+      <div
+        className="absolute inset-0 -z-1 bg-linear-to-b from-transparent from-50% to-black"
+        style={
+          overlay && {
+            backgroundImage: overlayGradient(overlay),
+          }
+        }
+      />
+      <div
+        className="flex flex-col gap-2"
+        style={overlay && { transform: `translateY(${overlay.titleOffset}px)` }}
+      >
         <p className="text-title-large-strong leading-[30px]">
           {isHero ? 'Show us how you’re moving' : 'Movement Assessment'}
         </p>

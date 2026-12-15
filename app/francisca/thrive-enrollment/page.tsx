@@ -1,6 +1,14 @@
 'use client';
 
 import { CelebrationMark } from './summary/celebration';
+import {
+  CoachLanding,
+  ProofLanding,
+  SplitLanding,
+  type Landing,
+} from './landing';
+import { BentoPlan, CurvePlan, PhotoPlan, type PlanVariant } from './plan';
+import { VariantSidebar } from '@/components/variant-sidebar';
 import { ADAPT, GotYouAnswers, type GotYouItem } from './got-you';
 import { IconChevronRight } from '@/design/icons/chevron-right';
 import { IconWorld } from '@/design/icons/world';
@@ -162,6 +170,8 @@ function flagInput(a: Answers) {
     gender: a.gender as string | undefined,
     area: a.area as string | undefined,
     when: a.when as string | undefined,
+    // Get stronger without pain has no start date to go by.
+    noDuration: a.reason === 'stronger' && a.painYN !== 'yes',
   };
 }
 
@@ -169,7 +179,13 @@ function isRedFlagged(a: Answers, flags: string[]) {
   const limits = (a.limitations as string[] | undefined) ?? [];
   // Only flags still on the list count (area or duration may have changed).
   const shown = healthFlags(flagInput(a)).map((item) => item.id);
+  // Get stronger after a surgery less than 3 months ago needs a doctor's clearance.
+  const recentSurgery =
+    a.reason === 'stronger' &&
+    a.pastEvent === 'surgery' &&
+    (a.surgeryWhen === 'lt6w' || a.surgeryWhen === '6wto3m');
   return (
+    recentSurgery ||
     flags.some((id) => shown.includes(id)) ||
     limits.includes('falls') ||
     limits.includes('condition')
@@ -210,20 +226,35 @@ function buildFlow(
       ...(reason === 'surgery' ? ['surgeryType'] : []),
       ...(reason !== 'stronger' ? ['when'] : []),
       ...(reason === 'surgery' || reason === 'injury' ? ['restrictions'] : []),
-      ...(reason === 'stronger' ? ['painYN', 'pastEvent'] : []),
-      ...(hasPain ? ['pain'] : []),
-      'surgeryChance',
+      // Get stronger: pain is optional, so ask first and only then how long and how much.
+      ...(reason === 'stronger'
+        ? [
+            'painYN',
+            ...(a.painYN === 'yes' ? ['when', 'pain'] : []),
+            'pastEvent',
+            ...(a.pastEvent === 'surgery'
+              ? ['surgeryDetails', 'surgeryWhen']
+              : []),
+            ...(a.pastEvent === 'injury' ? ['injuryWhen'] : []),
+          ]
+        : []),
+      ...(hasPain && reason !== 'stronger' ? ['pain'] : []),
+      // Get stronger skips surgery likelihood and what they've tried.
+      ...(reason === 'stronger' ? [] : ['surgeryChance']),
       // Only ask about a planned surgery when they think it's more likely than not.
-      ...(surgeryChance > 50 ? ['surgeryPlanned'] : []),
+      ...(surgeryChance > 50 && reason !== 'stronger'
+        ? ['surgeryPlanned']
+        : []),
       // A planned surgery: ask which one and when.
-      ...(surgeryChance > 50 && a.surgeryPlanned === 'yes'
+      ...(surgeryChance > 50 &&
+      reason !== 'stronger' &&
+      a.surgeryPlanned === 'yes'
         ? ['plannedSurgery', 'plannedWhen']
         : []),
-      'tried',
+      ...(reason === 'stronger' ? [] : ['tried']),
       // Nothing tried yet: no reassurance screen needed.
-      ...(((a.tried as string[] | undefined) ?? []).some(
-        (id) => id !== 'nothing',
-      )
+      ...(reason !== 'stronger' &&
+      ((a.tried as string[] | undefined) ?? []).some((id) => id !== 'nothing')
         ? ['triedInfo']
         : []),
     ],
@@ -233,7 +264,10 @@ function buildFlow(
       'consistencyInfo',
       'movements',
       // Skip the cause when they already told us (recovering from surgery or an injury).
-      ...(moves.length && reason !== 'surgery' && reason !== 'injury'
+      ...(moves.length &&
+      reason !== 'surgery' &&
+      reason !== 'injury' &&
+      !(reason === 'stronger' && a.pastEvent && a.pastEvent !== 'neither')
         ? ['movementCause']
         : []),
       ...(moves.length && a.movementCause === 'surgery'
@@ -298,6 +332,7 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
       ['restrictions', 'Restrictions'],
       ['painYN', 'Any pain now?'],
       ['pastEvent', 'Past event'],
+      ['injuryWhen', 'When was the injury (get stronger)'],
       ['pain', 'Pain intensity'],
       ['surgeryChance', 'Chance of surgery'],
       ['surgeryPlanned', 'Surgery planned?'],
@@ -356,6 +391,75 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
 const JUMP_ORDER = JUMP_GROUPS.flatMap(([, items]) => items.map(([id]) => id));
 
 export default function ThriveEnrollment() {
+  return (
+    <VariantSidebar
+      title="Thrive Enrollment"
+      author="Francisca"
+      groups={[
+        {
+          param: 'variant',
+          title: 'First screen',
+          options: [
+            { id: 'cards', label: 'Current · Photo cards' },
+            {
+              id: 'proof',
+              label: 'Promise first',
+              hint: 'Hero photo and benefits, gender as buttons',
+            },
+            {
+              id: 'coach',
+              label: 'A person asks',
+              hint: 'A physical therapist asks and says why',
+            },
+            {
+              id: 'split',
+              label: 'Photo is the screen',
+              hint: 'Two full-height halves',
+            },
+          ],
+        },
+        {
+          param: 'plan',
+          title: 'Your plan screen',
+          options: [
+            { id: 'list', label: 'Current · Timeline list' },
+            {
+              id: 'photo',
+              label: 'Photo story',
+              hint: 'Photo hero, a photo card per phase',
+            },
+            {
+              id: 'curve',
+              label: 'Goal curve',
+              hint: 'A chart climbing from today to the goal',
+            },
+            {
+              id: 'bento',
+              label: 'Plan at a glance',
+              hint: 'Goal card with an 8-week track, bento of perks',
+            },
+          ],
+        },
+      ]}
+    >
+      {({ variant, plan }) => (
+        <Enrollment
+          key={variant}
+          landing={variant as Landing}
+          plan={plan as PlanVariant}
+        />
+      )}
+    </VariantSidebar>
+  );
+}
+
+function Enrollment({
+  landing,
+  plan,
+}: {
+  landing: Landing;
+  plan: PlanVariant;
+}) {
   const [current, setCurrent] = useState('gender');
   const [history, setHistory] = useState<string[]>([]);
   const [answers, setAnswers] = useState<Answers>({});
@@ -989,6 +1093,13 @@ export default function ThriveEnrollment() {
           </p>
         </div>
       );
+      // Gonçalo's first-screen explorations replace the photo cards.
+      {
+        const pick = (id: string) => answer('gender', id);
+        if (landing === 'proof') screen = <ProofLanding onSelect={pick} />;
+        if (landing === 'coach') screen = <CoachLanding onSelect={pick} />;
+        if (landing === 'split') screen = <SplitLanding onSelect={pick} />;
+      }
       break;
     }
     case 'socialProof': {
@@ -1079,7 +1190,10 @@ export default function ThriveEnrollment() {
           : 'Think of it as physical therapy, at home';
         description = hasTried ? (
           <>
-            A <strong className="font-semibold">licensed physical therapist</strong>{' '}
+            A{' '}
+            <strong className="font-semibold">
+              licensed physical therapist
+            </strong>{' '}
             builds every session around your goals, and you get real-time
             feedback on every exercise.
           </>
@@ -1106,36 +1220,15 @@ export default function ThriveEnrollment() {
                 key={id}
                 label={item.label}
                 icon={item.icon}
-                // Get stronger isn't covered yet: once tapped, say so and grey it out.
-                description={
-                  id === 'stronger' && picked === 'stronger'
-                    ? 'Coming soon'
-                    : undefined
-                }
-                isDisabled={id === 'stronger' && picked === 'stronger'}
-                isSelected={picked === id && id !== 'stronger'}
-                onSelect={() =>
-                  id === 'stronger'
-                    ? setAnswers({ ...answers, reason: id })
-                    : answer('reason', id)
-                }
+                isSelected={picked === id}
+                onSelect={() => answer('reason', id)}
               />
             ))}
           </div>
-          {picked === 'stronger' && (
-            <motion.div {...rise(0)}>
-              <Insight
-                head="Thank you for your interest"
-                body="We’ll soon help you get stronger and improve your mobility. For now, we recommend you continue with “Overcome pain or stiffness”."
-              />
-            </motion.div>
-          )}
         </div>
       );
       footer =
-        picked && picked !== 'stronger' && !isAdvancing ? (
-          <Footer onContinue={() => next()} />
-        ) : null;
+        picked && !isAdvancing ? <Footer onContinue={() => next()} /> : null;
       break;
     }
     case 'reasonInfo': {
@@ -1358,6 +1451,13 @@ export default function ThriveEnrollment() {
             onContinue={() => next()}
           />
         ) : null;
+      break;
+    case 'injuryWhen':
+      title = 'When did your injury happen?';
+      content = singleChoice(
+        'injuryWhen',
+        WHEN_PAIN.map(({ id, label }) => ({ id, label })),
+      );
       break;
     case 'painYN':
       title = `Do you feel pain in your ${areaName}?`;
@@ -1844,7 +1944,9 @@ export default function ThriveEnrollment() {
           title="Analyzing your answers"
           load={load}
           items={[
-            `Reviewing your ${areaName} pain and goals`,
+            hasPain
+              ? `Reviewing your ${areaName} pain and goals`
+              : `Reviewing your ${areaName} and goals`,
             'Checking your health answers',
             'Building your care profile',
           ]}
@@ -1887,7 +1989,9 @@ export default function ThriveEnrollment() {
           ? `Recovering from ${areaName} surgery takes time, and the right exercise is one of the best ways to get your strength back${hardest ? ` and make ${hardest} easier` : ''}.`
           : reason === 'injury'
             ? `${Area} injuries${hardest ? ` that make ${hardest} hard` : ''} usually heal well with the right exercise.`
-            : `${Area} pain${hardest ? ` that makes ${hardest} hard` : ''} is very common, and it usually responds well to the right exercise.`,
+            : reason === 'stronger'
+              ? `The right exercise builds strength in your ${areaName}${hardest ? ` and makes ${hardest} easier` : ''}.`
+              : `${Area} pain${hardest ? ` that makes ${hardest} hard` : ''} is very common, and it usually responds well to the right exercise.`,
         reason === 'surgery' && pain < 7
           ? 'We’ll start gently, following your surgeon’s guidance, then build strength step by step.'
           : pain >= 7
@@ -1978,6 +2082,14 @@ export default function ThriveEnrollment() {
       break;
     case 'projection': {
       const hardest = struggleLabels[0];
+      const planProps = {
+        goalId: (answers.wantBack as string) ?? 'hiking',
+        goal,
+        hardest,
+      };
+      if (plan === 'photo') screen = <PhotoPlan {...planProps} />;
+      if (plan === 'curve') screen = <CurvePlan {...planProps} />;
+      if (plan === 'bento') screen = <BentoPlan {...planProps} />;
       title = `Your plan to ${goal.plan}`;
       content = (
         <div className="flex flex-col gap-10">
@@ -2636,16 +2748,15 @@ export default function ThriveEnrollment() {
     <MotionConfig reducedMotion="user">
       {/* Phones: no double-tap zoom, and 16px fields so iOS doesn't zoom in on focus. */}
       <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh touch-manipulation flex-col overflow-hidden max-md:[&_input]:text-[16px] max-md:[&_select]:text-[16px] max-md:[&_textarea]:text-[16px]">
-        <GradientBackground />
+        {!(current === 'gender' && landing === 'split') && (
+          <GradientBackground />
+        )}
         {/* Figma web-header: back + logo left, progress centered, actions right. */}
         <header className="relative z-20 flex w-full shrink-0 items-center justify-between gap-4 px-6 py-3 lg:px-16 lg:py-5">
           <div className="flex items-center gap-2">
             {canGoBack && <BackButton onClick={back} />}
             <SwordLogo
-              className={cn(
-                'h-6 w-[97px]',
-                canGoBack && 'max-lg:hidden',
-              )}
+              className={cn('h-6 w-[97px]', canGoBack && 'max-lg:hidden')}
             />
           </div>
           {(hasProgress || canGoBack) && (
@@ -2694,53 +2805,53 @@ export default function ThriveEnrollment() {
             >
               Log in
             </a>
-          <Drawer open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-            <DrawerTrigger
-              aria-label="Jump to a screen"
-              className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full"
-            >
-              <Menu className="size-5" strokeWidth={1.5} />
-            </DrawerTrigger>
-            <DrawerContent>
-              <div className="mx-auto flex min-h-0 w-full max-w-(--breakpoint-sm) flex-col">
-                <DrawerHeader>
-                  <DrawerTitle>Jump to a screen</DrawerTitle>
-                  <DrawerDescription>
-                    Prototype only. Your answers so far are kept.
-                  </DrawerDescription>
-                </DrawerHeader>
-                <nav className="flex min-h-0 flex-col gap-5 overflow-y-auto px-5 pt-4 pb-6">
-                  {JUMP_GROUPS.map(([group, items]) => (
-                    <div key={group} className="flex flex-col gap-1">
-                      <span className="text-body-small-strong text-foreground-neutral-faded px-3 pb-1">
-                        {group}
-                      </span>
-                      {items.map(([id, label]) => (
-                        <button
-                          key={id}
-                          type="button"
-                          onClick={() => jumpTo(id)}
-                          className={cn(
-                            'text-body-medium-default flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left',
-                            id === current
-                              ? 'bg-background-brand-default/10 text-foreground-brand-default'
-                              : 'hover:bg-background-neutral-faded',
-                          )}
-                        >
-                          {label}
-                          {!menuFlow.includes(id) && (
-                            <span className="text-body-small-default text-foreground-neutral-faded">
-                              Not on this path
-                            </span>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  ))}
-                </nav>
-              </div>
-            </DrawerContent>
-          </Drawer>
+            <Drawer open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+              <DrawerTrigger
+                aria-label="Jump to a screen"
+                className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full"
+              >
+                <Menu className="size-5" strokeWidth={1.5} />
+              </DrawerTrigger>
+              <DrawerContent>
+                <div className="mx-auto flex min-h-0 w-full max-w-(--breakpoint-sm) flex-col">
+                  <DrawerHeader>
+                    <DrawerTitle>Jump to a screen</DrawerTitle>
+                    <DrawerDescription>
+                      Prototype only. Your answers so far are kept.
+                    </DrawerDescription>
+                  </DrawerHeader>
+                  <nav className="flex min-h-0 flex-col gap-5 overflow-y-auto px-5 pt-4 pb-6">
+                    {JUMP_GROUPS.map(([group, items]) => (
+                      <div key={group} className="flex flex-col gap-1">
+                        <span className="text-body-small-strong text-foreground-neutral-faded px-3 pb-1">
+                          {group}
+                        </span>
+                        {items.map(([id, label]) => (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => jumpTo(id)}
+                            className={cn(
+                              'text-body-medium-default flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left',
+                              id === current
+                                ? 'bg-background-brand-default/10 text-foreground-brand-default'
+                                : 'hover:bg-background-neutral-faded',
+                            )}
+                          >
+                            {label}
+                            {!menuFlow.includes(id) && (
+                              <span className="text-body-small-default text-foreground-neutral-faded">
+                                Not on this path
+                              </span>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    ))}
+                  </nav>
+                </div>
+              </DrawerContent>
+            </Drawer>
           </div>
         </header>
         <AnimatePresence mode="wait">

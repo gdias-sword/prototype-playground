@@ -791,13 +791,18 @@ export function healthFlags({
   gender,
   area,
   when,
+  noDuration,
 }: {
   gender?: string;
   area?: string;
   when?: string;
+  noDuration?: boolean;
 }): Option[] {
-  const underMonth = when === 'lt2' || when === '2to4' || when === 'lt6w';
-  const underQuarter = underMonth || when === '1to3' || when === '6wto3m';
+  const underMonth =
+    !noDuration && (when === 'lt2' || when === '2to4' || when === 'lt6w');
+  // Without a start date (get stronger, no pain), always ask about cancer.
+  const underQuarter =
+    noDuration || underMonth || when === '1to3' || when === '6wto3m';
   const inArea = (...areas: string[]) => !!area && areas.includes(area);
   const list: (Option | false)[] = [
     gender !== 'male' && {

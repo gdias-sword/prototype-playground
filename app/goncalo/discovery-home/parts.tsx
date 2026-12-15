@@ -1,7 +1,6 @@
 'use client';
 
 import { Button } from '@/design/components/button';
-import { IconChartUp } from '@/design/icons/chart-up';
 import { IconChat } from '@/design/icons/chat';
 import { IconHome } from '@/design/icons/home';
 import { IconMediaCenter } from '@/design/icons/media-center';
@@ -163,7 +162,6 @@ export function StatusBar({ isInverse = false }: { isInverse?: boolean }) {
 
 export const tabs = [
   { id: 'home', icon: IconHome },
-  { id: 'progress', icon: IconChartUp },
   { id: 'chat', icon: IconChat },
   {
     id: 'library',

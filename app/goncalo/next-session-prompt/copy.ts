@@ -25,10 +25,14 @@ const sharedCopy: PromptCopy = {
   duration: '15 min',
 };
 
-// Bloom uses the same copy as Thrive. Its second session is a pelvic session
-// that doesn't need the pod.
+// Bloom keeps the generic copy: its second session is a pelvic session that
+// doesn't need the pod. Thrive's card names the movement session from Figma.
 export const promptCopy: Record<Product, PromptCopy> = {
-  thrive: sharedCopy,
+  thrive: {
+    ...sharedCopy,
+    session: 'Knee and hip strength',
+    duration: 'Movement · 10 min',
+  },
   bloom: sharedCopy,
 };
 

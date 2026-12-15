@@ -3,23 +3,37 @@
 // Non-happy path of the activation journey: the member doesn't start the
 // movement assessment from the Ready screen right away
 // Control — no way out of Ready, exactly what ships today
-// V1 — an ✕ on Ready offers an educational video, then Discovery Home
-// V2 — "I can't right now" sets a reminder up to 4 days out, then Discovery Home
+// Reminder — "I can't right now" sets a reminder up to 4 days out, then Discovery Home
+// Land, then offer — the reminder, then Discovery Home and the toast, and only
+//   then the educational video sheet rises, so the member has landed before
+//   we offer anything
 // "Relaunch app" mimics killing and reopening the app at any point
 
-import { VariantSwitcher } from '@/components/variant-switcher';
+import { VariantSidebar } from '@/components/variant-sidebar';
 import { Flow, type Version } from './flow';
 
 export default function DiscoveryHomeFlow() {
   return (
-    <VariantSwitcher
-      variants={[
-        { id: 'control', label: 'Control · No exit' },
-        { id: 'video', label: 'V1 · Exit to video' },
-        { id: 'reminder', label: 'V2 · Remind me later' },
+    <VariantSidebar
+      title="Discovery Home Flow"
+      author="Gonçalo"
+      groups={[
+        {
+          param: 'variant',
+          title: 'Exit from Ready',
+          options: [
+            { id: 'control', label: 'Control · No exit' },
+            { id: 'reminder', label: 'Remind me later' },
+            {
+              id: 'land-then-offer',
+              label: 'Land, then offer',
+              hint: 'Discovery Home and toast, then the sheet',
+            },
+          ],
+        },
       ]}
     >
-      {(version) => <Flow key={version} version={version as Version} />}
-    </VariantSwitcher>
+      {({ variant }) => <Flow key={variant} version={variant as Version} />}
+    </VariantSidebar>
   );
 }
