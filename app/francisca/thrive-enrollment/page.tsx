@@ -954,7 +954,6 @@ function Enrollment({ plan }: { plan: PlanVariant }) {
                 <ChoiceCard
                   label={option.label}
                   description={option.description}
-                  icon={option.icon}
                   isMulti
                   isSelected={isSelected}
                   onSelect={() => {
