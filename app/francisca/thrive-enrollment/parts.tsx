@@ -90,7 +90,7 @@ export function ChoiceCard({
         image && !isImageCompact
           ? 'gap-5 py-4 lg:py-5'
           : Icon || image
-            ? 'gap-4 py-2 pl-2'
+            ? 'gap-4 py-3'
             : 'gap-4 py-3.5',
         isOpen ? 'rounded-t-2xl' : frame,
       )}
@@ -101,7 +101,7 @@ export function ChoiceCard({
           src={assetSrc(image)}
           className={cn(
             'bg-background-neutral-faded size-20 shrink-0 rounded-xl object-cover lg:size-24',
-            isImageCompact && 'size-12 rounded-lg lg:size-12',
+            isImageCompact && 'size-12 lg:size-12',
             imageClassName,
           )}
         />
@@ -486,12 +486,11 @@ export function IconBadge({
   return (
     <span
       className={cn(
-        'flex shrink-0 items-center justify-center',
+        'flex shrink-0 items-center justify-center rounded-xl',
         tone ?? 'bg-(--color-product-100) text-(--color-product-900)',
-        // 8px: the option card's 16px corner minus its 8px inset.
-        size === 'small' && 'size-12 rounded-lg',
-        size === 'medium' && 'size-16 rounded-xl',
-        size === 'large' && 'size-24 rounded-2xl',
+        size === 'small' && 'size-12',
+        size === 'medium' && 'size-16',
+        size === 'large' && 'size-24',
       )}
     >
       <Icon
@@ -658,7 +657,7 @@ export function FeatureList({
     <ul className="flex flex-col gap-5">
       {items.map((item) => (
         <li key={item.head} className="flex items-start gap-4">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-(--color-product-100) text-(--color-product-900)">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-(--color-product-100) text-(--color-product-900)">
             <item.icon className="size-6" strokeWidth={1.5} />
           </span>
           <div className="flex flex-col gap-0.5">
@@ -1326,7 +1325,7 @@ export function TodayToGoal({
                 ] as [LucideIcon, string, string][]
               ).map(([Icon, label, value]) => (
                 <li key={label} className="flex items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-(--color-product-100) text-(--color-product-900)">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--color-product-100) text-(--color-product-900)">
                     <Icon className="size-5" strokeWidth={1.75} />
                   </span>
                   <span className="flex min-w-0 flex-col">
@@ -1356,7 +1355,7 @@ export function TodayToGoal({
           src={assetSrc(gradient)}
           className="absolute -right-1/4 -bottom-1/2 w-[140%] max-w-none opacity-70"
         />
-        <span className="bg-background-neutral-default text-foreground-brand-default relative flex size-14 items-center justify-center rounded-2xl shadow-sm">
+        <span className="bg-background-neutral-default text-foreground-brand-default relative flex size-14 items-center justify-center rounded-xl shadow-sm">
           <GoalIcon className="size-7" strokeWidth={1.5} />
         </span>
         <span className="relative flex flex-col gap-1">
@@ -1418,7 +1417,7 @@ export function ClinicianNote({ children }: { children: ReactNode }) {
   return (
     <div className="border-border-neutral-subtle flex flex-col gap-4 rounded-3xl border p-5 lg:p-6">
       <div className="flex items-center gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-(--color-product-100)">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-(--color-product-100)">
           <SwordLogo viewBox="0 3 34 61" className="h-5 w-auto" />
         </span>
         <div className="flex flex-col">
@@ -1643,13 +1642,13 @@ export function ListCard({
       onClick={onSelect}
       className={cn(
         pressableCard,
-        'group flex w-full cursor-pointer items-center gap-4 rounded-2xl border p-2 pr-4 text-left',
+        'group flex w-full cursor-pointer items-center gap-4 rounded-2xl border px-4 py-3 text-left',
         isSelected
           ? 'border-background-brand-default bg-background-brand-faded/50'
           : 'border-border-neutral-default bg-background-neutral-default hover:border-border-neutral-strong',
       )}
     >
-      <span className="bg-background-neutral-faded relative size-12 shrink-0 overflow-hidden rounded-lg">
+      <span className="bg-background-neutral-faded relative size-12 shrink-0 overflow-hidden rounded-xl">
         {image ? (
           <img
             alt=""
