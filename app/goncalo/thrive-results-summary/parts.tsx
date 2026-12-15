@@ -3,7 +3,6 @@
 import { EASE } from '@/design/blueprints/enrollment/shell';
 import type { LucideIcon } from 'lucide-react';
 import { motion } from 'motion/react';
-import type { ReactNode } from 'react';
 
 export interface Condition {
   area: string;
@@ -61,23 +60,24 @@ const STAGES = [
   },
 ];
 
-/** The tag that points at where the member is on a scale. */
+// On both scales the marker shows the value they gave us, and the words on the
+// right say what it means.
+
+/** The tag that points at their answer on a scale. */
 function Marker({
   at,
-  halfWidth,
-  children,
+  value,
 }: {
   /** Position along the scale, in percent. */
   at: number;
-  /** Half the tag's width in pixels, to keep it inside the scale. */
-  halfWidth: number;
-  children: ReactNode;
+  value: string;
 }) {
+  // About half the tag's width, to keep it inside the scale at either end.
+  const halfWidth = 12 + value.length * 3.1;
   const within = (inset: number) =>
     `clamp(${inset}px, ${at}%, calc(100% - ${inset}px))`;
   return (
     <motion.div
-      aria-hidden
       className="relative h-9"
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
@@ -87,9 +87,10 @@ function Marker({
         className="bg-background-brand-default text-foreground-neutral-inverse text-body-small-strong absolute top-0 -translate-x-1/2 rounded-full px-3 py-1 whitespace-nowrap tabular-nums"
         style={{ left: within(halfWidth) }}
       >
-        {children}
+        {value}
       </span>
       <span
+        aria-hidden
         className="bg-background-brand-default absolute top-5 size-2 -translate-x-1/2 rotate-45 rounded-[2px]"
         style={{ left: within(14) }}
       />
@@ -100,7 +101,7 @@ function Marker({
 interface StagesProps {
   when: string;
   label: string;
-  duration?: string;
+  duration: string;
   isSurgery: boolean;
 }
 
@@ -114,19 +115,23 @@ export function Stages({
   const [from, to] = SPANS[when];
   // They picked a range, so the marker sits in the middle of it.
   const now = (from + to) / 2;
+  const current = STAGES.find(({ end }) => now < end)!;
+  const nameOf = (stage: (typeof STAGES)[number]) =>
+    (isSurgery && stage.surgeryLabel) || stage.label;
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-4">
         <h3 className="text-body-medium-strong">{title}</h3>
-        <span className="text-body-medium-strong shrink-0">{duration}</span>
+        <span className="text-body-medium-strong shrink-0">
+          {nameOf(current)}
+        </span>
       </div>
       <div className="flex flex-col">
-        <Marker at={now * 20} halfWidth={42}>
-          You’re here
-        </Marker>
+        <Marker at={now * 20} value={duration} />
         <ol className="flex gap-1">
-          {STAGES.map(({ label, surgeryLabel, note, start, end }, index) => {
-            const isCurrent = now >= start && now < end;
+          {STAGES.map((stage, index) => {
+            const { label, note, start, end } = stage;
+            const isCurrent = stage === current;
             const filled = Math.min(
               Math.max((now - start) / (end - start), 0),
               1,
@@ -161,7 +166,7 @@ export function Stages({
                         : 'text-body-small-subtle text-foreground-neutral-faded'
                     }
                   >
-                    {(isSurgery && surgeryLabel) || label}
+                    {nameOf(stage)}
                   </span>
                   <span className="text-body-small-default text-foreground-neutral-faded">
                     {note}
@@ -185,9 +190,7 @@ export function PainLevel({ score, word }: { score: number; word: string }) {
         <span className="text-body-medium-strong">{word}</span>
       </div>
       <div className="flex flex-col">
-        <Marker at={score * 10} halfWidth={28}>
-          {score}/10
-        </Marker>
+        <Marker at={score * 10} value={`${score}/10`} />
         <div
           role="meter"
           aria-label="Pain level"

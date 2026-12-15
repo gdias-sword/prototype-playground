@@ -102,7 +102,7 @@ function ConditionCard({
           </h2>
         </div>
       </div>
-      {when && (
+      {when && duration && (
         <Stages
           when={when}
           label={durationLabel}
