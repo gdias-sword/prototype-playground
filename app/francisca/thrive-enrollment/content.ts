@@ -6,6 +6,14 @@ import knee from '@/design/assets/conditions/knee.webp';
 import neck from '@/design/assets/conditions/neck.webp';
 import shoulder from '@/design/assets/conditions/shoulder.webp';
 import wrist from '@/design/assets/conditions/wrist.webp';
+import neckThumb from './assets/body/neck.jpg';
+import shoulderThumb from './assets/body/shoulder.jpg';
+import elbowThumb from './assets/body/elbow.jpg';
+import wristThumb from './assets/body/wrist.jpg';
+import backThumb from './assets/body/back.jpg';
+import hipThumb from './assets/body/hip.jpg';
+import kneeThumb from './assets/body/knee.jpg';
+import ankleThumb from './assets/body/ankle.jpg';
 import genderFemale from './assets/gender-female.jpg';
 import genderMale from './assets/gender-male.png';
 import {
@@ -123,14 +131,14 @@ export const GENDERS = [
 ];
 
 export const AREAS = [
-  { id: 'neck', label: 'Neck', name: 'neck', image: neck },
-  { id: 'shoulder', label: 'Shoulder', name: 'shoulder', image: shoulder },
-  { id: 'elbow', label: 'Elbow', name: 'elbow', image: elbow },
-  { id: 'wrist', label: 'Wrist/Hand', name: 'wrist or hand', image: wrist },
-  { id: 'back', label: 'Back', name: 'back', image: back },
-  { id: 'hip', label: 'Hip', name: 'hip', image: hip },
-  { id: 'knee', label: 'Knee', name: 'knee', image: knee },
-  { id: 'ankle', label: 'Ankle/Foot', name: 'ankle or foot', image: ankle },
+  { id: 'neck', label: 'Neck', name: 'neck', image: neck, thumb: neckThumb },
+  { id: 'shoulder', label: 'Shoulder', name: 'shoulder', image: shoulder, thumb: shoulderThumb },
+  { id: 'elbow', label: 'Elbow', name: 'elbow', image: elbow, thumb: elbowThumb },
+  { id: 'wrist', label: 'Wrist/Hand', name: 'wrist or hand', image: wrist, thumb: wristThumb },
+  { id: 'back', label: 'Back', name: 'back', image: back, thumb: backThumb },
+  { id: 'hip', label: 'Hip', name: 'hip', image: hip, thumb: hipThumb },
+  { id: 'knee', label: 'Knee', name: 'knee', image: knee, thumb: kneeThumb },
+  { id: 'ankle', label: 'Ankle/Foot', name: 'ankle or foot', image: ankle, thumb: ankleThumb },
 ];
 
 export const REASONS: Record<

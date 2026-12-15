@@ -1474,48 +1474,85 @@ function SceneTile({
 }) {
   const sky = scene ?? SKIES.varies;
   return (
+    <ListCard
+      label={label}
+      hint={sky.hint}
+      isSelected={isSelected}
+      onSelect={onSelect}
+      media={
+        <span
+          className={cn(
+            'flex size-full items-center justify-center bg-linear-to-b',
+            sky.sky,
+          )}
+        >
+          {Icon && <Icon className={cn('size-8', sky.icon)} strokeWidth={1.5} />}
+        </span>
+      }
+    />
+  );
+}
+
+/**
+ * Figma "Web-radio-buttons-large": a 72px picture on the left and the label
+ * on the right. Two per row on wider screens, one per row on phones.
+ */
+export function ListCard({
+  label,
+  hint,
+  media,
+  image,
+  isSelected,
+  onSelect,
+}: {
+  label: string;
+  hint?: string;
+  /** A photo… */
+  image?: ImageSource;
+  /** …or anything else to show in the square. */
+  media?: ReactNode;
+  isSelected: boolean;
+  onSelect: () => void;
+}) {
+  return (
     <button
       type="button"
       role="radio"
       aria-checked={isSelected}
       onClick={onSelect}
       className={cn(
-        'group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-2xl border text-left transition-[border-color,box-shadow]',
+        'group flex w-full cursor-pointer items-center gap-4 rounded-2xl border p-4 text-left transition-[border-color,background-color]',
         isSelected
-          ? 'border-background-brand-default shadow-[inset_0_0_0_1px_var(--color-background-brand-default)]'
-          : 'border-border-neutral-default hover:border-border-neutral-strong',
+          ? 'border-background-brand-default bg-background-brand-faded/50'
+          : 'border-border-neutral-strong bg-background-neutral-default hover:border-foreground-neutral-faded',
       )}
     >
-      <span
-        className={cn(
-          'relative flex h-24 items-center justify-center overflow-hidden bg-linear-to-b lg:h-28',
-          sky.sky,
-        )}
-      >
-        {/* Soft shapes give each scene some depth. */}
-        <span className="bg-background-neutral-default/40 absolute -bottom-6 -left-4 size-20 rounded-full" />
-        <span className="bg-background-neutral-default/30 absolute -top-5 -right-3 size-14 rounded-full" />
-        {Icon && (
-          <Icon
-            className={cn(
-              'size-10 transition-transform duration-300 group-hover:-translate-y-1 lg:size-12',
-              sky.icon,
-            )}
-            strokeWidth={1.5}
+      <span className="bg-background-neutral-faded relative size-[72px] shrink-0 overflow-hidden rounded-2xl">
+        {image ? (
+          <img
+            alt=""
+            src={assetSrc(image)}
+            className="size-full object-cover"
           />
+        ) : (
+          media
         )}
-        {isSelected && (
-          <span className="bg-background-brand-default text-foreground-neutral-inverse absolute top-2.5 right-2.5 flex size-6 items-center justify-center rounded-full">
-            <IconCheck className="size-3.5" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="text-body-large-subtle text-foreground-neutral-default">
+          {label}
+        </span>
+        {hint && (
+          <span className="text-body-small-default text-foreground-neutral-faded">
+            {hint}
           </span>
         )}
       </span>
-      <span className="bg-background-neutral-default flex flex-col gap-0.5 px-4 py-3">
-        <span className="text-body-medium-strong">{label}</span>
-        <span className="text-body-small-default text-foreground-neutral-faded">
-          {sky.hint}
+      {isSelected && (
+        <span className="bg-background-brand-default text-foreground-neutral-inverse flex size-6 shrink-0 items-center justify-center rounded-full">
+          <IconCheck className="size-3.5" />
         </span>
-      </span>
+      )}
     </button>
   );
 }

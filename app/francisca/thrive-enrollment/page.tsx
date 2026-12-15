@@ -119,6 +119,7 @@ import {
   DateField,
   EndScreen,
   GoalTile,
+  ListCard,
   StateSelect,
   TimeTile,
   PhoneField,
@@ -1282,18 +1283,13 @@ function Enrollment({
           <Footer onContinue={() => next()} />
         ) : null;
       content = (
-        <div
-          role="radiogroup"
-          className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3"
-        >
+        // Figma condition selection: photo cards, two per row from tablet up.
+        <div role="radiogroup" className="grid gap-4 md:grid-cols-2">
           {AREAS.map((item) => (
-            <Tile
+            <ListCard
               key={item.id}
               label={item.label}
-              image={item.image}
-              // Shorter photos on phones so all eight areas fit on one screen.
-              imageClassName="max-md:aspect-[2/1]"
-              isCompact
+              image={item.thumb}
               isSelected={answers.area === item.id}
               onSelect={() => answer('area', item.id)}
             />
@@ -1337,7 +1333,9 @@ function Enrollment({
           ? 'Where in your back is your injury?'
           : reason === 'surgery'
             ? 'Where in your back did you have surgery?'
-            : 'Where does your back hurt the most?';
+            : reason === 'stronger'
+              ? 'Which part of your back would you like to focus on?'
+              : 'Where does your back hurt the most?';
       // Coming back to an answered question: show Continue so it's clear how to move on.
       footer =
         answers['where'] && !isAdvancing ? (
@@ -1645,7 +1643,7 @@ function Enrollment({
           <Footer onContinue={() => next()} />
         ) : null;
       content = (
-        <div role="radiogroup" className="grid grid-cols-2 gap-3">
+        <div role="radiogroup" className="grid gap-4 md:grid-cols-2">
           {QUESTION_OPTIONS.timeOfDay.map((option) => (
             <TimeTile
               key={option.id}
@@ -2056,7 +2054,7 @@ function Enrollment({
         <div className="flex flex-col gap-4">
           <div
             role="radiogroup"
-            className="grid grid-cols-2 gap-3 lg:grid-cols-3"
+            className="grid gap-4 md:grid-cols-2"
           >
             {QUESTION_OPTIONS.wantBack.map((option) => (
               <GoalTile
