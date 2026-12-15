@@ -71,7 +71,6 @@ import {
   TrendingUp,
   type LucideIcon,
 } from 'lucide-react';
-import { HikingBoot } from './hiking-boot';
 
 export type Option = {
   id: string;
@@ -196,7 +195,7 @@ export const WANT_BACK: Record<
     label: 'Hiking and long walks',
     headline: 'Back to hiking',
     plan: 'get back to hiking',
-    icon: HikingBoot,
+    icon: Mountain,
   },
   kids: {
     label: 'Playing with my kids or grandkids',

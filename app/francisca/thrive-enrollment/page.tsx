@@ -11,7 +11,6 @@ import neckPhoto from '@/design/assets/conditions/neck.webp';
 import kneeRaiseHomePhoto from './assets/knee-raise-home.webp';
 import lowerBackPhoto from './assets/back-lower.png';
 import upperBackPhoto from './assets/back-upper.png';
-import { Results } from './results';
 import repFeedbackPhoto from './assets/rep-feedback.webp';
 import socialProofMan from './assets/social-proof-man.png';
 import socialProofWoman from './assets/social-proof-woman.jpg';
@@ -86,6 +85,7 @@ import {
   WHEN_PLANNED,
   WHEN_SURGERY,
   TIME_OF_DAY,
+  WHEN_TEXT,
   type Option,
 } from './content';
 import {
@@ -108,6 +108,7 @@ import {
   Scale,
   SectionProgress,
   AnalyzingScreen,
+  ClinicianNote,
   Milestones,
   DateField,
   EndScreen,
@@ -116,6 +117,7 @@ import {
   StateSelect,
   TimeTile,
   PhoneField,
+  TodayToGoal,
   QuoteCarousel,
   Tile,
 } from './parts';
@@ -409,13 +411,6 @@ function screenStatus(id: string): ScreenStatus | undefined {
   return SCREEN_STATUS[id];
 }
 
-function botherWord(score: number) {
-  if (score === 0) return 'Not at all';
-  if (score <= 3) return 'A little';
-  if (score <= 6) return 'Quite a bit';
-  return 'Severely';
-}
-
 export default function ThriveEnrollment() {
   return <Enrollment />;
 }
@@ -504,23 +499,6 @@ function Enrollment() {
         movements: ['bend', 'lift'],
         limitations: ['aid', 'prosthesis'],
       }));
-    // The results play back answers too: fill a sample for any that are missing.
-    if (id === 'summary') {
-      setAnswers((value) => ({
-        where: 'lower',
-        when: value.reason === 'surgery' ? '6wto3m' : '1to3',
-        ...((value.area ?? 'back') === 'back' && {
-          struggles: ['sitting', 'standing'],
-        }),
-        ...value,
-      }));
-      setBother((all) => ({
-        'bother:sitting': 6,
-        'bother:standing': 3,
-        ...all,
-      }));
-      if (!sliders.pain) setPain(7);
-    }
     // The planned surgery screens only show after "Yes" to a planned surgery.
     if (id === 'plannedSurgery' || id === 'plannedWhen') {
       setAnswers((value) => ({ ...value, surgeryPlanned: 'yes' }));
@@ -875,6 +853,14 @@ function Enrollment() {
     const pickedIds = (answers.struggles as string[] | undefined) ?? [];
     const items = list.filter((option) => pickedIds.includes(option.id));
     const shown = items.length ? items : list.slice(0, 1);
+    const verdict = (n: number) =>
+      n === 0
+        ? 'Not at all'
+        : n <= 3
+          ? 'A little'
+          : n <= 6
+            ? 'Quite a bit'
+            : 'Severely';
     {
       title =
         shown.length === 1
@@ -917,7 +903,7 @@ function Enrollment() {
                       {state ? value : '–'}
                     </span>
                     <span className="text-body-small-strong text-foreground-neutral-faded whitespace-nowrap">
-                      {state === 'set' ? botherWord(value) : ' '}
+                      {state === 'set' ? verdict(value) : ' '}
                     </span>
                   </div>
                 </div>
@@ -1922,52 +1908,87 @@ function Enrollment() {
     }
     case 'summary': {
       const Area = areaName[0].toUpperCase() + areaName.slice(1);
-      const struggles = (STRUGGLES[areaItem.id] ?? [])
-        .filter(({ id }) => struggleIds.includes(id))
-        .map(({ id, label }) => {
-          const score = bother[`bother:${id}`] ?? 0;
-          return { label, score, word: botherWord(score) };
-        })
-        .sort((a, b) => b.score - a.score);
-      const hardest = struggles[0]?.label.toLowerCase();
+      const facts: [string, string][] = [
+        ...(hasPain
+          ? [['Pain level', `${pain}/10 · ${painWord}`] as [string, string]]
+          : []),
+        ...(answers.when
+          ? [
+              [
+                reason === 'surgery'
+                  ? 'Since surgery'
+                  : reason === 'injury'
+                    ? 'Since injury'
+                    : 'Since',
+                `${WHEN_TEXT[answers.when as string]} ago`,
+              ] as [string, string],
+            ]
+          : []),
+        ...(struggleLabels.length
+          ? [
+              ['Hardest right now', struggleLabels.join(', ')] as [
+                string,
+                string,
+              ],
+            ]
+          : []),
+      ];
+      const hardest = struggleLabels[0]?.toLowerCase();
+      // What the answers mean, in Sword's voice. Copy to be reviewed by clinical.
+      const note = [
+        reason === 'surgery'
+          ? `Recovering from ${areaName} surgery takes time, and the right exercise is one of the best ways to get your strength back${hardest ? ` and make ${hardest} easier` : ''}.`
+          : reason === 'injury'
+            ? `${Area} injuries${hardest ? ` that make ${hardest} hard` : ''} usually heal well with the right exercise.`
+            : reason === 'stronger'
+              ? `The right exercise builds strength in your ${areaName}${hardest ? ` and makes ${hardest} easier` : ''}.`
+              : `${Area} pain${hardest ? ` that makes ${hardest} hard` : ''} is very common, and it usually responds well to the right exercise.`,
+        reason === 'surgery' && pain < 7
+          ? 'We’ll start gently, following your surgeon’s guidance, then build strength step by step.'
+          : pain >= 7
+            ? 'Because your pain is high right now, we’ll start gently, with movements that calm it down before building strength.'
+            : pain >= 4
+              ? 'We’ll start with gentle mobility, then build strength step by step so everyday moves feel easier.'
+              : 'Since your pain is mild, we can focus on strength early, to help keep it from coming back.',
+        `From there, we work toward helping you ${goal.plan}.`,
+      ].join(' ');
+      eyebrow = 'Your results';
+      title = 'Here’s where you are, and where you’re going';
       footer = <Footer label="See my plan" onContinue={() => next()} />;
-      screen = (
-        <Results
-          condition={{
-            area: Area,
-            photo:
-              areaItem.id === 'back' && answers.where === 'upper'
-                ? upperBackPhoto
-                : areaItem.image,
-            when: hasPain ? (answers.when as string | undefined) : undefined,
-            isSurgery: reason === 'surgery',
-            pain: hasPain ? pain : undefined,
-            painWord,
-            struggles,
-          }}
-          goal={goal.headline}
-          goalIcon={goal.icon}
-          // What the answers mean, in Sword's voice. Copy to be reviewed by clinical.
-          take={[
-            reason === 'surgery'
-              ? `Recovering from ${areaName} surgery takes time, and the right exercise is one of the best ways to get your strength back.`
-              : reason === 'injury'
-                ? `${Area} injuries like yours usually heal well with the right exercise.`
-                : reason === 'stronger'
-                  ? `The right exercise builds strength in your ${areaName}.`
-                  : `${Area} pain like yours usually responds well to the right exercise.`,
-            !hasPain
-              ? `We’ll start at a level that feels comfortable${hardest ? `, with movements that make ${hardest} easier` : ''}.`
-              : reason === 'surgery' && pain < 7
-                ? `We’ll start gently, following your surgeon’s guidance${hardest ? `, with movements that make ${hardest} easier` : ''}.`
-                : pain >= 7
-                  ? `Because your pain is high right now, we’ll start gently, with movements that ${hardest ? `make ${hardest} easier` : 'calm it down'}.`
-                  : pain >= 4
-                    ? `We’ll start with gentle mobility${hardest ? ` to make ${hardest} easier` : ''}.`
-                    : 'Since your pain is mild, we can focus on strength early, to help keep it from coming back.',
-            `Then we’ll build the strength you need to ${goal.plan}.`,
-          ].join(' ')}
-        />
+      content = (
+        <div className="flex flex-col gap-6">
+          <TodayToGoal
+            areaLabel={
+              answers.where === 'upper'
+                ? 'Upper back'
+                : answers.where === 'lower'
+                  ? 'Lower back'
+                  : areaName.charAt(0).toUpperCase() + areaName.slice(1)
+            }
+            area={
+              areaItem.id === 'back' && answers.where
+                ? (answers.where as string)
+                : areaItem.id
+            }
+            side={answers.side as string | undefined}
+            facts={facts.length ? facts : [['Focus area', Area]]}
+            pain={hasPain ? pain : undefined}
+            goalIcon={goal.icon}
+            goal={goal.headline}
+          />
+          <ClinicianNote>{note}</ClinicianNote>
+          <div className="flex items-center gap-3">
+            <img
+              alt=""
+              src={assetSrc(juliePhoto)}
+              className="bg-background-brand-faded size-9 shrink-0 rounded-full object-cover object-top"
+            />
+            <span className="text-body-medium-default text-foreground-neutral-faded">
+              Your answers will be shared with your physical therapist, so your
+              plan fits you from day one.
+            </span>
+          </div>
+        </div>
       );
       break;
     }
