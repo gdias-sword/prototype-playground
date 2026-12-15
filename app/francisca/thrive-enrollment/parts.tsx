@@ -15,10 +15,6 @@ import gradientLayer03 from './assets/gradient/layer-03.svg';
 import {
   ArrowDown,
   ArrowLeft,
-  ArrowRight,
-  CalendarDays,
-  Footprints,
-  MapPin,
   Lightbulb,
   Plus,
   Quote,
@@ -1218,166 +1214,6 @@ export function QuoteCarousel({ quotes }: { quotes: [string, string][] }) {
   );
 }
 
-/** Results: where they are today, an arrow, and where they want to be. */
-const PAIN_WORDS = ['No pain', 'Mild', 'Moderate', 'Severe'];
-
-export function TodayToGoal({
-  area,
-  areaLabel,
-  side,
-  facts,
-  pain,
-  goalIcon: GoalIcon,
-  goal,
-}: {
-  area: string;
-  /** Shown as a tag on the body, e.g. "Lower back". */
-  areaLabel: string;
-  side?: string;
-  facts: [string, string][];
-  /** 0–10, drawn as a small meter under the facts. */
-  pain?: number;
-  goalIcon: LucideIcon;
-  goal: string;
-}) {
-  // Pull the facts apart so each layout can place them its own way.
-  const painWord = facts
-    .find(([label]) => label === 'Pain level')?.[1]
-    .split(' · ')[1];
-  const since = facts.find(([label]) => label.startsWith('Since'));
-  const hardest =
-    facts.find(([label]) => label === 'Hardest right now')?.[1].split(', ') ??
-    [];
-  // Where the "You" marker sits on the 0–10 scale, in %.
-  const markerAt = pain === undefined ? 0 : (pain / 10) * 100;
-  return (
-    <div className="border-border-neutral-subtle relative grid overflow-hidden rounded-3xl border lg:grid-cols-2">
-      {/* Today */}
-      <div className="bg-background-neutral-default flex flex-col gap-5 p-5 lg:p-6 lg:pr-8">
-        <div className="flex flex-col">
-          <span className="text-body-large-strong">Your care profile</span>
-          <span className="text-body-small-default text-foreground-neutral-faded">
-            Where you’re starting from
-          </span>
-        </div>
-        <div className="flex flex-col gap-5">
-          {pain !== undefined && (
-            <div className="border-border-neutral-subtle flex flex-col gap-3 rounded-2xl border p-4">
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="text-body-medium-strong">Pain level</span>
-                <span className="text-body-small-default text-foreground-neutral-faded">
-                  Last week
-                </span>
-              </div>
-              <div className="relative mt-9">
-                <div className="h-2 rounded-full bg-linear-to-r from-(--color-teal-200) via-(--color-blue-300) to-(--color-red-400)" />
-                <motion.div
-                  initial={{ left: '0%', opacity: 0 }}
-                  animate={{ left: `${markerAt}%`, opacity: 1 }}
-                  transition={{ delay: 0.3, duration: 0.8, ease: 'easeOut' }}
-                  className="absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
-                >
-                  <span
-                    className={cn(
-                      'bg-background-brand-default text-foreground-neutral-inverse text-body-small-strong absolute bottom-full mb-2.5 rounded-lg px-2.5 py-1 whitespace-nowrap shadow-sm',
-                      // Keep the tag inside the card at the ends.
-                      markerAt <= 10
-                        ? 'left-0 -translate-x-2'
-                        : markerAt >= 90
-                          ? 'right-0 translate-x-2'
-                          : 'left-1/2 -translate-x-1/2',
-                    )}
-                  >
-                    You · {pain}
-                  </span>
-                  <span className="bg-background-neutral-default border-background-brand-default size-5 rounded-full border-[5px] shadow-md" />
-                </motion.div>
-              </div>
-              <div className="text-body-small-default text-foreground-neutral-faded grid grid-cols-4">
-                {PAIN_WORDS.map((word, i) => (
-                  <span
-                    key={word}
-                    className={cn(
-                      i === 0
-                        ? 'text-left'
-                        : i === 3
-                          ? 'text-right'
-                          : 'text-center',
-                      word === painWord &&
-                        'text-foreground-neutral-default text-body-small-strong',
-                    )}
-                  >
-                    {word}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-          <div className="flex items-center gap-4">
-            <ul className="flex min-w-0 flex-1 flex-col gap-4">
-              {(
-                [
-                  [MapPin, 'Focus area', areaLabel],
-                  ...(since ? [[CalendarDays, since[0], since[1]]] : []),
-                  ...(hardest.length
-                    ? [[Footprints, 'Hardest right now', hardest.join(', ')]]
-                    : []),
-                ] as [LucideIcon, string, string][]
-              ).map(([Icon, label, value]) => (
-                <li key={label} className="flex items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--color-product-100) text-(--color-product-900)">
-                    <Icon className="size-5" strokeWidth={1.75} />
-                  </span>
-                  <span className="flex min-w-0 flex-col">
-                    <span className="text-body-small-default text-foreground-neutral-faded">
-                      {label}
-                    </span>
-                    <span className="text-body-medium-strong">{value}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="w-20 shrink-0">
-              <BodyMap area={area} side={side} />
-            </div>
-          </div>
-        </div>
-      </div>
-      {/* Your goal, on the brand gradient */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.6, duration: 0.6 }}
-        className="bg-background-brand-default/10 relative flex flex-col justify-center gap-4 overflow-hidden p-5 lg:p-8 lg:pl-12"
-      >
-        <img
-          alt=""
-          src={assetSrc(gradient)}
-          className="absolute -right-1/4 -bottom-1/2 w-[140%] max-w-none opacity-70"
-        />
-        <span className="bg-background-neutral-default text-foreground-brand-default relative flex size-14 items-center justify-center rounded-xl shadow-sm">
-          <GoalIcon className="size-7" strokeWidth={1.5} />
-        </span>
-        <span className="relative flex flex-col gap-1">
-          <span className="text-body-small-strong text-foreground-brand-default">
-            Your goal
-          </span>
-          <span className="text-title-large-strong">{goal}</span>
-        </span>
-      </motion.div>
-      {/* Arrow sitting on the seam between today and the goal */}
-      <motion.span
-        initial={{ opacity: 0, scale: 0.6 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.9, duration: 0.4 }}
-        className="bg-background-neutral-default text-foreground-brand-default border-border-neutral-subtle absolute top-1/2 left-1/2 z-10 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border shadow-md max-lg:hidden"
-      >
-        <ArrowRight className="size-5" />
-      </motion.span>
-    </div>
-  );
-}
-
 /** What the answers mean, written as plain insights (no person attached). */
 export function AnswerInsights({
   items,
@@ -1408,28 +1244,6 @@ export function AnswerInsights({
           </motion.li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-/** A short note on what the answers mean, in Sword's voice. */
-export function ClinicianNote({ children }: { children: ReactNode }) {
-  return (
-    <div className="border-border-neutral-subtle flex flex-col gap-4 rounded-3xl border p-5 lg:p-6">
-      <div className="flex items-center gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-(--color-product-100)">
-          <SwordLogo viewBox="0 3 34 61" className="h-5 w-auto" />
-        </span>
-        <div className="flex flex-col">
-          <span className="text-body-medium-strong">
-            Our take on your answers
-          </span>
-          <span className="text-body-small-default text-foreground-neutral-faded">
-            What this means for your plan
-          </span>
-        </div>
-      </div>
-      <p className="text-body-large-default">{children}</p>
     </div>
   );
 }
