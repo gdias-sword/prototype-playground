@@ -1,8 +1,6 @@
 'use client';
 
 import { CelebrationMark } from './summary/celebration';
-import { BentoPlan, CurvePlan, PhotoPlan, type PlanVariant } from './plan';
-import { VariantSidebar } from '@/components/variant-sidebar';
 import { ADAPT, GotYouAnswers, type GotYouItem } from './got-you';
 import { IconChevronRight } from '@/design/icons/chevron-right';
 import { IconWorld } from '@/design/icons/world';
@@ -387,41 +385,10 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
 const JUMP_ORDER = JUMP_GROUPS.flatMap(([, items]) => items.map(([id]) => id));
 
 export default function ThriveEnrollment() {
-  return (
-    <VariantSidebar
-      title="Thrive Enrollment"
-      author="Francisca"
-      groups={[
-        {
-          param: 'plan',
-          title: 'Your plan screen',
-          options: [
-            { id: 'list', label: 'Current · Timeline list' },
-            {
-              id: 'photo',
-              label: 'Photo story',
-              hint: 'Photo hero, a photo card per phase',
-            },
-            {
-              id: 'curve',
-              label: 'Goal curve',
-              hint: 'A chart climbing from today to the goal',
-            },
-            {
-              id: 'bento',
-              label: 'Plan at a glance',
-              hint: 'Goal card with an 8-week track, bento of perks',
-            },
-          ],
-        },
-      ]}
-    >
-      {({ plan }) => <Enrollment plan={plan as PlanVariant} />}
-    </VariantSidebar>
-  );
+  return <Enrollment />;
 }
 
-function Enrollment({ plan }: { plan: PlanVariant }) {
+function Enrollment() {
   const [current, setCurrent] = useState('gender');
   const [history, setHistory] = useState<string[]>([]);
   const [answers, setAnswers] = useState<Answers>({});
@@ -2035,14 +2002,6 @@ function Enrollment({ plan }: { plan: PlanVariant }) {
       break;
     case 'projection': {
       const hardest = struggleLabels[0];
-      const planProps = {
-        goalId: (answers.wantBack as string) ?? 'hiking',
-        goal,
-        hardest,
-      };
-      if (plan === 'photo') screen = <PhotoPlan {...planProps} />;
-      if (plan === 'curve') screen = <CurvePlan {...planProps} />;
-      if (plan === 'bento') screen = <BentoPlan {...planProps} />;
       title = `Your plan to ${goal.plan}`;
       content = (
         <div className="flex flex-col gap-10">
