@@ -93,6 +93,7 @@ import {
   BackButton,
   Card,
   ChoiceCard,
+  ChoiceFeedback,
   Chip,
   Consent,
   Eyebrow,
@@ -673,11 +674,11 @@ function Enrollment() {
   ) {
     const picked = answers[id] as string | undefined;
     const feedback = picked ? reply(picked) : null;
-    footer = <Footer isDisabled={!picked} onContinue={() => next()} />;
+    footer = <Footer missing={!picked && 'Choose an option to continue'} onContinue={() => next()} />;
     return (
       <div role="radiogroup" className="grid gap-3">
         {options.map((option) => (
-          <Fragment key={option.id}>
+          <div key={option.id}>
             <ChoiceCard
               label={option.label}
               description={option.description}
@@ -685,22 +686,12 @@ function Enrollment() {
               isSelected={picked === option.id}
               onSelect={() => setAnswers({ ...answers, [id]: option.id })}
             />
-            {picked === option.id && feedback && (
-              <motion.div
-                key={picked}
-                {...rise(0)}
-                className="scroll-mb-32"
-                onAnimationComplete={() =>
-                  document
-                    .getElementById('choice-feedback')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-                }
-                id="choice-feedback"
-              >
+            <ChoiceFeedback isOpen={picked === option.id && !!feedback}>
+              {feedback && (
                 <Insight head={feedback.head} body={feedback.body} />
-              </motion.div>
-            )}
-          </Fragment>
+              )}
+            </ChoiceFeedback>
+          </div>
         ))}
       </div>
     );
@@ -723,7 +714,11 @@ function Enrollment() {
     const picked = selected.filter((value) => value !== exclusive);
     footer = (
       <Footer
-        isDisabled={!picked.length || isIncomplete}
+        missing={
+          !picked.length
+            ? 'Choose at least one option to continue'
+            : isIncomplete && 'Fill in the text box to continue'
+        }
         onContinue={() => next()}
         secondary={
           noneOption && {
@@ -783,7 +778,7 @@ function Enrollment() {
     onChange: (n: number) => void;
   }) {
     const state = sliders[id];
-    footer = <Footer isDisabled={state !== 'set'} onContinue={() => next()} />;
+    footer = <Footer missing={state !== 'set' && 'Move the slider to continue'} onContinue={() => next()} />;
     return (
       <Card className="gap-6 py-8">
         <div className="flex min-h-[88px] flex-col items-center justify-center gap-1">
@@ -874,7 +869,7 @@ function Enrollment() {
       const allSet = shown.every(
         (item) => sliders[`bother:${item.id}`] === 'set',
       );
-      footer = <Footer isDisabled={!allSet} onContinue={() => next()} />;
+      footer = <Footer missing={!allSet && 'Move every slider to continue'} onContinue={() => next()} />;
       const setValue = (id: string, n: number, state: 'moving' | 'set') => {
         setBother((all) => ({ ...all, [id]: n }));
         setSliders((all) => ({ ...all, [id]: state }));
@@ -964,7 +959,7 @@ function Enrollment() {
           })}
         </div>
       );
-      footer = <Footer isDisabled={!picked.length} onContinue={() => next()} />;
+      footer = <Footer missing={!picked.length && 'Choose at least one option to continue'} onContinue={() => next()} />;
       break;
     }
     case 'gender': {
@@ -1010,7 +1005,7 @@ function Enrollment() {
               onClick={() => answer('gender', 'other')}
               className="text-body-medium-strong text-foreground-neutral-default group flex h-12 cursor-pointer items-center justify-center gap-2 px-4 tracking-[0.2px]"
             >
-              I prefer not to say
+              Other or prefer not to say
               <IconChevronRight className="size-5 transition-transform group-hover:translate-x-0.5" />
             </button>
             <p className="text-body-small-default text-foreground-neutral-faded max-w-[400px] text-center leading-[18px]">
@@ -1335,8 +1330,10 @@ function Enrollment() {
       footer =
         answers.surgeryType && !isAdvancing ? (
           <Footer
-            isDisabled={
-              answers.surgeryType === 'other' && isBlank('surgeryType')
+            missing={
+              answers.surgeryType === 'other' &&
+              isBlank('surgeryType') &&
+              'Type the name of your surgery to continue'
             }
             onContinue={() => next()}
           />
@@ -1391,7 +1388,10 @@ function Enrollment() {
       footer =
         answers.restrictions === 'yes' && !isAdvancing ? (
           <Footer
-            isDisabled={isBlank('restrictions')}
+            missing={
+              isBlank('restrictions') &&
+              'Tell us what to avoid to continue'
+            }
             onContinue={() => next()}
           />
         ) : null;
@@ -1503,8 +1503,10 @@ function Enrollment() {
       footer =
         answers.plannedSurgery && !isAdvancing ? (
           <Footer
-            isDisabled={
-              answers.plannedSurgery === 'other' && isBlank('plannedSurgery')
+            missing={
+              answers.plannedSurgery === 'other' &&
+              isBlank('plannedSurgery') &&
+              'Type the name of your surgery to continue'
             }
             onContinue={() => next()}
           />
@@ -1748,8 +1750,10 @@ function Enrollment() {
       footer =
         answers.surgeryName && !isAdvancing ? (
           <Footer
-            isDisabled={
-              answers.surgeryName === 'other' && isBlank('surgeryName')
+            missing={
+              answers.surgeryName === 'other' &&
+              isBlank('surgeryName') &&
+              'Type the name of your surgery to continue'
             }
             onContinue={() => next()}
           />
@@ -1806,9 +1810,12 @@ function Enrollment() {
       );
       footer = (
         <Footer
-          isDisabled={
-            !flags.some((value) => ids.includes(value)) ||
-            (flags.includes('other') && isBlank('health'))
+          missing={
+            !flags.some((value) => ids.includes(value))
+              ? 'Choose at least one option to continue'
+              : flags.includes('other') &&
+                isBlank('health') &&
+                'Fill in the text box to continue'
           }
           onContinue={() => next()}
           secondary={{
@@ -1992,7 +1999,11 @@ function Enrollment() {
       footer =
         answers.wantBack && !isAdvancing ? (
           <Footer
-            isDisabled={answers.wantBack === 'other' && isBlank('wantBack')}
+            missing={
+              answers.wantBack === 'other' &&
+              isBlank('wantBack') &&
+              'Fill in the text box to continue'
+            }
             onContinue={() => next()}
           />
         ) : null;
@@ -2105,12 +2116,12 @@ function Enrollment() {
       description =
         'There’s no right answer. Pick what feels most honest right now.';
       footer = (
-        <Footer isDisabled={!answers.mindset} onContinue={() => next()} />
+        <Footer missing={!answers.mindset && 'Choose an option to continue'} onContinue={() => next()} />
       );
       content = (
         <div role="radiogroup" className="grid gap-3">
           {QUESTION_OPTIONS.mindset.map((option) => (
-            <Fragment key={option.id}>
+            <div key={option.id}>
               <ChoiceCard
                 label={option.label}
                 icon={option.icon}
@@ -2118,25 +2129,13 @@ function Enrollment() {
                 isSelected={answers.mindset === option.id}
                 onSelect={() => setAnswers({ ...answers, mindset: option.id })}
               />
-              {answers.mindset === option.id && (
-                <motion.div
-                  key={option.id}
-                  {...rise(0)}
-                  className="scroll-mb-32"
-                  onAnimationComplete={() =>
-                    document
-                      .getElementById('choice-feedback')
-                      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-                  }
-                  id="choice-feedback"
-                >
-                  <Insight
-                    head={MINDSET_REPLY[option.id].tag}
-                    body={MINDSET_REPLY[option.id].body}
-                  />
-                </motion.div>
-              )}
-            </Fragment>
+              <ChoiceFeedback isOpen={answers.mindset === option.id}>
+                <Insight
+                  head={MINDSET_REPLY[option.id].tag}
+                  body={MINDSET_REPLY[option.id].body}
+                />
+              </ChoiceFeedback>
+            </div>
           ))}
         </div>
       );
@@ -2303,7 +2302,7 @@ function Enrollment() {
       footer = (
         <Footer
           label="Confirm my coverage"
-          isDisabled={!isReady}
+          missing={!isReady && 'Agree to both statements to continue'}
           onContinue={() => next()}
         />
       );
@@ -2422,7 +2421,11 @@ function Enrollment() {
       );
       footer = (
         <Footer
-          isDisabled={!answers.wc || !consents.referral}
+          missing={
+            !answers.wc
+              ? 'Answer the workers’ compensation question to continue'
+              : !consents.referral && 'Agree to the referral to continue'
+          }
           onContinue={() => (answers.wc === 'yes' ? goTo('stop') : next())}
         />
       );
@@ -2571,7 +2574,7 @@ function Enrollment() {
         footer = (
           <Footer
             label="Book my call"
-            isDisabled={!slot}
+            missing={!slot && 'Pick a time to continue'}
             onContinue={() => goTo('callBooked')}
           />
         );
@@ -2874,7 +2877,7 @@ function Enrollment() {
             )}
           </motion.main>
         </AnimatePresence>
-        {footer}
+        <Fragment key={current}>{footer}</Fragment>
       </div>
     </MotionConfig>
   );

@@ -246,7 +246,7 @@ export const WANT_BACK: Record<
 export const MINDSET_TONES: Record<string, string> = {
   worried: 'bg-red-100 text-red-600',
   afraid: 'bg-(--color-lilac-100) text-(--color-lilac-800)',
-  hopeful: 'bg-background-brand-faded text-foreground-brand-default',
+  hopeful: 'bg-(--color-product-100) text-(--color-product-900)',
   motivated: 'bg-(--color-green-100) text-(--color-green-700)',
 };
 

@@ -4,6 +4,7 @@ import { assetSrc } from '@/design/blueprints/enrollment/shell';
 import { IconCheck } from '@/design/icons/check';
 import { IconChevronDown } from '@/design/icons/chevron-down';
 import { IconChevronRight } from '@/design/icons/chevron-right';
+import { pressable } from '@/design/components/button';
 import { cn } from '@/design/utils';
 import gradient from '@/design/assets/gradients/thrive-mesh-gradient.webp';
 import { SwordLogo } from '@/design/assets/logos/sword';
@@ -23,10 +24,16 @@ import {
   Quote,
   type LucideIcon,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { isValidElement, useRef, useState, type ReactNode } from 'react';
 
 type ImageSource = string | { src: string };
+
+// The design system's press timing, with a gentler scale for large cards.
+const pressableCard = cn(
+  pressable,
+  'transition-[border-color,background-color,box-shadow,scale] motion-safe:active:not-disabled:not-data-disabled:scale-98',
+);
 
 export function ChoiceCard({
   label,
@@ -61,13 +68,13 @@ export function ChoiceCard({
 }) {
   const isOpen = isSelected && !!children;
   const frame = cn(
-    'w-full rounded-2xl border transition-[border-color,background-color]',
+    'w-full rounded-2xl border',
     // Figma web radio button: light brand fill and brand border when picked.
     isSelected
       ? 'border-background-brand-default bg-background-brand-faded/50'
       : isDisabled
         ? 'border-border-neutral-subtle bg-background-neutral-default'
-        : 'border-border-neutral-strong bg-background-neutral-default hover:border-foreground-neutral-faded',
+        : 'border-border-neutral-default bg-background-neutral-default hover:border-border-neutral-strong',
   );
   const button = (
     <button
@@ -77,12 +84,13 @@ export function ChoiceCard({
       disabled={isDisabled}
       onClick={onSelect}
       className={cn(
+        pressableCard,
         'flex min-h-[62px] w-full cursor-pointer items-center px-4 text-left',
         isDisabled && 'cursor-not-allowed opacity-50',
         image && !isImageCompact
           ? 'gap-5 py-4 lg:py-5'
           : Icon || image
-            ? 'gap-4 py-3'
+            ? 'gap-4 py-2 pl-2'
             : 'gap-4 py-3.5',
         isOpen ? 'rounded-t-2xl' : frame,
       )}
@@ -168,7 +176,7 @@ export function FollowUp({
           height="33"
           viewBox="0 0 24.5 32.5"
           fill="none"
-          className="text-(--color-border-neutral-strong) shrink-0"
+          className="text-(--color-border-neutral-default) shrink-0"
         >
           <path
             d="M0.5 0V16C0.5 24.8366 7.66344 32 16.5 32H24.5"
@@ -206,7 +214,8 @@ export function Chip({
       aria-checked={isSelected}
       onClick={onToggle}
       className={cn(
-        'bg-background-neutral-default text-body-medium-subtle text-foreground-neutral-default inline-flex min-h-12 max-w-full cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-[border-color,box-shadow]',
+        pressableCard,
+        'bg-background-neutral-default text-body-medium-subtle text-foreground-neutral-default inline-flex min-h-12 max-w-full cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-left',
         isSelected
           ? 'border-background-brand-default shadow-[inset_0_0_0_1px_var(--color-background-brand-default)]'
           : 'border-border-neutral-default hover:border-border-neutral-strong',
@@ -388,20 +397,28 @@ export function GradientBackground() {
 
 export function Footer({
   label = 'Continue',
-  isDisabled = false,
+  missing,
   secondary,
   onPrevious,
   onContinue,
 }: {
   label?: string;
-  isDisabled?: boolean;
+  /** What's still needed. The button stays enabled, and pressing it shows this. */
+  missing?: string | false;
   secondary?: { label: string; onClick: () => void };
   /** A grey "Previous" button next to Continue, as on the Figma info screens. */
   onPrevious?: () => void;
   onContinue: () => void;
 }) {
+  const [isReminding, setIsReminding] = useState(false);
   return (
-    <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center [mask-image:linear-gradient(to_bottom,transparent,black_24px)] px-6 py-6 backdrop-blur-xl lg:py-8">
+    <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-3 [mask-image:linear-gradient(to_bottom,transparent,black_24px)] px-6 py-6 backdrop-blur-xl lg:py-8">
+      <p
+        role="alert"
+        className="text-body-medium-subtle text-foreground-negative-default text-center empty:hidden"
+      >
+        {isReminding && missing}
+      </p>
       <div
         className={cn(
           'flex w-full max-w-(--breakpoint-md) gap-4 lg:w-auto',
@@ -421,14 +438,10 @@ export function Footer({
         )}
         <button
           type="button"
-          onClick={isDisabled ? undefined : onContinue}
-          aria-disabled={isDisabled}
+          onClick={missing ? () => setIsReminding(true) : onContinue}
           className={cn(
-            'text-body-medium-strong text-foreground-neutral-inverse flex h-12 items-center justify-center rounded-2xl px-8 transition-colors',
+            'text-body-medium-strong text-foreground-neutral-inverse bg-background-brand-default hover:bg-background-brand-strong flex h-12 cursor-pointer items-center justify-center rounded-2xl px-8 transition-colors',
             !secondary && 'flex-1 lg:min-w-[180px] lg:flex-none',
-            isDisabled
-              ? 'bg-background-neutral-strong cursor-not-allowed'
-              : 'bg-background-brand-default hover:bg-background-brand-strong cursor-pointer',
           )}
         >
           {label}
@@ -473,11 +486,12 @@ export function IconBadge({
   return (
     <span
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-full',
-        tone ?? 'bg-background-brand-faded text-foreground-brand-default',
-        size === 'small' && 'size-12',
-        size === 'medium' && 'size-16',
-        size === 'large' && 'size-24',
+        'flex shrink-0 items-center justify-center',
+        tone ?? 'bg-(--color-product-100) text-(--color-product-900)',
+        // 8px: the option card's 16px corner minus its 8px inset.
+        size === 'small' && 'size-12 rounded-lg',
+        size === 'medium' && 'size-16 rounded-xl',
+        size === 'large' && 'size-24 rounded-2xl',
       )}
     >
       <Icon
@@ -519,7 +533,8 @@ export function Tile({
       aria-checked={isSelected}
       onClick={onSelect}
       className={cn(
-        'group relative flex w-full cursor-pointer flex-col rounded-2xl border transition-[border-color,box-shadow,background-color]',
+        pressableCard,
+        'group relative flex w-full cursor-pointer flex-col rounded-2xl border',
         image
           ? 'overflow-hidden text-left'
           : 'min-h-36 items-center justify-center gap-3 px-3 py-5 text-center',
@@ -618,7 +633,7 @@ export function SectionProgress({
           return (
             <span
               key={index}
-              className="bg-border-neutral-strong relative h-1 flex-1 overflow-hidden rounded-full"
+              className="bg-background-neutral-strong relative h-1 flex-1 overflow-hidden rounded-full"
             >
               <motion.span
                 className="bg-background-brand-default absolute inset-y-0 left-0 rounded-full"
@@ -643,7 +658,7 @@ export function FeatureList({
     <ul className="flex flex-col gap-5">
       {items.map((item) => (
         <li key={item.head} className="flex items-start gap-4">
-          <span className="bg-background-brand-faded/60 text-foreground-brand-default flex size-12 shrink-0 items-center justify-center rounded-2xl">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-(--color-product-100) text-(--color-product-900)">
             <item.icon className="size-6" strokeWidth={1.5} />
           </span>
           <div className="flex flex-col gap-0.5">
@@ -673,7 +688,10 @@ export function AreaCard({
       role="radio"
       aria-checked={false}
       onClick={onSelect}
-      className="group bg-background-neutral-default border-border-neutral-subtle flex cursor-pointer flex-col overflow-hidden rounded-2xl border text-left shadow-sm transition-shadow hover:shadow-md"
+      className={cn(
+        pressableCard,
+        'group bg-background-neutral-default border-border-neutral-subtle flex cursor-pointer flex-col overflow-hidden rounded-2xl border text-left shadow-sm hover:shadow-md',
+      )}
     >
       <span className="relative block overflow-hidden">
         <img
@@ -708,7 +726,10 @@ export function GenderCard({
       role="radio"
       aria-checked={false}
       onClick={onSelect}
-      className="group bg-background-neutral-default border-border-neutral-subtle hover:border-border-neutral-strong flex flex-1 cursor-pointer flex-col gap-4 rounded-3xl border p-1 pb-4 text-left transition-colors"
+      className={cn(
+        pressableCard,
+        'group bg-background-neutral-default border-border-neutral-subtle hover:border-border-neutral-strong flex flex-1 cursor-pointer flex-col gap-4 rounded-3xl border p-1 pb-4 text-left',
+      )}
     >
       <span className="relative block h-[264px] overflow-hidden rounded-[20px]">
         <img
@@ -780,6 +801,65 @@ export function Insight({ head, body }: { head?: string; body: ReactNode }) {
         </span>
       </div>
     </div>
+  );
+}
+
+/**
+ * The reply under a picked option. Opening and closing share one curve, so when
+ * the pick changes the cards in between glide instead of jumping.
+ */
+export function ChoiceFeedback({
+  isOpen,
+  children,
+}: {
+  isOpen: boolean;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isReduced = useReducedMotion();
+  const height = {
+    duration: isReduced ? 0 : 0.4,
+    ease: [0.4, 0.8, 0.2, 1] as const,
+  };
+  return (
+    <AnimatePresence initial={false}>
+      {isOpen && (
+        <motion.div
+          ref={ref}
+          initial="closed"
+          animate="open"
+          exit="closed"
+          variants={{
+            open: {
+              height: 'auto',
+              opacity: 1,
+              transition: {
+                height,
+                opacity: { duration: 0.25, delay: 0.1, ease: 'easeOut' },
+              },
+            },
+            closed: {
+              height: 0,
+              opacity: 0,
+              transition: {
+                height,
+                opacity: { duration: 0.15, ease: 'easeOut' },
+              },
+            },
+          }}
+          className="scroll-mb-32 overflow-hidden"
+          onAnimationComplete={(state) => {
+            if (state === 'open')
+              ref.current?.scrollIntoView({
+                behavior: isReduced ? 'auto' : 'smooth',
+                block: 'nearest',
+              });
+          }}
+        >
+          <div className="pt-3">{children}</div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -1246,7 +1326,7 @@ export function TodayToGoal({
                 ] as [LucideIcon, string, string][]
               ).map(([Icon, label, value]) => (
                 <li key={label} className="flex items-center gap-3">
-                  <span className="bg-background-brand-default/10 text-foreground-brand-default flex size-10 shrink-0 items-center justify-center rounded-full">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-(--color-product-100) text-(--color-product-900)">
                     <Icon className="size-5" strokeWidth={1.75} />
                   </span>
                   <span className="flex min-w-0 flex-col">
@@ -1338,7 +1418,7 @@ export function ClinicianNote({ children }: { children: ReactNode }) {
   return (
     <div className="border-border-neutral-subtle flex flex-col gap-4 rounded-3xl border p-5 lg:p-6">
       <div className="flex items-center gap-3">
-        <span className="bg-background-brand-default/10 flex size-11 shrink-0 items-center justify-center rounded-full">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-(--color-product-100)">
           <SwordLogo viewBox="0 3 34 61" className="h-5 w-auto" />
         </span>
         <div className="flex flex-col">
@@ -1527,7 +1607,7 @@ function SceneTile({
             sky.sky,
           )}
         >
-          {Icon && <Icon className={cn('size-8', sky.icon)} strokeWidth={1.5} />}
+          {Icon && <Icon className={cn('size-6', sky.icon)} strokeWidth={1.5} />}
         </span>
       }
     />
@@ -1535,8 +1615,8 @@ function SceneTile({
 }
 
 /**
- * Figma "Web-radio-buttons-large": a 72px picture on the left and the label
- * on the right. Two per row on wider screens, one per row on phones.
+ * A 48px picture on the left, the same size as the icons on the other options,
+ * and the label on the right. Two per row on wider screens, one per row on phones.
  */
 export function ListCard({
   label,
@@ -1562,13 +1642,14 @@ export function ListCard({
       aria-checked={isSelected}
       onClick={onSelect}
       className={cn(
-        'group flex w-full cursor-pointer items-center gap-4 rounded-2xl border p-4 text-left transition-[border-color,background-color]',
+        pressableCard,
+        'group flex w-full cursor-pointer items-center gap-4 rounded-2xl border p-2 pr-4 text-left',
         isSelected
           ? 'border-background-brand-default bg-background-brand-faded/50'
-          : 'border-border-neutral-strong bg-background-neutral-default hover:border-foreground-neutral-faded',
+          : 'border-border-neutral-default bg-background-neutral-default hover:border-border-neutral-strong',
       )}
     >
-      <span className="bg-background-neutral-faded relative size-[72px] shrink-0 overflow-hidden rounded-2xl">
+      <span className="bg-background-neutral-faded relative size-12 shrink-0 overflow-hidden rounded-lg">
         {image ? (
           <img
             alt=""
@@ -1579,7 +1660,7 @@ export function ListCard({
           media
         )}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-body-large-subtle text-foreground-neutral-default">
           {label}
         </span>
