@@ -6,6 +6,8 @@ import {
   WHEN_PAIN,
   WHEN_SURGERY,
 } from '@/app/francisca/thrive-enrollment/content';
+import type { LucideIcon } from 'lucide-react';
+import type { StoryPart } from './parts';
 
 // Every answer that changes the results screen, with the options enrollment
 // offers, so the controls can reach any screen a member could see.
@@ -99,29 +101,101 @@ export function resultsFor(answers: Answers) {
     })
     .sort((a, b) => b.score - a.score);
 
+  const started =
+    pain === undefined
+      ? undefined
+      : (reason === 'surgery' ? WHEN_SURGERY : WHEN_PAIN)[
+          OPTIONS.started.indexOf(answers.started)
+        ];
+
   return {
     condition: {
       area: upper(areaName),
       photo: area.image,
-      when:
-        pain === undefined
-          ? undefined
-          : (reason === 'surgery' ? WHEN_SURGERY : WHEN_PAIN)[
-              OPTIONS.started.indexOf(answers.started)
-            ].id,
+      when: started?.id,
+      started: started && lower(started.label),
       isSurgery: reason === 'surgery',
       pain,
       painWord: painWord(answers.pain),
       struggles,
     },
+    story: story(reason, areaName, started?.label, pain, struggles),
     take: {
       headline: opening(reason, areaName),
-      body: [
-        start(reason, lower(struggles[0].label), pain),
-        `Then we’ll build the strength you need to ${goal.plan}.`,
-      ].join(' '),
+      first: start(reason, lower(struggles[0].label), pain),
+      then: `we’ll build the strength you need to ${goal.plan}.`,
     },
   };
+}
+
+/** Their answers read back as sentences, with the facts marked. */
+function story(
+  reason: string,
+  area: string,
+  started: string | undefined,
+  pain: number | undefined,
+  struggles: { label: string; icon?: LucideIcon; score: number }[],
+): StoryPart[][] {
+  const time: StoryPart = { text: started ? lower(started) : '', fact: 'time' };
+  const sentences: StoryPart[][] = [];
+
+  if (pain === undefined)
+    sentences.push([
+      { text: 'You want to build strength in your' },
+      { text: `${area},`, fact: 'area' },
+      { text: 'and you’re not in pain.' },
+    ]);
+  else if (reason === 'surgery')
+    sentences.push([
+      { text: 'You had surgery on your' },
+      { text: area, fact: 'area' },
+      { ...time, text: `${time.text}.` },
+    ]);
+  else
+    sentences.push([
+      { text: 'Your' },
+      { text: area, fact: 'area' },
+      { text: 'started hurting' },
+      { ...time, text: `${time.text}.` },
+    ]);
+
+  if (pain === 0)
+    sentences.push([
+      { text: 'Right now you have' },
+      { text: 'no pain.', fact: 'pain' },
+    ]);
+  else if (pain !== undefined)
+    sentences.push([
+      { text: 'Right now the pain is' },
+      {
+        text: `${lower(painWord(pain))}, ${pain}\u00a0out\u00a0of\u00a010.`,
+        fact: 'pain',
+      },
+    ]);
+
+  const [hardest, next] = struggles.filter(({ score }) => score > 0);
+  if (hardest)
+    sentences.push([
+      { text: 'What bothers you most is' },
+      {
+        text: `${lower(hardest.label)}${next ? ',' : '.'}`,
+        fact: 'activity',
+        icon: hardest.icon,
+      },
+      ...(next
+        ? ([
+            {
+              text: next.score === hardest.score ? 'along with' : 'and then',
+            },
+            {
+              text: `${lower(next.label)}.`,
+              fact: 'activity',
+              icon: next.icon,
+            },
+          ] as StoryPart[])
+        : []),
+    ]);
+  return sentences;
 }
 
 // "Our take" copy to be reviewed by clinical.
