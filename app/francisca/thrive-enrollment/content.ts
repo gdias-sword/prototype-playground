@@ -6,8 +6,8 @@ import knee from '@/design/assets/conditions/knee.webp';
 import neck from '@/design/assets/conditions/neck.webp';
 import shoulder from '@/design/assets/conditions/shoulder.webp';
 import wrist from '@/design/assets/conditions/wrist.webp';
-import lungeFemale from '@/design/assets/exercises/side-lunge-female-caucasian-55.webp';
-import lungeMale from '@/design/assets/exercises/side-lunge-male-afro-american-55.webp';
+import genderFemale from './assets/gender-female.jpg';
+import genderMale from './assets/gender-male.png';
 import {
   Frown,
   Laugh,
@@ -118,8 +118,8 @@ export const WHY: Record<string, string> = {
 };
 
 export const GENDERS = [
-  { id: 'female', label: 'Woman', image: lungeFemale },
-  { id: 'male', label: 'Man', image: lungeMale },
+  { id: 'male', label: 'Male', image: genderMale },
+  { id: 'female', label: 'Female', image: genderFemale },
 ];
 
 export const AREAS = [
@@ -302,6 +302,15 @@ export const WHEN_SURGERY = opts([
   ['gt1y', 'More than a year ago', CalendarClock],
 ]);
 
+// When a planned surgery is expected. "Not scheduled yet" covers a surgery that's planned but has no date.
+export const WHEN_PLANNED = opts([
+  ['lt1m', 'In the next month', Hourglass],
+  ['1to3m', 'In 1 to 3 months', CalendarDays],
+  ['3to6m', 'In 3 to 6 months', CalendarRange],
+  ['gt6m', 'More than 6 months from now', CalendarClock],
+  ['unscheduled', 'It’s not scheduled yet', CircleSlash],
+]);
+
 export const WHEN_TEXT: Record<string, string> = {
   lt2: 'Less than 2 weeks',
   '2to4': '2 to 4 weeks',
@@ -437,77 +446,55 @@ export const QUESTION_OPTIONS: Record<string, Option[]> = {
   wc: YES_NO,
 };
 
-// Movements a program for each area usually needs. [Clinical to confirm]
+// Movements per area, reviewed by clinical (Dec 2026).
 const AREA_MOVEMENTS: Record<string, [string, string][]> = {
   neck: [
+    ['turn', 'Turning your head'],
     ['lookup', 'Looking up'],
     ['lookdown', 'Looking down'],
-    ['turn', 'Turning your head'],
     ['tilt', 'Tilting your head to the side'],
-    ['overhead', 'Reaching overhead'],
-    ['carry', 'Carrying bags'],
   ],
   shoulder: [
     ['overhead', 'Reaching overhead'],
-    ['behind', 'Reaching behind your back'],
-    ['side', 'Lifting your arm out to the side'],
-    ['lift', 'Lifting or carrying'],
-    ['push', 'Pushing or pulling'],
     ['sleep', 'Lying on that side'],
-    ['throw', 'Throwing'],
+    ['behind', 'Reaching behind your back'],
+    ['lift', 'Lifting or carrying'],
   ],
   elbow: [
     ['grip', 'Gripping or lifting'],
     ['straighten', 'Fully straightening your arm'],
-    ['bend', 'Fully bending your arm'],
-    ['twist', 'Turning your forearm, like using a screwdriver'],
-    ['push', 'Pushing up from a chair'],
+    ['twist', 'Turning your forearm (like using a screwdriver)'],
     ['carry', 'Carrying bags'],
   ],
   wrist: [
     ['grip', 'Gripping or squeezing'],
-    ['weight', 'Putting weight on your hand'],
-    ['bendback', 'Bending your wrist back'],
-    ['twist', 'Turning your wrist, like opening a jar'],
-    ['type', 'Typing or using your phone'],
     ['lift', 'Lifting objects'],
+    ['type', 'Typing or using your phone'],
+    ['twist', 'Turning your wrist (like opening a jar)'],
   ],
   back: [
     ['bend', 'Bending forward'],
     ['lift', 'Lifting from the floor'],
-    ['twist', 'Twisting or turning'],
-    ['arch', 'Leaning back'],
     ['sit', 'Sitting for a long time'],
     ['stand', 'Standing for a long time'],
-    ['floor', 'Getting up from the floor'],
-    ['roll', 'Rolling over in bed'],
   ],
   hip: [
-    ['squat', 'Squatting'],
     ['stairs', 'Climbing stairs'],
-    ['legup', 'Lifting your leg, like putting on shoes'],
-    ['cross', 'Crossing your legs'],
+    ['squat', 'Squatting'],
+    ['legup', 'Lifting your leg (like putting on shoes)'],
     ['sleep', 'Lying on that side'],
-    ['balance', 'Balancing on one leg'],
-    ['lowchair', 'Getting up from a low chair'],
   ],
   knee: [
+    ['stairs', 'Going up or down stairs'],
     ['squat', 'Squatting'],
     ['kneel', 'Kneeling'],
-    ['stairs', 'Going up or down stairs'],
-    ['straighten', 'Fully straightening your knee'],
-    ['bend', 'Fully bending your knee'],
     ['jump', 'Jumping or running'],
-    ['pivot', 'Turning or pivoting on your leg'],
   ],
   ankle: [
-    ['tiptoe', 'Standing on your toes'],
-    ['heels', 'Walking on your heels'],
-    ['balance', 'Balancing on one leg'],
-    ['stairs', 'Going up or down stairs'],
-    ['uneven', 'Walking on uneven ground'],
     ['jump', 'Jumping or running'],
-    ['squat', 'Squatting'],
+    ['uneven', 'Walking on uneven ground'],
+    ['tiptoe', 'Standing on your toes'],
+    ['stairs', 'Going up or down stairs'],
   ],
 };
 
@@ -875,13 +862,12 @@ export const TRIED_INFO: Record<string, [string, string]> = {
   ],
 };
 
-// Most common surgeries per area, for "Tell us about your surgery". [Clinical to confirm]
+// Surgeries per area, reviewed by clinical (Dec 2026).
 export const SURGERIES: Record<string, Option[]> = {
   back: opts([
     ['discectomy', 'Discectomy or microdiscectomy'],
-    ['fusion', 'Spinal fusion'],
     ['laminectomy', 'Laminectomy (decompression)'],
-    ['disc', 'Disc replacement'],
+    ['fusion', 'Spinal fusion'],
   ]),
   neck: opts([
     ['fusion', 'Neck fusion (ACDF)'],
@@ -890,37 +876,36 @@ export const SURGERIES: Record<string, Option[]> = {
   ]),
   shoulder: opts([
     ['rotator', 'Rotator cuff repair'],
-    ['labrum', 'Labrum repair'],
     ['replacement', 'Shoulder replacement'],
+    ['labrum', 'Labrum repair'],
     ['decompression', 'Shoulder decompression'],
   ]),
   elbow: opts([
-    ['tennis', 'Tennis or golfer’s elbow release'],
     ['nerve', 'Ulnar nerve release'],
     ['fracture', 'Fracture repair'],
-    ['ligament', 'Ligament reconstruction'],
+    ['tennis', 'Tennis or golfer’s elbow release'],
   ]),
   wrist: opts([
     ['carpal', 'Carpal tunnel release'],
-    ['fracture', 'Fracture repair'],
     ['trigger', 'Trigger finger release'],
+    ['fracture', 'Fracture repair'],
     ['tendon', 'Tendon repair'],
   ]),
   hip: opts([
     ['replacement', 'Hip replacement'],
-    ['arthroscopy', 'Hip arthroscopy (labral repair)'],
     ['fracture', 'Hip fracture repair'],
+    ['arthroscopy', 'Hip arthroscopy (labral repair)'],
   ]),
   knee: opts([
-    ['replacement', 'Knee replacement'],
-    ['acl', 'ACL reconstruction'],
-    ['meniscus', 'Meniscus repair or removal'],
     ['arthroscopy', 'Knee arthroscopy'],
+    ['replacement', 'Knee replacement'],
+    ['meniscus', 'Meniscus repair or removal'],
+    ['acl', 'ACL reconstruction'],
   ]),
   ankle: opts([
+    ['bunion', 'Bunion surgery'],
     ['fracture', 'Ankle fracture repair'],
     ['achilles', 'Achilles tendon repair'],
     ['ligament', 'Ankle ligament repair'],
-    ['bunion', 'Bunion surgery'],
   ]),
 };

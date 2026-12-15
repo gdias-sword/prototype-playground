@@ -7,6 +7,10 @@ import { IconChevronRight } from '@/design/icons/chevron-right';
 import { cn } from '@/design/utils';
 import gradient from '@/design/assets/gradients/thrive-mesh-gradient.webp';
 import { SwordLogo } from '@/design/assets/logos/sword';
+import gradientLayer01 from './assets/gradient/layer-01.svg';
+import gradientLayer02 from './assets/gradient/layer-02.svg';
+import gradientLayer02Mobile from './assets/gradient/layer-02-mobile.svg';
+import gradientLayer03 from './assets/gradient/layer-03.svg';
 import {
   ArrowDown,
   ArrowLeft,
@@ -57,12 +61,13 @@ export function ChoiceCard({
 }) {
   const isOpen = isSelected && !!children;
   const frame = cn(
-    'bg-background-neutral-default w-full rounded-2xl border transition-[border-color,box-shadow]',
+    'w-full rounded-2xl border transition-[border-color,background-color]',
+    // Figma web radio button: light brand fill and brand border when picked.
     isSelected
-      ? 'border-background-brand-default shadow-[inset_0_0_0_1px_var(--color-background-brand-default)]'
+      ? 'border-background-brand-default bg-background-brand-faded/50'
       : isDisabled
-        ? 'border-border-neutral-subtle'
-        : 'border-border-neutral-default hover:border-border-neutral-strong',
+        ? 'border-border-neutral-subtle bg-background-neutral-default'
+        : 'border-border-neutral-strong bg-background-neutral-default hover:border-foreground-neutral-faded',
   );
   const button = (
     <button
@@ -308,26 +313,78 @@ export function Eyebrow({ children }: { children: ReactNode }) {
   );
 }
 
+/** The soft gradient along the bottom of every screen (Figma: web-gradient-background). */
+export function GradientBackground() {
+  const layer = 'absolute max-w-none opacity-40 blur-[100px]';
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+    >
+      <img
+        alt=""
+        src={assetSrc(gradientLayer02Mobile)}
+        className={cn(layer, 'bottom-[-640px] left-1/2 size-[800px] -translate-x-1/2 lg:hidden')}
+      />
+      <img
+        alt=""
+        src={assetSrc(gradientLayer02)}
+        className={cn(layer, 'bottom-[-1840px] left-1/2 size-[2000px] -translate-x-1/2 max-lg:hidden')}
+      />
+      <img
+        alt=""
+        src={assetSrc(gradientLayer03)}
+        className={cn(layer, 'right-[-120px] bottom-[-400px] size-[480px]')}
+      />
+      <img
+        alt=""
+        src={assetSrc(gradientLayer01)}
+        className={cn(layer, 'bottom-[-160px] left-[-80px] size-[240px]')}
+      />
+    </div>
+  );
+}
+
 export function Footer({
   label = 'Continue',
   isDisabled = false,
   secondary,
+  onPrevious,
   onContinue,
 }: {
   label?: string;
   isDisabled?: boolean;
   secondary?: { label: string; onClick: () => void };
+  /** A grey "Previous" button next to Continue, as on the Figma info screens. */
+  onPrevious?: () => void;
   onContinue: () => void;
 }) {
   return (
-    <div className="bg-background-neutral-default/70 absolute inset-x-0 bottom-0 z-10 flex flex-col items-center [mask-image:linear-gradient(to_bottom,transparent,black_24px)] px-6 py-6 backdrop-blur-xl lg:py-8">
-      <div className="flex w-full max-w-(--breakpoint-md) flex-col gap-3 lg:w-80">
+    <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center [mask-image:linear-gradient(to_bottom,transparent,black_24px)] px-6 py-6 backdrop-blur-xl lg:py-8">
+      <div
+        className={cn(
+          'flex w-full max-w-(--breakpoint-md) gap-4 lg:w-auto',
+          secondary ? 'flex-col gap-3 lg:w-80' : 'flex-row justify-center',
+        )}
+      >
+        {onPrevious && (
+          <button
+            type="button"
+            onClick={onPrevious}
+            aria-label="Previous"
+            className="text-body-medium-strong bg-background-neutral-subtle hover:bg-background-neutral-strong flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl px-8 transition-colors max-lg:w-12 max-lg:rounded-full max-lg:px-0 lg:min-w-[180px]"
+          >
+            <ArrowLeft className="size-5 lg:hidden" strokeWidth={1.75} />
+            <span className="max-lg:hidden">Previous</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={isDisabled ? undefined : onContinue}
           aria-disabled={isDisabled}
           className={cn(
             'text-body-medium-strong text-foreground-neutral-inverse flex h-12 items-center justify-center rounded-2xl px-8 transition-colors',
+            !secondary && 'flex-1 lg:min-w-[180px] lg:flex-none',
             isDisabled
               ? 'bg-background-neutral-strong cursor-not-allowed'
               : 'bg-background-brand-default hover:bg-background-brand-strong cursor-pointer',
@@ -355,9 +412,9 @@ export function BackButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="Previous"
-      className="text-foreground-neutral-faded hover:text-foreground-neutral-default flex size-10 shrink-0 cursor-pointer items-center justify-center transition-colors"
+      className="text-foreground-neutral-default hover:bg-background-neutral-subtle flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors lg:size-12"
     >
-      <ArrowLeft className="size-6" strokeWidth={1.5} />
+      <ArrowLeft className="size-5" strokeWidth={1.5} />
     </button>
   );
 }
@@ -506,21 +563,21 @@ export function SectionProgress({
   step: number;
 }) {
   return (
-    <div className="flex flex-1 flex-col items-center gap-2">
+    <div className="flex flex-col items-center gap-2 lg:gap-3">
       <span
         aria-current="step"
-        className="text-body-large-strong text-foreground-neutral-default"
+        className="text-body-medium-strong lg:text-body-large-strong text-foreground-neutral-default tracking-[0.2px]"
       >
         {names[section]}
       </span>
-      <div className="flex gap-1.5" aria-hidden="true">
+      <div className="flex w-40 gap-1 lg:w-60" aria-hidden="true">
         {sections.map((size, index) => {
           const fill =
             index < section ? 1 : index === section ? (step + 1) / size : 0;
           return (
             <span
               key={index}
-              className="bg-background-neutral-subtle relative h-1 w-10 overflow-hidden rounded-full sm:w-12"
+              className="bg-border-neutral-strong relative h-1 flex-1 overflow-hidden rounded-full"
             >
               <motion.span
                 className="bg-background-brand-default absolute inset-y-0 left-0 rounded-full"
@@ -587,6 +644,46 @@ export function AreaCard({
       <span className="text-foreground-neutral-default relative flex flex-1 items-center justify-between gap-2 px-4 py-3">
         <span className="text-body-medium-strong">{label}</span>
         <IconChevronRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+      </span>
+    </button>
+  );
+}
+
+/** Figma intro card: photo on top, label and a round chevron below. */
+export function GenderCard({
+  label,
+  image,
+  imageClassName,
+  onSelect,
+}: {
+  label: string;
+  image: ImageSource;
+  imageClassName?: string;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={false}
+      onClick={onSelect}
+      className="group bg-background-neutral-default border-border-neutral-subtle hover:border-border-neutral-strong flex flex-1 cursor-pointer flex-col gap-4 rounded-3xl border p-1 pb-4 text-left transition-colors"
+    >
+      <span className="relative block h-[264px] overflow-hidden rounded-[20px]">
+        <img
+          alt=""
+          src={assetSrc(image)}
+          className={cn(
+            'size-full object-cover',
+            imageClassName,
+          )}
+        />
+      </span>
+      <span className="text-foreground-neutral-default flex items-center justify-between gap-2 px-4">
+        <span className="text-title-small-strong">{label}</span>
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full">
+          <IconChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        </span>
       </span>
     </button>
   );

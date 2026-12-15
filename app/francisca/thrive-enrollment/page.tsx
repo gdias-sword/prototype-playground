@@ -3,13 +3,21 @@
 import { CelebrationMark } from './summary/celebration';
 import { ADAPT, GotYouAnswers, type GotYouItem } from './got-you';
 import { IconChevronRight } from '@/design/icons/chevron-right';
-import meshGradient from '@/design/assets/gradients/thrive-mesh-gradient.webp';
+import { IconWorld } from '@/design/icons/world';
+import { IconAccessibility } from '@/design/icons/accessibility';
+import { IconChevronDownSmall } from '@/design/icons/chevron-down-small';
 import backPhoto from '@/design/assets/conditions/back.webp';
 import neckPhoto from '@/design/assets/conditions/neck.webp';
 import kneeRaiseHomePhoto from './assets/knee-raise-home.webp';
 import lowerBackPhoto from './assets/back-lower.png';
 import upperBackPhoto from './assets/back-upper.png';
 import repFeedbackPhoto from './assets/rep-feedback.webp';
+import socialProofMan from './assets/social-proof-man.png';
+import socialProofWoman from './assets/social-proof-woman.jpg';
+import digitalPtLunge from './assets/digital-pt-lunge.jpg';
+import forbesLogo from './assets/press/forbes.svg';
+import incLogo from './assets/press/inc.svg';
+import fastCompanyLogo from './assets/press/fast-company.svg';
 import kitPhoto from '@/design/assets/kits/sword-welcome-kit-box.webp';
 import alexPhoto from '@/design/assets/specialists/alex-bevacqua.webp';
 import elizabethPhoto from '@/design/assets/specialists/elizabeth-harris.webp';
@@ -74,6 +82,7 @@ import {
   WANT_BACK,
   movementOptions,
   WHEN_PAIN,
+  WHEN_PLANNED,
   WHEN_SURGERY,
   TIME_OF_DAY,
   WHEN_TEXT,
@@ -89,6 +98,8 @@ import {
   Eyebrow,
   FeatureList,
   Footer,
+  GenderCard,
+  GradientBackground,
   Hero,
   IconBadge,
   Insight,
@@ -124,6 +135,7 @@ function rise(delay: number) {
 const NO_BAR = new Set([
   'callBooked',
   'gender',
+  'socialProof',
   'digitalPT',
   'digitalInfo',
   'reasonInfo',
@@ -203,6 +215,10 @@ function buildFlow(
       'surgeryChance',
       // Only ask about a planned surgery when they think it's more likely than not.
       ...(surgeryChance > 50 ? ['surgeryPlanned'] : []),
+      // A planned surgery: ask which one and when.
+      ...(surgeryChance > 50 && a.surgeryPlanned === 'yes'
+        ? ['plannedSurgery', 'plannedWhen']
+        : []),
       'tried',
       // Nothing tried yet: no reassurance screen needed.
       ...(((a.tried as string[] | undefined) ?? []).some(
@@ -235,6 +251,7 @@ function buildFlow(
   void pain;
   const flow = [
     'gender',
+    'socialProof',
     'digitalPT',
     'digitalInfo',
     ...sections[0],
@@ -262,8 +279,9 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
     'Intro',
     [
       ['gender', 'Landing'],
+      ['socialProof', 'Social proof'],
       ['digitalPT', 'Tried digital PT?'],
-      ['digitalInfo', 'Physical therapy that fits your life'],
+      ['digitalInfo', 'Info: digital PT'],
       ['reason', 'What brought you here?'],
       ['reasonInfo', 'Reason reassurance'],
       ['also', 'What else to achieve?'],
@@ -283,6 +301,8 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
       ['pain', 'Pain intensity'],
       ['surgeryChance', 'Chance of surgery'],
       ['surgeryPlanned', 'Surgery planned?'],
+      ['plannedSurgery', 'Which surgery (planned)'],
+      ['plannedWhen', 'When is the surgery (planned)'],
       ['tried', 'What have you tried?'],
       ['triedInfo', 'What you tried: reassurance'],
     ],
@@ -419,6 +439,11 @@ export default function ThriveEnrollment() {
         movements: ['bend', 'lift'],
         limitations: ['aid', 'prosthesis'],
       }));
+    // The planned surgery screens only show after "Yes" to a planned surgery.
+    if (id === 'plannedSurgery' || id === 'plannedWhen') {
+      setAnswers((value) => ({ ...value, surgeryPlanned: 'yes' }));
+      setSurgeryChance((value) => Math.max(value, 60));
+    }
     // The limitation's surgery screens only show after "After a surgery".
     if (id === 'surgeryDetails' || id === 'surgeryWhen')
       setAnswers((value) => ({
@@ -458,7 +483,10 @@ export default function ThriveEnrollment() {
   function answer(id: string, value: string) {
     // "Something else" stays on screen so they can write it in.
     if (
-      ((id === 'surgeryType' || id === 'surgeryName') && value === 'other') ||
+      ((id === 'surgeryType' ||
+        id === 'surgeryName' ||
+        id === 'plannedSurgery') &&
+        value === 'other') ||
       (id === 'restrictions' && value === 'yes') ||
       (id === 'wantBack' && value === 'other')
     ) {
@@ -779,24 +807,11 @@ export default function ThriveEnrollment() {
           : n <= 6
             ? 'Quite a bit'
             : 'Severely';
-    if (shown.length === 1) {
-      const item = shown[0];
-      const id = `bother:${item.id}`;
-      title = `How much does ${item.label.toLowerCase()} bother you right now?`;
-      description = item.description;
-      content = sliderCard({
-        id,
-        value: bother[id] ?? 0,
-        verdict,
-        min: 0,
-        max: 10,
-        label: `How bothersome ${item.label.toLowerCase()} is, from 0 to 10`,
-        lowLabel: '0 · Not at all',
-        highLabel: '10 · Severely',
-        onChange: (n) => setBother((all) => ({ ...all, [id]: n })),
-      });
-    } else {
-      title = 'How much do these bother you right now?';
+    {
+      title =
+        shown.length === 1
+          ? 'How much does this bother you right now?'
+          : 'How much do these bother you right now?';
       const allSet = shown.every(
         (item) => sliders[`bother:${item.id}`] === 'set',
       );
@@ -844,7 +859,7 @@ export default function ThriveEnrollment() {
                   max={10}
                   label={`How bothersome ${item.label.toLowerCase()} is, from 0 to 10`}
                   lowLabel="0 · Not at all"
-                  highLabel="10 · Severely"
+                  highLabel="10 · Completely"
                   isEmpty={!state}
                   onChange={(n) => setValue(id, n, 'moving')}
                   onRelease={(n) => setValue(id, n, 'set')}
@@ -895,54 +910,145 @@ export default function ThriveEnrollment() {
       break;
     }
     case 'gender': {
-      title = 'Physical therapy from home';
-      description = 'Choose your gender to start';
-      content = (
-        // Narrower on desktop so the whole screen fits without scrolling.
-        <div className="flex flex-col gap-5 lg:mx-auto lg:w-full lg:max-w-[600px]">
-          <div role="radiogroup" className="grid grid-cols-2 gap-3">
+      // Figma "Intro": centered title, two photo cards, a text link and legal copy.
+      screen = (
+        <div className="mx-auto flex w-full max-w-(--breakpoint-md) flex-col items-center gap-10 px-6 pt-6 pb-28 lg:px-0 lg:py-8">
+          <motion.div
+            {...rise(0)}
+            className="text-foreground-neutral-default flex flex-col items-center gap-4 text-center"
+          >
+            <h1 className="font-serif text-[28px] leading-9 tracking-[-0.4px] lg:text-[42px] lg:leading-[50px]">
+              Physical therapy from home
+            </h1>
+            <p className="text-body-large-default max-w-[320px] tracking-[0.2px] lg:max-w-none">
+              Choose your gender to start building your personalized plan
+            </p>
+          </motion.div>
+          <motion.div
+            {...rise(0.15)}
+            role="radiogroup"
+            className="flex w-full gap-4"
+          >
             {GENDERS.map((item) => (
-              <AreaCard
+              <GenderCard
                 key={item.id}
                 label={item.label}
                 image={item.image}
+                imageClassName={
+                  item.id === 'female'
+                    ? 'origin-[50%_30%] scale-[1.55]'
+                    : 'object-top'
+                }
                 onSelect={() => answer('gender', item.id)}
               />
             ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => answer('gender', 'other')}
-            className="text-body-medium-strong text-foreground-neutral-default border-border-neutral-default bg-background-neutral-default hover:border-border-neutral-strong group flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border transition-colors"
+          </motion.div>
+          <motion.div
+            {...rise(0.3)}
+            className="-mt-4 flex flex-col items-center gap-6"
           >
-            Other or prefer not to say
-            <IconChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-          </button>
-          <p className="text-body-small-default text-foreground-neutral-faded -mt-2 text-center">
-            By choosing and continuing, you agree to our{' '}
-            <a href="#terms" className="underline underline-offset-2">
-              Terms of Service
-            </a>{' '}
-            and{' '}
-            <a href="#privacy" className="underline underline-offset-2">
-              Privacy Policy
-            </a>
-            , and to the processing of your health data.
-          </p>
+            <button
+              type="button"
+              onClick={() => answer('gender', 'other')}
+              className="text-body-medium-strong text-foreground-neutral-default group flex h-12 cursor-pointer items-center justify-center gap-2 px-4 tracking-[0.2px]"
+            >
+              I prefer not to say
+              <IconChevronRight className="size-5 transition-transform group-hover:translate-x-0.5" />
+            </button>
+            <p className="text-body-small-default text-foreground-neutral-faded max-w-[400px] text-center leading-[18px]">
+              By continuing, you agree to our{' '}
+              <a
+                href="#terms"
+                className="text-foreground-neutral-default font-semibold underline underline-offset-2"
+              >
+                Terms of Service
+              </a>{' '}
+              and{' '}
+              <a
+                href="#privacy"
+                className="text-foreground-neutral-default font-semibold underline underline-offset-2"
+              >
+                Privacy Policy
+              </a>
+              , and to the processing of your health data.
+            </p>
+          </motion.div>
         </div>
       );
+      // Mobile only: on desktop the header has the Log in button.
       footer = (
-        // A divider sets the login link apart from the rest of the page.
-        <div className="border-border-neutral-default bg-background-neutral-faded w-full shrink-0 border-t px-6 py-4">
-          <p className="text-body-medium-default text-foreground-neutral-faded text-center">
+        <div className="absolute inset-x-0 bottom-0 px-6 py-6 lg:hidden">
+          <p className="text-body-medium-default text-foreground-neutral-default text-center tracking-[0.2px]">
             Already have an account?{' '}
             <a
               href="#login"
-              className="text-foreground-brand-default text-body-medium-strong underline underline-offset-2"
+              className="text-foreground-brand-default text-body-medium-strong"
             >
               Log in
             </a>
           </p>
+        </div>
+      );
+      break;
+    }
+    case 'socialProof': {
+      // Matches the gender they picked: men, women, or everyone.
+      // Figma has one version per gender: number, who, and photo.
+      const proof =
+        answers.gender === 'male'
+          ? { count: '150,000+', who: 'men', photo: socialProofMan }
+          : answers.gender === 'female'
+            ? { count: '100,000+', who: 'women', photo: socialProofWoman }
+            : { count: '250,000+', who: 'people', photo: socialProofWoman };
+      screen = (
+        <div className="mx-auto flex w-full max-w-[960px] flex-1 flex-col items-center gap-10 px-6 pt-4 pb-32 lg:flex-row lg:items-center lg:gap-20 lg:px-0 lg:pt-8 lg:pb-28">
+          <motion.img
+            {...rise(0.1)}
+            alt=""
+            src={assetSrc(proof.photo)}
+            fetchPriority="high"
+            decoding="async"
+            className="bg-background-neutral-faded aspect-[327/327] w-full rounded-3xl object-cover object-top lg:w-0 lg:min-w-0 lg:flex-1"
+          />
+          <div className="flex w-full flex-col items-center gap-10 text-center lg:w-0 lg:min-w-0 lg:flex-1 lg:items-start lg:text-left">
+            <motion.div
+              {...rise(0.3)}
+              className="text-foreground-neutral-default flex flex-col items-center gap-2 lg:items-start"
+            >
+              <p className="font-serif text-[56px] leading-[64px] tracking-[-0.6px] lg:text-[80px] lg:leading-[88px]">
+                {proof.count}
+              </p>
+              <h1 className="font-serif text-[20px] leading-7 tracking-[-0.2px] lg:text-[28px] lg:leading-9 lg:tracking-[-0.4px]">
+                {proof.who} are feeling better and getting back to the things
+                they love with Sword.
+              </h1>
+            </motion.div>
+            <motion.div
+              {...rise(0.5)}
+              className="flex flex-col items-center gap-6 lg:items-start"
+            >
+              <p className="text-body-large-default text-foreground-neutral-faded">
+                Featured in
+              </p>
+              <div className="flex items-center justify-center gap-10 opacity-80">
+                <img
+                  alt="Forbes"
+                  src={assetSrc(forbesLogo)}
+                  className="h-4 w-16 lg:h-5 lg:w-20"
+                />
+                <img
+                  alt="Inc."
+                  src={assetSrc(incLogo)}
+                  className="h-4 w-[46px] lg:h-5 lg:w-[58px]"
+                />
+                <img
+                  alt="Fast Company"
+                  src={assetSrc(fastCompanyLogo)}
+                  className="h-4 w-28 lg:h-5 lg:w-[140px]"
+                />
+              </div>
+            </motion.div>
+          </div>
         </div>
       );
       break;
@@ -952,41 +1058,42 @@ export default function ThriveEnrollment() {
       content = singleChoice('digitalPT', QUESTION_OPTIONS.digitalPT);
       break;
     case 'digitalInfo':
+      // Figma: square photo of a member lunging while the app counts reps.
       hero = (
-        <img
-          alt="A member doing a knee raise at home while the app tracks his movement and says: Perfect form! Now raise your knee a bit more."
-          src={assetSrc(repFeedbackPhoto)}
-          fetchPriority="high"
-          decoding="async"
-          className="bg-background-neutral-faded aspect-video w-full rounded-3xl object-cover lg:mx-auto lg:aspect-4/3 lg:w-[85%]"
-        />
+        <div className="bg-background-neutral-faded relative aspect-square w-full overflow-hidden rounded-3xl">
+          <img
+            alt="A member doing a side lunge at home while her phone tracks her movement and counts reps."
+            src={assetSrc(digitalPtLunge)}
+            fetchPriority="high"
+            decoding="async"
+            className="absolute top-[-21.3%] left-[-78.06%] h-[154.74%] w-[235.08%] max-w-none object-cover"
+          />
+        </div>
       );
-      title =
-        answers.digitalPT === 'yes' ||
-        ((answers.tried as string[] | undefined) ?? []).includes('digital')
+      {
+        const hasTried =
+          answers.digitalPT === 'yes' ||
+          ((answers.tried as string[] | undefined) ?? []).includes('digital');
+        title = hasTried
           ? 'Sword takes digital physical therapy further'
-          : 'Physical therapy that fits your life';
-      content = (
-        <FeatureList
-          items={[
-            {
-              icon: Stethoscope,
-              head: 'Prescribed by a licensed physical therapist',
-              body: 'Who stays with you through the whole program.',
-            },
-            {
-              icon: House,
-              head: '10 to 15 minute sessions',
-              body: 'Do your sessions anytime, anywhere.',
-            },
-            {
-              icon: Activity,
-              head: 'Feedback on every move',
-              body: 'We follow your movement and help you adjust as you go.',
-            },
-          ]}
-        />
-      );
+          : 'Think of it as physical therapy, at home';
+        description = hasTried ? (
+          <>
+            A <strong className="font-semibold">licensed physical therapist</strong>{' '}
+            builds every session around your goals, and you get real-time
+            feedback on every exercise.
+          </>
+        ) : (
+          <>
+            Your physical therapist plans your sessions.{' '}
+            <strong className="font-bold">
+              Your phone walks you through each exercise
+            </strong>{' '}
+            and lets you know if you need to adjust.
+          </>
+        );
+      }
+      footer = <Footer onPrevious={back} onContinue={() => next()} />;
       break;
     case 'reason': {
       title = 'What brought you here?';
@@ -1261,7 +1368,7 @@ export default function ThriveEnrollment() {
       content = singleChoice('pastEvent', QUESTION_OPTIONS.pastEvent);
       break;
     case 'pain':
-      title = `How intense has your ${areaItem.name} pain been in the last week?`;
+      title = `How intense has your ${areaItem.name} pain been in the last 7 days?`;
       content = (
         <div className="flex flex-col gap-4">
           {sliderCard({
@@ -1325,6 +1432,46 @@ export default function ThriveEnrollment() {
           ? 'Do you have another surgery planned?'
           : 'Do you have a surgery planned?';
       content = singleChoice('surgeryPlanned', QUESTION_OPTIONS.surgeryPlanned);
+      break;
+    case 'plannedSurgery':
+      title = 'What surgery do you have planned?';
+      content = (
+        <div role="radiogroup" className="grid gap-3">
+          {surgeryTypes(areaItem.id).map((option) => (
+            <ChoiceCard
+              key={option.id}
+              label={option.id === 'other' ? 'Something else' : option.label}
+              isSelected={answers.plannedSurgery === option.id}
+              onSelect={() => answer('plannedSurgery', option.id)}
+            >
+              {option.id === 'other' && (
+                <TextField
+                  aria-label="Name of your planned surgery"
+                  autoFocus
+                  placeholder="Type the name of your surgery"
+                  {...writeIn('plannedSurgery')}
+                />
+              )}
+            </ChoiceCard>
+          ))}
+        </div>
+      );
+      footer =
+        answers.plannedSurgery && !isAdvancing ? (
+          <Footer
+            isDisabled={
+              answers.plannedSurgery === 'other' && isBlank('plannedSurgery')
+            }
+            onContinue={() => next()}
+          />
+        ) : null;
+      break;
+    case 'plannedWhen':
+      title = 'When is your surgery planned?';
+      content = singleChoice(
+        'plannedWhen',
+        WHEN_PLANNED.map(({ id, label }) => ({ id, label })),
+      );
       break;
     case 'tried':
       title =
@@ -2489,37 +2636,70 @@ export default function ThriveEnrollment() {
     <MotionConfig reducedMotion="user">
       {/* Phones: no double-tap zoom, and 16px fields so iOS doesn't zoom in on focus. */}
       <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh touch-manipulation flex-col overflow-hidden max-md:[&_input]:text-[16px] max-md:[&_select]:text-[16px] max-md:[&_textarea]:text-[16px]">
-        {current === 'gender' && (
-          <img
-            alt=""
-            src={assetSrc(meshGradient)}
-            className="pointer-events-none absolute top-[34%] left-1/2 -z-10 w-[200%] max-w-none -translate-x-1/2 -translate-y-1/2 md:top-[40%] md:w-[85%] lg:w-[70%]"
-          />
-        )}
-        <header className="relative z-20 mx-auto flex min-h-16 w-full max-w-(--breakpoint-md) shrink-0 items-center gap-4 px-4 py-2 lg:min-h-20">
-          {canGoBack ? (
-            <BackButton onClick={back} />
-          ) : (
-            <span className="size-10 shrink-0" />
-          )}
-          <div className="flex flex-1 justify-center">
-            {hasProgress ? (
-              <SectionProgress
-                names={SECTION_NAMES}
-                sections={barSections.map((list) => list.length)}
-                section={section}
-                step={step}
-              />
-            ) : (
-              <SwordLogo className="h-6 w-[97px]" />
-            )}
+        <GradientBackground />
+        {/* Figma web-header: back + logo left, progress centered, actions right. */}
+        <header className="relative z-20 flex w-full shrink-0 items-center justify-between gap-4 px-6 py-3 lg:px-16 lg:py-5">
+          <div className="flex items-center gap-2">
+            {canGoBack && <BackButton onClick={back} />}
+            <SwordLogo
+              className={cn(
+                'h-6 w-[97px]',
+                canGoBack && 'max-lg:hidden',
+              )}
+            />
           </div>
+          {(hasProgress || canGoBack) && (
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+              {hasProgress ? (
+                <SectionProgress
+                  names={SECTION_NAMES}
+                  sections={barSections.map((list) => list.length)}
+                  section={section}
+                  step={step}
+                />
+              ) : (
+                <SwordLogo className="h-6 w-[97px] lg:hidden" />
+              )}
+            </div>
+          )}
+          <div className="text-foreground-neutral-default flex items-center gap-4 lg:gap-6">
+            <button
+              type="button"
+              className={cn(
+                'text-body-medium-strong flex cursor-pointer items-center gap-2 tracking-[0.2px]',
+                canGoBack && 'max-lg:hidden',
+              )}
+            >
+              <IconWorld className="size-6" />
+              <span className="flex items-center gap-1">
+                <span>
+                  US <span className="font-normal">(EN)</span>
+                </span>
+                <IconChevronDownSmall className="size-4" />
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-label="Accessibility"
+              className={cn(
+                'flex size-6 cursor-pointer items-center justify-center',
+                canGoBack && 'max-lg:hidden',
+              )}
+            >
+              <IconAccessibility className="size-6" />
+            </button>
+            <a
+              href="#login"
+              className="text-body-medium-strong border-foreground-neutral-default flex h-10 items-center rounded-xl border px-6 tracking-[0.2px] max-lg:hidden"
+            >
+              Log in
+            </a>
           <Drawer open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <DrawerTrigger
               aria-label="Jump to a screen"
-              className="flex size-10 shrink-0 cursor-pointer items-center justify-center"
+              className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full"
             >
-              <Menu className="size-6" strokeWidth={1.75} />
+              <Menu className="size-5" strokeWidth={1.5} />
             </DrawerTrigger>
             <DrawerContent>
               <div className="mx-auto flex min-h-0 w-full max-w-(--breakpoint-sm) flex-col">
@@ -2561,6 +2741,7 @@ export default function ThriveEnrollment() {
               </div>
             </DrawerContent>
           </Drawer>
+          </div>
         </header>
         <AnimatePresence mode="wait">
           <motion.main
@@ -2573,7 +2754,15 @@ export default function ThriveEnrollment() {
             {screen ? (
               screen
             ) : isSideHero ? (
-              <div className="mx-auto grid w-full max-w-(--breakpoint-xl) gap-8 px-6 pt-6 pb-40 lg:my-auto lg:grid-cols-[1.3fr_1fr] lg:items-center lg:gap-16 lg:px-10 lg:pt-6 lg:pb-32">
+              <div
+                className={cn(
+                  'mx-auto grid w-full gap-8 px-6 pt-6 pb-40 lg:my-auto lg:items-center lg:pt-6 lg:pb-32',
+                  // Figma DPT info: two equal columns, 960 wide, bigger title.
+                  current === 'digitalInfo'
+                    ? 'max-w-[960px] lg:grid-cols-2 lg:gap-20 lg:px-0 lg:[&_h1]:text-[42px] lg:[&_h1]:leading-[50px]'
+                    : 'max-w-(--breakpoint-xl) lg:grid-cols-[1.3fr_1fr] lg:gap-16 lg:px-10',
+                )}
+              >
                 <motion.div
                   {...rise(0.2)}
                   className="lg:[&_img]:max-h-[calc(100svh-15rem)]"
