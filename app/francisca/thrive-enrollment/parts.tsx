@@ -25,7 +25,13 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { isValidElement, useRef, useState, type ReactNode } from 'react';
+import {
+  isValidElement,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 
 type ImageSource = string | { src: string };
 
@@ -1445,7 +1451,12 @@ export function ClinicianNote({ children }: { children: ReactNode }) {
 export function Milestones({
   steps,
 }: {
-  steps: { when: string; head: string; body: string; icon?: LucideIcon }[];
+  steps: {
+    when: string;
+    head: string;
+    body: string;
+    icon?: ComponentType<{ className?: string }>;
+  }[];
 }) {
   return (
     <ol className="flex flex-col">

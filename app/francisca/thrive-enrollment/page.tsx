@@ -4,6 +4,7 @@ import { CelebrationMark } from './summary/celebration';
 import { ResultsFigma } from './results';
 import { VariantSidebar } from '@/components/variant-sidebar';
 import { ADAPT, GotYouAnswers, type GotYouItem } from './got-you';
+import { simpleTake, takeArea } from './take';
 import { IconChevronRight } from '@/design/icons/chevron-right';
 import { IconWorld } from '@/design/icons/world';
 import { IconAccessibility } from '@/design/icons/accessibility';
@@ -1055,7 +1056,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
               <IconChevronRight className="size-5 transition-transform group-hover:translate-x-0.5" />
             </button>
             <p className="text-body-small-default text-foreground-neutral-faded max-w-[400px] text-center leading-[18px]">
-              By continuing, you agree to our{' '}
+              By selecting a gender and starting, I agree to Sword Health’s{' '}
               <a
                 href="https://legal.swordhealth.com/members/terms-and-conditions"
                 target="_blank"
@@ -1063,8 +1064,17 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
                 className="text-foreground-neutral-default font-semibold underline underline-offset-2"
               >
                 Terms and Conditions
+              </a>
+              ,{' '}
+              <a
+                href="https://legal.swordhealth.com/members/us-can-telehealth-consent"
+                target="_blank"
+                rel="noreferrer"
+                className="text-foreground-neutral-default font-semibold underline underline-offset-2"
+              >
+                Consent to Telehealth Services
               </a>{' '}
-              and to the processing of your health data as described in our{' '}
+              and{' '}
               <a
                 href="https://legal.swordhealth.com/members/privacy-statement"
                 target="_blank"
@@ -1939,29 +1949,20 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
                 ...item,
                 value: bother[`bother:${item.id}`] ?? 0,
               }));
-        const first = shown[0]?.label.toLowerCase();
         const areaLabel =
           answers.where === 'upper'
             ? 'Upper back'
             : answers.where === 'lower'
               ? 'Lower back'
               : Area;
-        // Our take: what the answers mean, then how we'll start. Copy to be reviewed by clinical.
-        const headline =
-          reason === 'surgery'
-            ? `Recovering from ${areaName} surgery takes time, and the right exercise helps you get your strength back.`
-            : reason === 'injury'
-              ? `${areaLabel} injuries like yours usually heal well with the right exercise.`
-              : `${areaLabel} pain like yours usually responds well to the right exercise.`;
-        const easier = first ? ` that make ${first} easier` : '';
-        const start =
-          reason === 'surgery' && shownPain < 7
-            ? `We’ll start gently, following your surgeon’s guidance, with movements${easier}.`
-            : shownPain >= 7
-              ? `Because your pain is high right now, we’ll start gently, with movements${easier}.`
-              : shownPain >= 4
-                ? `We’ll start with gentle mobility, with movements${easier}.`
-                : `Since your pain is mild, we can focus on strength early${first ? `, so ${first} gets easier` : ''}.`;
+        // Our take: the simplified version from the dev source sheet
+        // ("Our take simplified"), keys thrive_enrollment_take_simple_*.
+        const take = simpleTake(
+          reason,
+          (answers.when as string | undefined) ?? (isSample ? '2to4' : undefined),
+          shownPain,
+          takeArea(areaItem.id, answers.where as string | undefined, answers.side === 'both'),
+        );
         title = 'Here’s where you are today';
         content = (
           <ResultsFigma
@@ -1983,10 +1984,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
               value: item.value,
               icon: item.icon,
             }))}
-            take={{
-              headline,
-              body: `${start} Then we’ll build the strength you need to ${goal.plan}.`,
-            }}
+            take={take}
             takePhoto={juliePhoto}
           />
         );
@@ -2059,7 +2057,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
                   when: 'Weeks 6 to 8',
                   head: goal.headline,
                   body: 'Stronger and more confident, one step at a time.',
-                  icon: goal.icon,
+                  icon: IconCheck,
                 },
               ]}
             />
@@ -2223,7 +2221,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
       title = 'What’s your email?';
       description =
         'You’ll use it to log in to the Sword app, where you’ll do your sessions.';
-      // Terms and Conditions are agreed on the first screen, with the privacy consent.
+      // Terms, telehealth and privacy are agreed on the first screen; HIPAA on "A few more details".
       content = (
         <TextField
           label="Email"
@@ -2276,11 +2274,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
             [
               'hipaa',
               <>
-                I agree to the{' '}
-                <LegalLink href="https://legal.swordhealth.com/members/us-can-telehealth-consent">
-                  Consent to Telehealth Services
-                </LegalLink>{' '}
-                and acknowledge the{' '}
+                I have read and agree to Sword Health’s{' '}
                 <LegalLink href="https://legal.swordhealth.com/members/hipaa-privacy-notice">
                   HIPAA Notice of Privacy Practices
                 </LegalLink>
@@ -2292,8 +2286,13 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
                   [
                     'referral',
                     <>
-                      I agree to share my answers with Wheel or OpenLoop to get
-                      the medical referral my state requires.
+                      I agree to Wheel Provider Group’s{' '}
+                      <LegalLink href="#wheel-terms">Terms of Use</LegalLink>,{' '}
+                      <LegalLink href="#wheel-privacy">Notice of Privacy</LegalLink>{' '}
+                      and{' '}
+                      <LegalLink href="#wheel-consent">Informed Consent</LegalLink>
+                      , and to share my information with them to get the medical
+                      referral my state requires.
                     </>,
                   ],
                 ] as [string, ReactNode][])
@@ -2420,7 +2419,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
             !answers.wc
               ? 'Answer the workers’ compensation question to continue'
               : !consents.hipaa
-                ? 'Agree to the telehealth and HIPAA statement to continue'
+                ? 'Agree to the HIPAA notice to continue'
                 : needsReferral &&
                   !consents.referral &&
                   'Agree to the referral to continue'
