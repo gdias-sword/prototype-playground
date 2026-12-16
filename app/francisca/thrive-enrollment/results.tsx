@@ -7,6 +7,7 @@
 // bento    — Today | Goal split card, the left side as a grid of tiles.
 // story    — Stacked full-width cards, today first, then the goal.
 
+import { WHEN_TEXT } from './content';
 import { BODY_SPOTS, GOAL_SCENES } from './parts';
 import { SwordLogo } from '@/design/assets/logos/sword';
 import meshGradient from '@/design/assets/gradients/thrive-mesh-gradient.webp';
@@ -870,16 +871,6 @@ export function ResultsFigma({
   takePhoto: ResultsProps['areaImage'];
 }) {
   const duration = DURATION[when ?? ''];
-  const whenText: Record<string, string> = {
-    lt2: 'Under 2 weeks',
-    '2to4': '2–4 weeks',
-    '1to3': '1–3 months',
-    gt3: '3+ months',
-    lt6w: 'Under 6 weeks',
-    '6wto3m': '6 weeks–3 months',
-    '3to12m': '3–12 months',
-    gt1y: '1+ year',
-  };
   return (
     <div className="relative flex flex-col gap-6 overflow-hidden rounded-3xl border border-white bg-(--color-product-50) p-2">
       <img
@@ -916,7 +907,7 @@ export function ResultsFigma({
             fill={duration.fill}
             label="Duration"
             word={duration.word}
-            tooltip={whenText[when]}
+            tooltip={WHEN_TEXT[when]}
           />
         )}
         {struggles.length > 0 && (
