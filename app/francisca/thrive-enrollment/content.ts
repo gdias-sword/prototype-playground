@@ -16,67 +16,56 @@ import kneeThumb from './assets/body/knee.jpg';
 import ankleThumb from './assets/body/ankle.jpg';
 import genderFemale from './assets/gender-female.jpg';
 import genderMale from './assets/gender-male.png';
-import {
-  Frown,
-  Laugh,
-  Meh,
-  Smile,
-  BicepsFlexed,
-  ShoppingBag,
-  BedDouble,
-  ShieldCheck,
-  Droplets,
-  PersonStanding,
-  Ribbon,
-  Thermometer,
-  Accessibility,
-  Armchair,
-  Baby,
-  Bike,
-  Briefcase,
-  CalendarClock,
-  CalendarDays,
-  CalendarRange,
-  CircleSlash,
-  CloudRain,
-  Dumbbell,
-  Footprints,
-  Hand,
-  HeartPulse,
-  Hourglass,
-  Moon,
-  MoveHorizontal,
-  Mountain,
-  Pill,
-  Plane,
-  ShieldAlert,
-  Shuffle,
-  Smartphone,
-  Sprout,
-  Stethoscope,
-  Sun,
-  Sunrise,
-  Syringe,
-  Zap,
-  Bandage,
-  ArrowDownToLine,
-  ArrowUpToLine,
-  Car,
-  Coffee,
-  Keyboard,
-  PenLine,
-  RotateCw,
-  Shirt,
-  Timer,
-  TrendingUp,
-  type LucideIcon,
-} from 'lucide-react';
+import { IconActivity } from '@/design/icons/activity';
+import { IconAdjustments } from '@/design/icons/adjustments';
+import { IconBalance } from '@/design/icons/balance';
+import { IconBed } from '@/design/icons/bed';
+import { IconBolt } from '@/design/icons/bolt';
+import { IconBox } from '@/design/icons/box';
+import { IconBriefcase } from '@/design/icons/briefcase';
+import { IconCellPhone } from '@/design/icons/cell-phone';
+import { IconChair } from '@/design/icons/chair';
+import { IconCouch } from '@/design/icons/couch';
+import { IconDistance } from '@/design/icons/distance';
+import { IconDumbbell } from '@/design/icons/dumbbell';
+import { IconEdit } from '@/design/icons/edit';
+import { IconExercise } from '@/design/icons/exercise';
+import { IconExerciseSquat } from '@/design/icons/exercise-squat';
+import { IconExerciseUp } from '@/design/icons/exercise-up';
+import { IconFaceWorried } from '@/design/icons/face-worried';
+import { IconGoal } from '@/design/icons/goal';
+import { IconHandHold } from '@/design/icons/hand-hold';
+import { IconHandPointing } from '@/design/icons/hand-pointing';
+import { IconHeart } from '@/design/icons/heart';
+import { IconKeyboard } from '@/design/icons/keyboard';
+import { IconMapDirections } from '@/design/icons/map-directions';
+import { IconMobility } from '@/design/icons/mobility';
+import { IconMoon } from '@/design/icons/moon';
+import { IconMultipleUsers } from '@/design/icons/multiple-users';
+import { IconPainExtreme } from '@/design/icons/pain-extreme';
+import { IconPainLow } from '@/design/icons/pain-low';
+import { IconPainNone } from '@/design/icons/pain-none';
+import { IconPainReduction } from '@/design/icons/pain-reduction';
+import { IconPlaneTakeOff } from '@/design/icons/plane-take-off';
+import { IconSchedule } from '@/design/icons/schedule';
+import { IconShakeHandsHeart } from '@/design/icons/shake-hands-heart';
+import { IconShieldCross } from '@/design/icons/shield-cross';
+import { IconSprout } from '@/design/icons/sprout';
+import { IconStanding } from '@/design/icons/standing';
+import { IconStep } from '@/design/icons/step';
+import { IconSteps } from '@/design/icons/steps';
+import { IconStrengthAlt } from '@/design/icons/strength-alt';
+import { IconSun } from '@/design/icons/sun';
+import { IconSurgery } from '@/design/icons/surgery';
+import { IconTimerClock } from '@/design/icons/timer-clock';
+import { IconWall } from '@/design/icons/wall';
+import type { IconComponent } from '@/design/icons/types';
 
 export type Option = {
   id: string;
   label: string;
   description?: string;
-  icon?: LucideIcon;
+  icon?: IconComponent;
 };
 
 export const SECTION_NAMES = ['Your condition', 'Your health', 'Your goals'];
@@ -144,9 +133,9 @@ export const REASONS: Record<
   {
     label: string;
     short: string;
-    icon: LucideIcon;
+    icon: IconComponent;
     /** Shown on the reassurance screen: progress, not a finished task. */
-    infoIcon: LucideIcon;
+    infoIcon: IconComponent;
     head: string;
     body: string;
   }
@@ -154,24 +143,24 @@ export const REASONS: Record<
   chronic: {
     label: 'Overcome pain or stiffness',
     short: 'Overcome pain or stiffness',
-    icon: HeartPulse,
-    infoIcon: TrendingUp,
+    icon: IconMobility,
+    infoIcon: IconPainReduction,
     head: 'Let’s ease that pain, one session at a time',
     body: 'Your physical therapist builds a program around your pain and adjusts it as you start to feel better.',
   },
   surgery: {
     label: 'Recover from surgery',
     short: 'Recover from surgery',
-    icon: Stethoscope,
-    infoIcon: Footprints,
+    icon: IconSurgery,
+    infoIcon: IconSteps,
     head: 'We’ll guide your recovery, step by step',
     body: 'Your plan is built around the surgery you had and where you are in your recovery, following your doctor’s guidance.',
   },
   injury: {
     label: 'Recover from an injury',
     short: 'Recover from an injury',
-    icon: Bandage,
-    infoIcon: BicepsFlexed,
+    icon: IconShieldCross,
+    infoIcon: IconStrengthAlt,
     head: 'Let’s get you back to full strength',
     body: 'Your program rebuilds strength and confidence in the injured area, at a pace that’s safe for you.',
   },
@@ -179,56 +168,56 @@ export const REASONS: Record<
 
 export const WANT_BACK: Record<
   string,
-  { label: string; headline: string; plan: string; icon: LucideIcon }
+  { label: string; headline: string; plan: string; icon: IconComponent }
 > = {
   hiking: {
     label: 'Hiking and long walks',
     headline: 'Back to hiking',
     plan: 'get back to hiking',
-    icon: Mountain,
+    icon: IconGoal,
   },
   kids: {
     label: 'Playing with my kids or grandkids',
     headline: 'Back to playing with your kids or grandkids',
     plan: 'get back to playing with your kids or grandkids',
-    icon: Baby,
+    icon: IconMultipleUsers,
   },
   garden: {
     label: 'Gardening and housework',
     headline: 'Back to gardening',
     plan: 'get back to gardening',
-    icon: Sprout,
+    icon: IconSprout,
   },
   travel: {
     label: 'Traveling comfortably',
     headline: 'Traveling comfortably',
     plan: 'travel comfortably again',
-    icon: Plane,
+    icon: IconPlaneTakeOff,
   },
   sport: {
     label: 'Sport or the gym',
     headline: 'Back to sport',
     plan: 'get back to sport',
-    icon: Dumbbell,
+    icon: IconDumbbell,
   },
   myself: {
     label: 'Feeling like myself again',
     headline: 'Feeling like yourself again',
     plan: 'feel like yourself again',
-    icon: Smile,
+    icon: IconPainLow,
   },
   work: {
     label: 'A full day of work without pain',
     headline: 'Full workdays without pain',
     plan: 'get through full workdays without pain',
-    icon: Briefcase,
+    icon: IconBriefcase,
   },
   // They write their own goal; the headline uses what they wrote.
   other: {
     label: 'Something else',
     headline: 'Back to what matters most',
     plan: 'get back to what matters most to you',
-    icon: PenLine,
+    icon: IconEdit,
   },
 };
 
@@ -242,28 +231,28 @@ export const MINDSET_TONES: Record<string, string> = {
 
 export const MINDSET_REPLY: Record<
   string,
-  { icon: LucideIcon; tag: string; head: string; body: string }
+  { icon: IconComponent; tag: string; head: string; body: string }
 > = {
   hopeful: {
-    icon: Sunrise,
+    icon: IconSun,
     tag: 'Hope is a great place to start',
     head: 'You don’t need to know the way yet',
     body: 'Your physical therapist sets each step for you, and the app shows your progress so you can see it working.',
   },
   afraid: {
-    icon: ShieldAlert,
+    icon: IconShieldCross,
     tag: 'Safe, gentle, at your pace',
     head: 'It’s okay to be cautious',
     body: 'Sessions start gently, and real-time feedback shows you’re moving safely. Your physical therapist adjusts each step to how your body responds. Staying active helps you heal; resting in bed doesn’t.',
   },
   worried: {
-    icon: CloudRain,
+    icon: IconShakeHandsHeart,
     tag: 'You’re not doing this alone',
     head: 'It’s okay to feel unsure',
     body: 'Many members felt the same at the start. Short, regular sessions are where progress begins, and your physical therapist is with you every step of the way.',
   },
   motivated: {
-    icon: Zap,
+    icon: IconBolt,
     tag: 'Let’s use that energy',
     head: 'Great, you’re ready to start',
     body: 'We’ll turn that motivation into a steady routine, with a plan that grows with you.',
@@ -278,7 +267,7 @@ export const TIME_OF_DAY: Record<string, string> = {
 };
 
 const opts = (
-  pairs: [string, string, (string | LucideIcon)?, LucideIcon?][],
+  pairs: [string, string, (string | IconComponent)?, IconComponent?][],
 ): Option[] =>
   pairs.map(([id, label, third, fourth]) =>
     typeof third === 'string'
@@ -287,26 +276,26 @@ const opts = (
   );
 
 export const WHEN_PAIN = opts([
-  ['lt2', 'Less than 2 weeks ago', Hourglass],
-  ['2to4', '2 to 4 weeks ago', CalendarDays],
-  ['1to3', '1 to 3 months ago', CalendarRange],
-  ['gt3', 'More than 3 months ago', CalendarClock],
+  ['lt2', 'Less than 2 weeks ago'],
+  ['2to4', '2 to 4 weeks ago'],
+  ['1to3', '1 to 3 months ago'],
+  ['gt3', 'More than 3 months ago'],
 ]);
 
 export const WHEN_SURGERY = opts([
-  ['lt6w', 'Less than 6 weeks ago', Hourglass],
-  ['6wto3m', '6 weeks to 3 months ago', CalendarDays],
-  ['3to12m', '3 to 12 months ago', CalendarRange],
-  ['gt1y', 'More than a year ago', CalendarClock],
+  ['lt6w', 'Less than 6 weeks ago'],
+  ['6wto3m', '6 weeks to 3 months ago'],
+  ['3to12m', '3 to 12 months ago'],
+  ['gt1y', 'More than a year ago'],
 ]);
 
 // When a planned surgery is expected. "Not scheduled yet" covers a surgery that's planned but has no date.
 export const WHEN_PLANNED = opts([
-  ['lt1m', 'In the next month', Hourglass],
-  ['1to3m', 'In 1 to 3 months', CalendarDays],
-  ['3to6m', 'In 3 to 6 months', CalendarRange],
-  ['gt6m', 'More than 6 months from now', CalendarClock],
-  ['unscheduled', 'It’s not scheduled yet', CircleSlash],
+  ['lt1m', 'In the next month'],
+  ['1to3m', 'In 1 to 3 months'],
+  ['3to6m', 'In 3 to 6 months'],
+  ['gt6m', 'More than 6 months from now'],
+  ['unscheduled', 'It’s not scheduled yet'],
 ]);
 
 export const WHEN_TEXT: Record<string, string> = {
@@ -349,50 +338,51 @@ export const QUESTION_OPTIONS: Record<string, Option[]> = {
   ]),
   surgeryPlanned: YES_NO,
   tried: opts([
-    ['inperson', 'Physical therapy in person', Stethoscope],
-    ['meds', 'Pain medication', Pill],
-    ['inject', 'Injections', Syringe],
-    ['chiro', 'Chiropractor or massage', Hand],
-    ['nothing', 'Nothing yet', CircleSlash],
+    ['inperson', 'Physical therapy in person'],
+    ['meds', 'Pain medication'],
+    ['inject', 'Injections'],
+    ['chiro', 'Chiropractor or massage'],
+    ['nothing', 'Nothing yet'],
   ]),
   activity: opts([
-    ['none', 'Not active', 'I usually don’t exercise', Armchair],
+    ['none', 'Not active', 'I usually don’t exercise', IconCouch],
     [
       'light',
       'Lightly active',
       'Walking or gardening, 2–3 times a week for 30+ minutes',
-      Footprints,
+      IconSteps,
     ],
     [
       'moderate',
       'Moderately to very active',
       'Running or sports, 2–3 times a week for 30+ minutes',
-      Bike,
+      IconActivity,
     ],
   ]),
   timeOfDay: opts([
-    ['morning', 'Mornings', Sunrise],
-    ['afternoon', 'Afternoons', Sun],
-    ['evening', 'Evenings', Moon],
-    ['varies', 'It varies', Shuffle],
+    ['morning', 'Mornings', IconTimerClock],
+    ['afternoon', 'Afternoons', IconSun],
+    ['evening', 'Evenings', IconMoon],
+    ['varies', 'It varies', IconSchedule],
   ]),
   // Red flag 1. 'falls' and 'condition' need a doctor's clearance.
+  // These icons show on "We got you", next to how we'll adapt, not next to the label.
   limitations: opts([
     [
       'condition',
       'A medical condition that affects my energy or breathing',
       'Like a heart, lung, nerve or immune condition',
-      HeartPulse,
+      IconHeart,
     ],
     [
       'falls',
       'Balance problems or falls',
       '2 or more unexplained falls in the last 12 months',
-      PersonStanding,
+      IconWall,
     ],
-    ['aid', 'I need help or a device to stand or walk', Footprints],
-    ['prosthesis', 'I use an artificial limb or prosthesis', Accessibility],
-    ['none', 'No, I can exercise freely', CircleSlash],
+    ['aid', 'I need help or a device to stand or walk', IconChair],
+    ['prosthesis', 'I use an artificial limb or prosthesis', IconAdjustments],
+    ['none', 'No, I can exercise freely'],
   ]),
   // Red flag 2: movements, then what caused it.
   movements: opts([
@@ -405,13 +395,13 @@ export const QUESTION_OPTIONS: Record<string, Option[]> = {
     ['balance', 'Balancing on one leg'],
     ['floor', 'Getting up from the floor'],
     ['other', 'Something else'],
-    ['none', 'No, I can move without difficulty', CircleSlash],
+    ['none', 'No, I can move without difficulty'],
   ]),
   movementCause: opts([
-    ['injury', 'After an injury', Bandage],
-    ['surgery', 'After a surgery', Stethoscope],
-    ['time', 'Gradually, over time', Hourglass],
-    ['unsure', 'I’m not sure', Shuffle],
+    ['injury', 'After an injury'],
+    ['surgery', 'After a surgery'],
+    ['time', 'Gradually, over time'],
+    ['unsure', 'I’m not sure'],
   ]),
   clearance: YES_NO,
   side: opts([
@@ -426,14 +416,14 @@ export const QUESTION_OPTIONS: Record<string, Option[]> = {
   })),
   // From the lowest feeling to the highest, so the list reads as a scale.
   mindset: opts([
-    ['worried', 'Worried it won’t get better, no matter what I do', Frown],
+    ['worried', 'Worried it won’t get better, no matter what I do', IconFaceWorried],
     [
       'afraid',
       'Part of me wants to try, but I’m afraid of making it worse',
-      Meh,
+      IconPainExtreme,
     ],
-    ['hopeful', 'Hopeful, but unsure how to get there', Smile],
-    ['motivated', 'Motivated. I feel ready to work on this', Laugh],
+    ['hopeful', 'Hopeful, but unsure how to get there', IconPainLow],
+    ['motivated', 'Motivated. I feel ready to work on this', IconPainNone],
   ]),
   wc: YES_NO,
 };
@@ -508,31 +498,31 @@ export const BACK_STRUGGLES: Option[] = opts([
     'sitting',
     'Sitting',
     'Sitting through a meal, meeting, or car ride without needing to shift or stand up',
-    Armchair,
+    IconCouch,
   ],
   [
     'standing',
     'Standing',
     'Standing long enough to cook, shower, or wait in line without pain building',
-    PersonStanding,
+    IconStanding,
   ],
   [
     'walking',
     'Walking',
     'Walking a useful distance, to the car, around the block, without stopping',
-    Footprints,
+    IconSteps,
   ],
   [
     'lifting',
     'Lifting',
     'Lifting everyday items like groceries or a child without fear of making it worse',
-    ShoppingBag,
+    IconBox,
   ],
   [
     'sleeping',
     'Sleeping',
     'Sleeping comfortably and waking without stiffness that locks me in place',
-    BedDouble,
+    IconBed,
   ],
 ]);
 
@@ -545,31 +535,31 @@ export const STRUGGLES: Record<string, Option[]> = {
       'screens',
       'Looking at screens',
       'Reading, using my phone, or looking at a screen without neck pain building up',
-      Smartphone,
+      IconCellPhone,
     ],
     [
       'driving',
       'Driving',
       'Driving or looking over my shoulder without stiffness or sharp pain',
-      Car,
+      IconMapDirections,
     ],
     [
       'work',
       'Getting through work',
       'Getting through work or daily tasks without headaches or neck tension',
-      Briefcase,
+      IconBriefcase,
     ],
     [
       'sleeping',
       'Sleeping',
       'Sleeping comfortably through the night without waking from neck pain',
-      BedDouble,
+      IconBed,
     ],
     [
       'carrying',
       'Carrying things',
       'Carrying a bag, holding items, or keeping my head up without discomfort',
-      ShoppingBag,
+      IconBox,
     ],
   ]),
   shoulder: opts([
@@ -577,31 +567,31 @@ export const STRUGGLES: Record<string, Option[]> = {
       'reaching',
       'Reaching overhead',
       'Reaching overhead (a shelf, a cabinet, putting on a shirt) without sharp pain',
-      ArrowUpToLine,
+      IconExerciseUp,
     ],
     [
       'carrying',
       'Carrying things',
       'Carrying a bag or groceries on that side without it aching or giving out',
-      ShoppingBag,
+      IconBox,
     ],
     [
       'sleeping',
       'Sleeping',
       'Sleeping on that side or lying comfortably without being woken by pain',
-      BedDouble,
+      IconBed,
     ],
     [
       'hobbies',
       'Doing hobbies or sport',
       'Doing recreational activities I enjoy (sport, gardening, swimming) without holding back',
-      Bike,
+      IconActivity,
     ],
     [
       'botharms',
       'Using both arms',
       'Using both arms equally for everyday tasks without protecting the sore side',
-      Hand,
+      IconExercise,
     ],
   ]),
   elbow: opts([
@@ -609,31 +599,31 @@ export const STRUGGLES: Record<string, Option[]> = {
       'gripping',
       'Gripping',
       'Gripping a cup, opening a jar, or turning a door handle without pain flaring',
-      Coffee,
+      IconHandHold,
     ],
     [
       'typing',
       'Typing or using a phone',
       'Using a keyboard, mouse, or phone for more than a few minutes at a time',
-      Keyboard,
+      IconKeyboard,
     ],
     [
       'lifting',
       'Lifting things',
       'Lifting or carrying objects (a bag, a pot, a child) without elbow pain limiting me',
-      ShoppingBag,
+      IconBox,
     ],
     [
       'hobbies',
       'Doing hobbies or sport',
       'Doing recreational or sports activities without avoiding that arm',
-      Dumbbell,
+      IconActivity,
     ],
     [
       'movement',
       'Elbow movement',
       'Straightening or bending my elbow fully without stiffness or catching',
-      MoveHorizontal,
+      IconStrengthAlt,
     ],
   ]),
   wrist: opts([
@@ -641,31 +631,31 @@ export const STRUGGLES: Record<string, Option[]> = {
       'gripping',
       'Gripping',
       'Gripping or pinching firmly (a pen, a key, a bottle) without weakness or pain',
-      PenLine,
+      IconHandHold,
     ],
     [
       'fine',
       'Fine tasks',
       'Doing fine tasks like fastening buttons, typing, or cooking without fumbling',
-      Shirt,
+      IconHandPointing,
     ],
     [
       'hobbies',
       'Doing hobbies',
       'Using my hand for recreational activities without holding back',
-      Bike,
+      IconActivity,
     ],
     [
       'carrying',
       'Carrying things',
       'Carrying or lifting with that hand without it giving way or hurting',
-      ShoppingBag,
+      IconBox,
     ],
     [
       'movement',
       'Wrist movement',
       'Moving my wrist through its full range without stiffness or sharp catching',
-      RotateCw,
+      IconMobility,
     ],
   ]),
   hip: opts([
@@ -673,31 +663,31 @@ export const STRUGGLES: Record<string, Option[]> = {
       'stairs',
       'Using stairs',
       'Going up and down stairs without gripping the rail or wincing',
-      TrendingUp,
+      IconStep,
     ],
     [
       'getting',
       'Getting in and out',
       'Getting in and out of a car, low chair, or bath without a struggle',
-      Car,
+      IconExerciseSquat,
     ],
     [
       'walking',
       'Walking longer distances',
       'Walking on uneven ground or for longer stretches without my hip stopping me',
-      Mountain,
+      IconDistance,
     ],
     [
       'dressing',
       'Putting on shoes and socks',
       'Putting on shoes, socks, or trousers without needing to find a workaround',
-      Shirt,
+      IconSteps,
     ],
     [
       'sitting',
       'Sitting',
       'Sitting through a full meal or meeting without my hip aching or needing to reposition',
-      Armchair,
+      IconCouch,
     ],
   ]),
   knee: opts([
@@ -705,31 +695,31 @@ export const STRUGGLES: Record<string, Option[]> = {
       'stairs',
       'Using stairs',
       'Going up or down stairs without pain, giving way, or holding back',
-      TrendingUp,
+      IconStep,
     ],
     [
       'standing',
       'Standing up',
       'Standing up from a low seat, toilet, or floor without it being a major effort',
-      Armchair,
+      IconChair,
     ],
     [
       'walking',
       'Walking longer distances',
       'Walking on uneven terrain, slopes, or for longer periods without my knee stopping me',
-      Mountain,
+      IconDistance,
     ],
     [
       'bending',
       'Squatting or kneeling',
       'Bending my knee fully (to squat, kneel, or get low) without sharp pain or locking',
-      ArrowDownToLine,
+      IconExerciseSquat,
     ],
     [
       'fast',
       'Walking fast',
       'Walking fast enough to keep up with others or cross a street safely',
-      Timer,
+      IconActivity,
     ],
   ]),
   ankle: opts([
@@ -737,42 +727,42 @@ export const STRUGGLES: Record<string, Option[]> = {
       'uneven',
       'Walking on uneven ground',
       'Walking on uneven surfaces or slopes without fear of rolling or giving way',
-      Mountain,
+      IconBalance,
     ],
     [
       'standing',
       'Standing',
       'Standing for more than a few minutes (at a counter, in a queue) without pain building',
-      PersonStanding,
+      IconStanding,
     ],
     [
       'stairs',
       'Using stairs and curbs',
       'Going up or down stairs or curbs without taking them one at a time',
-      TrendingUp,
+      IconStep,
     ],
     [
       'fast',
       'Walking fast',
       'Walking fast enough to keep up, cross a street, or not fall behind',
-      Timer,
+      IconActivity,
     ],
     [
       'footwear',
       'Wearing normal shoes',
       'Wearing normal footwear and moving freely without my foot forcing my choices',
-      Footprints,
+      IconSteps,
     ],
   ]),
 };
 
 export const ALSO: Option[] = opts([
-  ['sleep', 'Improve my sleep', BedDouble],
-  ['mobility', 'Increase my mobility', MoveHorizontal],
-  ['stronger', 'Get stronger', Dumbbell],
-  ['surgery', 'Prevent surgery', ShieldCheck],
-  ['meds', 'Reduce the need for pain medication', Pill],
-  ['none', 'Nothing more for now', CircleSlash],
+  ['sleep', 'Improve my sleep'],
+  ['mobility', 'Increase my mobility'],
+  ['stronger', 'Get stronger'],
+  ['surgery', 'Prevent surgery'],
+  ['meds', 'Reduce the need for pain medication'],
+  ['none', 'Nothing more for now'],
 ]);
 
 // Red flag 3. Any pick needs a doctor's clearance.
@@ -795,38 +785,32 @@ export function healthFlags({
     gender !== 'male' && {
       id: 'pregnant',
       label: 'I’m pregnant',
-      icon: Baby,
     },
     underMonth && {
       id: 'fever',
       label: 'I’ve had a fever or chills, or it looks red or swollen',
       description: 'Since the pain started',
-      icon: Thermometer,
     },
     underMonth && {
       id: 'trauma',
       label: 'It started after a bad fall, an accident or a broken bone',
-      icon: Bandage,
     },
     inArea('hip', 'neck', 'back') && {
       id: 'strength',
       label: 'My arms or legs suddenly feel weak or numb',
       description: 'In the last 2 weeks',
-      icon: Hand,
     },
     inArea('hip', 'back') &&
       underMonth && {
         id: 'bowel',
         label: 'I’ve suddenly had trouble controlling my bladder or bowels',
         description: 'In the last 2 weeks',
-        icon: Droplets,
       },
     underQuarter && {
       id: 'cancer',
       label: 'I have cancer, or I’m being treated for it',
-      icon: Ribbon,
     },
-    { id: 'other', label: 'Something else about my health', icon: PenLine },
+    { id: 'other', label: 'Something else about my health' },
   ];
   return list.filter((item): item is Option => !!item);
 }

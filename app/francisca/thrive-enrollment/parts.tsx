@@ -13,26 +13,16 @@ import gradientLayer02 from './assets/gradient/layer-02.svg';
 import gradientLayer02Mobile from './assets/gradient/layer-02-mobile.svg';
 import gradientLayer03 from './assets/gradient/layer-03.svg';
 import quoteIcon from './assets/quote.svg';
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  CalendarDays,
-  Footprints,
-  MapPin,
-  Lightbulb,
-  Plus,
-  type LucideIcon,
-} from 'lucide-react';
+import { IconArrowLeft } from '@/design/icons/arrow-left';
+import { IconArrowRight } from '@/design/icons/arrow-right';
+import { IconBulb } from '@/design/icons/bulb';
+import { IconCalendar } from '@/design/icons/calendar';
+import { IconPinMap } from '@/design/icons/pin-map';
+import { IconPlus } from '@/design/icons/plus';
+import { IconSteps } from '@/design/icons/steps';
 import type { IconComponent } from '@/design/icons/types';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import {
-  isValidElement,
-  useRef,
-  useState,
-  type ComponentType,
-  type ReactNode,
-} from 'react';
+import { isValidElement, useRef, useState, type ReactNode } from 'react';
 
 type ImageSource = string | { src: string };
 
@@ -62,7 +52,7 @@ export function ChoiceCard({
   imageClassName?: string;
   /** A small round photo, so the card is the regular height. */
   isImageCompact?: boolean;
-  icon?: LucideIcon;
+  icon?: IconComponent;
   /** Colours for the icon badge; brand blue when left out. */
   iconTone?: string;
   isSelected: boolean;
@@ -233,7 +223,7 @@ export function Chip({
         {isSelected ? (
           <IconCheck className="size-4" />
         ) : (
-          <Plus className="size-4" strokeWidth={2} />
+          <IconPlus className="size-4" />
         )}
       </span>
     </button>
@@ -461,7 +451,7 @@ export function BackButton({ onClick }: { onClick: () => void }) {
       aria-label="Previous"
       className="text-foreground-neutral-default hover:bg-background-neutral-subtle flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors lg:size-12"
     >
-      <ArrowLeft className="size-5" strokeWidth={1.5} />
+      <IconArrowLeft className="size-5" />
     </button>
   );
 }
@@ -492,7 +482,6 @@ export function IconBadge({
           size === 'medium' && 'size-8',
           size === 'large' && 'size-12',
         )}
-        strokeWidth={1.5}
       />
     </span>
   );
@@ -511,7 +500,7 @@ export function Tile({
   label: string;
   description?: string;
   isCompact?: boolean;
-  icon?: LucideIcon;
+  icon?: IconComponent;
   image?: ImageSource;
   imageClassName?: string;
   isSelected: boolean;
@@ -644,14 +633,14 @@ export function SectionProgress({
 export function FeatureList({
   items,
 }: {
-  items: { icon: LucideIcon; head: string; body: string }[];
+  items: { icon: IconComponent; head: string; body: string }[];
 }) {
   return (
     <ul className="flex flex-col gap-5">
       {items.map((item) => (
         <li key={item.head} className="flex items-start gap-4">
           <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-(--color-product-100) text-(--color-product-900)">
-            <item.icon className="size-6" strokeWidth={1.5} />
+            <item.icon className="size-6" />
           </span>
           <div className="flex flex-col gap-0.5">
             <span className="text-body-large-strong">{item.head}</span>
@@ -770,7 +759,7 @@ export function SummaryCard({ rows }: { rows: [string, string][] }) {
 export function Insight({ head, body }: { head?: string; body: ReactNode }) {
   return (
     <div className="bg-background-brand-default/10 flex gap-4 rounded-2xl p-5">
-      <Lightbulb
+      <IconBulb
         className={cn(
           'text-foreground-brand-default size-5 shrink-0',
           head ? 'mt-0.5' : 'mt-0.5 lg:mt-1',
@@ -1251,7 +1240,7 @@ export function TodayToGoal({
   facts: [string, string][];
   /** 0–10, drawn as a small meter under the facts. */
   pain?: number;
-  goalIcon: LucideIcon;
+  goalIcon: IconComponent;
   goal: string;
 }) {
   // Pull the facts apart so each layout can place them its own way.
@@ -1331,16 +1320,16 @@ export function TodayToGoal({
             <ul className="flex min-w-0 flex-1 flex-col gap-4">
               {(
                 [
-                  [MapPin, 'Focus area', areaLabel],
-                  ...(since ? [[CalendarDays, since[0], since[1]]] : []),
+                  [IconPinMap, 'Focus area', areaLabel],
+                  ...(since ? [[IconCalendar, since[0], since[1]]] : []),
                   ...(hardest.length
-                    ? [[Footprints, 'Hardest right now', hardest.join(', ')]]
+                    ? [[IconSteps, 'Hardest right now', hardest.join(', ')]]
                     : []),
-                ] as [LucideIcon, string, string][]
+                ] as [IconComponent, string, string][]
               ).map(([Icon, label, value]) => (
                 <li key={label} className="flex items-center gap-3">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--color-product-100) text-(--color-product-900)">
-                    <Icon className="size-5" strokeWidth={1.75} />
+                    <Icon className="size-5" />
                   </span>
                   <span className="flex min-w-0 flex-col">
                     <span className="text-body-small-default text-foreground-neutral-faded">
@@ -1370,7 +1359,7 @@ export function TodayToGoal({
           className="absolute -right-1/4 -bottom-1/2 w-[140%] max-w-none opacity-70"
         />
         <span className="bg-background-neutral-default text-foreground-brand-default relative flex size-14 items-center justify-center rounded-xl shadow-sm">
-          <GoalIcon className="size-7" strokeWidth={1.5} />
+          <GoalIcon className="size-7" />
         </span>
         <span className="relative flex flex-col gap-1">
           <span className="text-body-small-strong text-foreground-brand-default">
@@ -1386,7 +1375,7 @@ export function TodayToGoal({
         transition={{ delay: 0.9, duration: 0.4 }}
         className="bg-background-neutral-default text-foreground-brand-default border-border-neutral-subtle absolute top-1/2 left-1/2 z-10 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border shadow-md max-lg:hidden"
       >
-        <ArrowRight className="size-5" />
+        <IconArrowRight className="size-5" />
       </motion.span>
     </div>
   );
@@ -1396,7 +1385,7 @@ export function TodayToGoal({
 export function AnswerInsights({
   items,
 }: {
-  items: { icon: LucideIcon; head: string; body: string }[];
+  items: { icon: IconComponent; head: string; body: string }[];
 }) {
   return (
     <div className="bg-background-brand-default/5 flex flex-col gap-5 rounded-3xl p-5 lg:p-6">
@@ -1452,12 +1441,7 @@ export function ClinicianNote({ children }: { children: ReactNode }) {
 export function Milestones({
   steps,
 }: {
-  steps: {
-    when: string;
-    head: string;
-    body: string;
-    icon?: ComponentType<{ className?: string }>;
-  }[];
+  steps: { when: string; head: string; body: string; icon?: IconComponent }[];
 }) {
   return (
     <ol className="flex flex-col">
@@ -1580,7 +1564,7 @@ export const GOAL_SCENES: Record<string, { sky: string; icon: string; hint: stri
 export function GoalTile(props: {
   id: string;
   label: string;
-  icon?: LucideIcon;
+  icon?: IconComponent;
   isSelected: boolean;
   onSelect: () => void;
 }) {
@@ -1591,7 +1575,7 @@ export function GoalTile(props: {
 export function TimeTile(props: {
   id: string;
   label: string;
-  icon?: LucideIcon;
+  icon?: IconComponent;
   isSelected: boolean;
   onSelect: () => void;
 }) {
@@ -1606,7 +1590,7 @@ function SceneTile({
   onSelect,
 }: {
   label: string;
-  icon?: LucideIcon;
+  icon?: IconComponent;
   scene?: { sky: string; icon: string; hint: string };
   isSelected: boolean;
   onSelect: () => void;
@@ -1625,7 +1609,7 @@ function SceneTile({
             sky.sky,
           )}
         >
-          {Icon && <Icon className={cn('size-6', sky.icon)} strokeWidth={1.5} />}
+          {Icon && <Icon className={cn('size-6', sky.icon)} />}
         </span>
       }
     />

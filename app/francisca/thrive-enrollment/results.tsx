@@ -7,13 +7,14 @@
 // bento    — Today | Goal split card, the left side as a grid of tiles.
 // story    — Stacked full-width cards, today first, then the goal.
 
-import { WHEN_TEXT } from './content';
 import { BODY_SPOTS, GOAL_SCENES } from './parts';
-import { SwordLogo } from '@/design/assets/logos/sword';
 import meshGradient from '@/design/assets/gradients/thrive-mesh-gradient.webp';
 import { assetSrc, EASE } from '@/design/blueprints/enrollment/shell';
 import { cn } from '@/design/utils';
-import { ArrowDown, ArrowRight, type LucideIcon } from 'lucide-react';
+import { IconArrowDown } from '@/design/icons/arrow-down';
+import { IconArrowRight } from '@/design/icons/arrow-right';
+import { IconShieldCross } from '@/design/icons/shield-cross';
+import type { IconComponent } from '@/design/icons/types';
 import { motion } from 'motion/react';
 import type { StaticImageData } from 'next/image';
 import type { ReactNode } from 'react';
@@ -37,13 +38,13 @@ export type ResultsProps = {
     label: string;
     value: number;
     description?: string;
-    icon?: LucideIcon;
+    icon?: IconComponent;
   }[];
   /** The "when did it start" answer id, if asked. */
   when?: string;
   reason: string;
   goalId: string;
-  goal: { headline: string; icon: LucideIcon };
+  goal: { headline: string; icon: IconComponent };
 };
 
 const STAGES = [
@@ -473,10 +474,7 @@ function GoalPanel({
           isLarge ? 'size-20' : 'size-14',
         )}
       >
-        <Icon
-          className={cn(isLarge ? 'size-10' : 'size-7', scene.icon)}
-          strokeWidth={1.5}
-        />
+        <Icon className={cn(isLarge ? 'size-10' : 'size-7', scene.icon)} />
       </span>
       <span className="relative flex flex-col gap-1">
         <span className="text-body-small-strong text-foreground-brand-default">
@@ -504,7 +502,7 @@ function Seam() {
       className="bg-background-neutral-default text-foreground-brand-default border-border-neutral-subtle absolute top-1/2 z-10 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border shadow-md max-lg:hidden"
       style={{ left: 'var(--seam)' }}
     >
-      <ArrowRight className="size-5" />
+      <IconArrowRight className="size-5" />
     </motion.span>
   );
 }
@@ -612,7 +610,7 @@ export function ResultsSnapshot({
                   >
                     {Icon && (
                       <span className="bg-background-brand-default/10 text-foreground-brand-default flex size-9 shrink-0 items-center justify-center rounded-xl">
-                        <Icon className="size-4.5" strokeWidth={1.75} />
+                        <Icon className="size-4.5" />
                       </span>
                     )}
                     <span className="text-body-medium-strong min-w-0 flex-1">
@@ -725,7 +723,7 @@ export function ResultsStory(props: ResultsProps) {
       )}
       <div className="text-foreground-brand-default flex justify-center">
         <span className="bg-background-brand-default/10 flex size-10 items-center justify-center rounded-full">
-          <ArrowDown className="size-5" />
+          <IconArrowDown className="size-5" />
         </span>
       </div>
       <span className="text-body-small-strong text-foreground-neutral-faded tracking-wide uppercase">
@@ -743,116 +741,105 @@ export function ResultsStory(props: ResultsProps) {
 
 // ─── Figma: one card, today only, with our take at the bottom ──────────────
 
-// One segment per answer, so the fill always ends on a full segment.
-const DURATION: Record<string, { fill: number; word: string }> = {
-  lt2: { fill: 0.25, word: 'Recent' },
-  '2to4': { fill: 0.5, word: 'Recent' },
-  lt6w: { fill: 0.25, word: 'Recent' },
-  '1to3': { fill: 0.75, word: 'Ongoing' },
-  '6wto3m': { fill: 0.5, word: 'Ongoing' },
-  gt3: { fill: 1, word: 'Long-lasting' },
-  '3to12m': { fill: 0.75, word: 'Long-lasting' },
-  gt1y: { fill: 1, word: 'Long-lasting' },
-};
+const PAIN_DURATION = [
+  { id: 'lt2', label: 'New', range: 'Less than 2\u00a0weeks' },
+  { id: '2to4', label: 'Early', range: '2 to 4 weeks' },
+  { id: '1to3', label: 'Long', range: '1 to 3 months' },
+  { id: 'gt3', label: 'Lasting', range: 'More than 3\u00a0months' },
+];
+const SURGERY_DURATION = [
+  { id: 'lt6w', label: 'New', range: 'Less than 6\u00a0weeks' },
+  { id: '6wto3m', label: 'Early', range: '6 weeks to 3 months' },
+  { id: '3to12m', label: 'Long', range: '3 to 12 months' },
+  { id: 'gt1y', label: 'Lasting', range: 'More than a year' },
+];
 
-/** Black tooltip with a pointer, sitting above a point on a bar. */
-function BarTooltip({ at, children }: { at: number; children: ReactNode }) {
-  // Keep it inside the card near the ends.
-  const align = at < 0.12 ? 'start' : at > 0.88 ? 'end' : ('center' as const);
+/** Ten segments: the gradient fills one per point of pain, the rest stay grey. */
+function IntensityBar({ pain }: { pain: number }) {
   return (
-    <motion.span
-      initial={{ opacity: 0, y: 4 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.9, duration: 0.3 }}
-      className={cn(
-        'text-body-small-subtle text-foreground-neutral-inverse absolute bottom-2.5 rounded-lg bg-(--color-gray-900) px-2 py-1 leading-[18px] whitespace-nowrap max-sm:hidden',
-        align === 'center' && '-translate-x-1/2',
-        align === 'end' && '-translate-x-full',
-      )}
-      style={{ left: `${at * 100}%` }}
-    >
-      {children}
-      <span
-        className={cn(
-          'absolute -bottom-1 size-2 rotate-45 bg-(--color-gray-900)',
-          align === 'center' && 'left-1/2 -translate-x-1/2',
-          align === 'start' && 'left-2',
-          align === 'end' && 'right-2',
-        )}
-      />
-    </motion.span>
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center justify-between">
+        <span className="text-body-medium-default text-foreground-neutral-faded tracking-[0.2px]">
+          Pain intensity
+        </span>
+        <span className="text-body-medium-default">
+          <span className="font-semibold">{painWord(pain)} ·</span> {pain}/10
+        </span>
+      </div>
+      <div className="flex gap-1">
+        {Array.from({ length: 10 }, (_, i) => (
+          <span
+            key={i}
+            className="h-1 flex-1 overflow-hidden rounded-full bg-(--color-gray-300)"
+          >
+            {i < pain && (
+              <motion.span
+                className="block h-full"
+                initial={{ x: '-100%' }}
+                animate={{ x: 0 }}
+                transition={{
+                  delay: 0.3 + i * 0.08,
+                  duration: 0.2,
+                  ease: EASE,
+                }}
+                style={{
+                  backgroundImage:
+                    'linear-gradient(to right, var(--color-blue-500), var(--color-lilac-400), var(--color-red-500))',
+                  backgroundSize: '1000% 100%',
+                  backgroundPosition: `${(i / 9) * 100}% 0`,
+                }}
+              />
+            )}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }
 
-/** Segmented 4px bar: the gradient fills up to `fill` (0–1), the rest stays grey. */
-function SegmentBar({
-  segments,
-  fill,
-  label,
-  word,
-  tooltip,
-}: {
-  segments: number;
-  fill: number;
-  label: string;
-  word: string;
-  tooltip: string;
-}) {
+/** Four steps, one per answer, with theirs filled in. */
+function DurationScale({ when }: { when: string }) {
+  const isSurgery = SURGERY_DURATION.some((step) => step.id === when);
+  const steps = isSurgery ? SURGERY_DURATION : PAIN_DURATION;
   return (
-    <div className="relative flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <span className="text-body-medium-default text-foreground-neutral-faded text-sm">
-          {label}
+        <span className="text-body-medium-default text-foreground-neutral-faded tracking-[0.2px]">
+          {isSurgery ? 'Time since surgery' : 'Pain duration'}
         </span>
-        <span className="text-body-medium-strong flex gap-2 text-sm">
-          {word}
-          {/* On a full bar the tooltip sits over the word, so hold its width beside it. */}
-          {fill === 1 && (
-            <span
-              aria-hidden
-              className="text-body-small-subtle invisible px-2 max-sm:hidden"
-            >
-              {tooltip}
-            </span>
-          )}
+        <span className="text-body-medium-strong">
+          {steps.find((step) => step.id === when)?.label}
         </span>
       </div>
-      <div className="relative">
-        <BarTooltip at={fill}>{tooltip}</BarTooltip>
-        <div className="flex gap-1">
-          {Array.from({ length: segments }, (_, i) => (
-            <span
-              key={i}
-              className="h-1 flex-1 rounded-full bg-(--color-gray-300)"
-            />
-          ))}
-        </div>
-        {/* The gradient spans the whole bar, cut off at the fill point and masked to the segments. */}
-        <motion.div
-          className="absolute bottom-0 left-0 flex h-1 gap-1 overflow-hidden"
-          initial={{ width: 0 }}
-          animate={{ width: `${fill * 100}%` }}
-          transition={{ delay: 0.3, duration: 0.9, ease: EASE }}
-        >
-          <div
-            className="flex h-1 shrink-0 gap-1"
-            style={{ width: `${100 / Math.max(fill, 0.01)}%` }}
+      <ol className="flex gap-1">
+        {steps.map((step) => (
+          <li
+            key={step.id}
+            aria-current={step.id === when ? 'step' : undefined}
+            className={cn(
+              'flex min-w-0 flex-1 flex-col gap-2.5',
+              step.id !== when && 'text-foreground-neutral-faded',
+            )}
           >
-            {Array.from({ length: segments }, (_, i) => (
-              <span
-                key={i}
-                className="h-1 flex-1 rounded-full"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(to right, var(--color-blue-500), var(--color-lilac-400), var(--color-red-400))',
-                  backgroundSize: `${segments * 100}% 100%`,
-                  backgroundPosition: `${(i / Math.max(segments - 1, 1)) * 100}% 0`,
-                }}
-              />
-            ))}
-          </div>
-        </motion.div>
-      </div>
+            <span className="h-2 overflow-hidden rounded-full bg-(--color-product-100)">
+              {step.id === when && (
+                <motion.span
+                  className="bg-background-brand-default block h-full rounded-full"
+                  initial={{ x: '-100%' }}
+                  animate={{ x: 0 }}
+                  transition={{ delay: 0.6, duration: 0.6, ease: EASE }}
+                />
+              )}
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="text-body-small-strong leading-[18px] tracking-[0.2px]">
+                {step.label}
+              </span>
+              <span className="text-body-small-default">{step.range}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
@@ -870,13 +857,12 @@ export function ResultsFigma({
   take: { headline: string; body: string };
   takePhoto: ResultsProps['areaImage'];
 }) {
-  const duration = DURATION[when ?? ''];
   return (
-    <div className="relative flex flex-col gap-6 overflow-hidden rounded-3xl border border-white bg-(--color-product-50) p-2">
+    <div className="relative flex flex-col gap-6 overflow-hidden rounded-3xl border border-white bg-(--color-product-50) p-2 pb-6">
       <img
         alt=""
         src={assetSrc(meshGradient)}
-        className="pointer-events-none absolute top-0 left-1/2 size-[1200px] max-w-none -translate-x-1/2 object-cover opacity-50"
+        className="pointer-events-none absolute top-0 left-0 size-[1200px] max-w-none object-cover opacity-50"
       />
       <div className="bg-background-neutral-default relative flex flex-col gap-4 rounded-2xl p-4 shadow-[0_1px_1px_#0000000d,0_8px_20px_#0000000d] sm:gap-6 sm:p-6">
         <div className="flex items-center gap-4">
@@ -886,29 +872,20 @@ export function ResultsFigma({
             className="size-16 shrink-0 rounded-2xl object-cover"
           />
           <div className="flex flex-col gap-0.5">
-            <span className="text-body-medium-default text-foreground-neutral-faded text-sm">
-              Your pain area
+            <span className="text-body-medium-default text-foreground-neutral-faded text-sm tracking-[0.2px]">
+              Your focus area
             </span>
             <span className="text-title-large-subtle font-serif font-normal">
               {areaLabel}
             </span>
           </div>
         </div>
-        <SegmentBar
-          segments={10}
-          fill={pain / 10}
-          label="Intensity"
-          word={painWord(pain)}
-          tooltip={`${pain}/10`}
-        />
-        {duration && when && (
-          <SegmentBar
-            segments={4}
-            fill={duration.fill}
-            label="Duration"
-            word={duration.word}
-            tooltip={WHEN_TEXT[when]}
-          />
+        <IntensityBar pain={pain} />
+        {when && (
+          <>
+            <hr className="border-border-neutral-subtle" />
+            <DurationScale when={when} />
+          </>
         )}
         {struggles.length > 0 && (
           <>
@@ -925,17 +902,18 @@ export function ResultsFigma({
                       key={item.label}
                       className="flex min-w-[200px] flex-1 items-center gap-3"
                     >
-                      <span className="text-foreground-brand-default flex size-12 shrink-0 items-center justify-center rounded-xl bg-(--color-product-100)">
-                        {Icon && <Icon className="size-6" strokeWidth={1.5} />}
+                      <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-(--color-product-100) text-(--color-product-900)">
+                        {Icon && <Icon className="size-6" />}
                       </span>
                       <span className="flex flex-col gap-0.5 text-sm">
                         <span className="text-body-medium-strong">
                           {item.label}
                         </span>
-                        <span className="text-body-medium-subtle text-foreground-neutral-faded">
-                          {botherWord(item.value)} ·{' '}
-                          <span className="text-foreground-neutral-default">
-                            {item.value}/10
+                        <span className="text-body-medium-default tracking-[0.2px]">
+                          {botherWord(item.value)}
+                          <span className="text-foreground-neutral-faded">
+                            {' '}
+                            · {item.value}/10
                           </span>
                         </span>
                       </span>
@@ -950,36 +928,32 @@ export function ResultsFigma({
       {/* Our take, on the gradient below the card. */}
       <div className="relative flex flex-col gap-4 px-4 sm:gap-6 sm:px-6">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white">
-            <SwordLogo viewBox="0 3 34 61" className="h-5 w-auto" />
-          </span>
+          <img
+            alt=""
+            src={assetSrc(takePhoto)}
+            className="size-10 shrink-0 rounded-full bg-linear-to-b from-(--color-product-100) to-(--color-product-300) object-cover object-top ring-2 ring-white"
+          />
           <div className="flex flex-col gap-0.5 text-sm">
-            <span className="text-body-medium-strong">Our take</span>
+            <span className="text-body-medium-strong">Our first take</span>
             <span className="text-body-medium-default">
               Based on your answers
             </span>
           </div>
         </div>
         <div className="flex flex-col gap-4">
-          <p className="text-title-large-subtle font-serif font-normal">
+          <p className="text-title-medium-strong sm:text-title-large-subtle font-serif font-normal sm:font-normal">
             {take.headline}
           </p>
-          <p className="text-body-large-default">{take.body}</p>
+          <p className="text-body-medium-default sm:text-body-large-default tracking-[0.2px] sm:leading-[22px]">
+            {take.body}
+          </p>
         </div>
-      </div>
-      {/* The take comes from the answers alone; a therapist reviews them after. */}
-      <div className="relative flex gap-3 rounded-2xl bg-white/60 p-4 sm:px-6">
-        <img
-          alt=""
-          src={assetSrc(takePhoto)}
-          className="size-10 shrink-0 rounded-full bg-linear-to-b from-(--color-product-100) to-(--color-product-300) object-cover object-top ring-2 ring-white"
-        />
-        <div className="flex flex-col gap-0.5 text-sm">
-          <span className="text-body-medium-strong">
-            A licensed physical therapist reviews your answers
-          </span>
-          <p className="text-body-medium-default">
-            They’ll tailor your plan and reach out if they have any questions.
+        {/* The take comes from the answers alone; a therapist reviews them after. */}
+        <div className="flex items-center gap-2">
+          <IconShieldCross className="text-foreground-neutral-faded size-5 shrink-0" />
+          <p className="text-body-small-default text-foreground-neutral-faded flex-1 leading-[18px] tracking-[0.2px]">
+            A licensed physical therapist will review your answers before
+            building your plan, and reach out if they have any questions.
           </p>
         </div>
       </div>

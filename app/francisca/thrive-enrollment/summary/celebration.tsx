@@ -183,24 +183,25 @@ function Check({ delay }: { delay: number }) {
   const reduceMotion = useReducedMotion();
 
   return (
-    <motion.path
-      d="M-6 0.8L-1.8 5 6.4-4"
-      fill="none"
-      stroke="#fff"
-      strokeWidth="2.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-      initial={
-        reduceMotion ? false : { opacity: 0, scale: 0.5, filter: 'blur(2px)' }
-      }
-      animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-      transition={{
-        duration: reduceMotion ? 0 : 0.5,
-        delay: reduceMotion ? 0 : delay,
-        ease: POP,
-      }}
-    />
+    // The design system check (20px grid), centred on the seal.
+    <g transform="translate(-9.5 -9.2) scale(0.95)">
+      <motion.path
+        d="M17.7071 4.29289C18.0976 4.68342 18.0976 5.31658 17.7071 5.70711L8.37377 15.0404C7.98325 15.431 7.35008 15.431 6.95956 15.0404L2.29289 10.3738C1.90237 9.98325 1.90237 9.35008 2.29289 8.95956C2.68342 8.56904 3.31658 8.56904 3.70711 8.95956L7.66667 12.9191L16.2929 4.29289C16.6834 3.90237 17.3166 3.90237 17.7071 4.29289Z"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        fill="#fff"
+        style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+        initial={
+          reduceMotion ? false : { opacity: 0, scale: 0.5, filter: 'blur(2px)' }
+        }
+        animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+        transition={{
+          duration: reduceMotion ? 0 : 0.5,
+          delay: reduceMotion ? 0 : delay,
+          ease: POP,
+        }}
+      />
+    </g>
   );
 }
 

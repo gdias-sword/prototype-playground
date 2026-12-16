@@ -46,28 +46,16 @@ import {
   DrawerTrigger,
 } from '@/design/components/drawer';
 import { cn } from '@/design/utils';
-import {
-  Activity,
-  Ban,
-  Check,
-  SlidersHorizontal,
-  type LucideIcon,
-  CalendarDays,
-  Mail,
-  Video,
-  House,
-  Menu,
-  MessageCircle,
-  Package,
-  QrCode,
-  Smartphone,
-  Stethoscope,
-  Flame,
-  ShieldCheck,
-  CircleCheck,
-  Footprints,
-  HeartHandshake,
-} from 'lucide-react';
+import { IconAdjustments } from '@/design/icons/adjustments';
+import { IconCalories } from '@/design/icons/calories';
+import { IconCellPhone } from '@/design/icons/cell-phone';
+import { IconChartUp } from '@/design/icons/chart-up';
+import { IconChat } from '@/design/icons/chat';
+import { IconMail } from '@/design/icons/mail';
+import { IconMenu } from '@/design/icons/menu';
+import { IconShakeHandsHeart } from '@/design/icons/shake-hands-heart';
+import { IconTherapist } from '@/design/icons/therapist';
+import { IconVideoCall } from '@/design/icons/video-call';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useSearchParams } from 'next/navigation';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
@@ -1639,7 +1627,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
             <div className="bg-background-neutral-default flex flex-col gap-6 rounded-3xl p-5 shadow-[0_12px_40px_rgb(0_0_0/0.08)] lg:p-6">
               <div className="flex items-center justify-between">
                 <span className="text-body-medium-strong flex items-center gap-2">
-                  <Flame className="text-foreground-brand-default size-5 fill-current" />
+                  <IconCalories className="text-foreground-brand-default size-5" />
                   7-day streak
                 </span>
                 <span className="text-body-small-default text-foreground-neutral-faded">
@@ -1873,7 +1861,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
                 ? (writeIns.movement ?? '').trim()
                 : item.label,
             adapt: ADAPT.movement,
-            icon: Activity,
+            icon: IconChartUp,
           })),
         ...QUESTION_OPTIONS.limitations
           .filter((item) => limitIds.includes(item.id))
@@ -1884,10 +1872,10 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
                   conditionName.trim().slice(1)
                 : item.label,
             adapt: ADAPT[item.id] ?? 'Your sessions will be adjusted for this',
-            icon: item.icon ?? SlidersHorizontal,
+            icon: item.icon ?? IconAdjustments,
           })),
       ];
-      hero = <IconBadge icon={Check} size="small" />;
+      hero = <IconBadge icon={IconCheck} size="small" />;
       title = 'We got you!';
       description =
         'Your physical therapist will adapt your sessions to what you told us.';
@@ -2439,7 +2427,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
           <div className="flex flex-col gap-3">
             <span className="text-body-medium-strong">Email</span>
             <div className="bg-background-neutral-faded flex h-[52px] items-center gap-3 rounded-2xl px-4">
-              <Mail className="text-foreground-neutral-faded size-5 shrink-0" />
+              <IconMail className="text-foreground-neutral-faded size-5 shrink-0" />
               <span className="text-body-medium-default min-w-0 flex-1 truncate">
                 {email || 'alex.morgan@email.com'}
               </span>
@@ -2622,11 +2610,11 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
                 </span>
                 <span className="text-body-medium-default text-foreground-neutral-faded flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="flex items-center gap-1.5">
-                    <Video className="size-4" />
+                    <IconVideoCall className="size-4" />
                     15-minute video call
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <Stethoscope className="size-4" />
+                    <IconTherapist className="size-4" />
                     With a Sword Physical Therapist
                   </span>
                 </span>
@@ -2638,13 +2626,13 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
               <ul className="flex flex-col gap-3">
                 {(
                   [
-                    [MessageCircle, 'They’ll go over your answers with you.'],
+                    [IconChat, 'They’ll go over your answers with you.'],
                     [
-                      Mail,
+                      IconMail,
                       'We’ll send the link to your email and phone, and remind you before the call.',
                     ],
                     [
-                      Smartphone,
+                      IconCellPhone,
                       'In the meantime, download the Sword app and log in. Your plan will be ready there after the call.',
                     ],
                   ] as const
@@ -2671,7 +2659,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
       );
       break;
     case 'stop':
-      hero = <IconBadge icon={HeartHandshake} size="small" />;
+      hero = <IconBadge icon={IconShakeHandsHeart} size="small" />;
       title = 'Thank you for your interest in Sword';
       description = (
         <>
@@ -2756,7 +2744,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
                 aria-label="Jump to a screen"
                 className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full lg:hidden"
               >
-                <Menu className="size-5" strokeWidth={1.5} />
+                <IconMenu className="size-5" />
               </DrawerTrigger>
               {/* As wide as the list, so clicking beside it closes the menu. */}
               <DrawerContent className="sm:mx-auto sm:max-w-(--breakpoint-sm)">

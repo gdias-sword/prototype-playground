@@ -12,14 +12,16 @@ import { VariantSwitcher } from '@/components/variant-switcher';
 import { assetSrc } from '@/design/blueprints/enrollment/shell';
 import { IconCheck } from '@/design/icons/check';
 import juliePhoto from '@/design/assets/specialists/julie-scott.webp';
-import { ArrowDown, ArrowRight, type LucideIcon } from 'lucide-react';
+import { IconArrowDown } from '@/design/icons/arrow-down';
+import { IconArrowRight } from '@/design/icons/arrow-right';
+import type { IconComponent } from '@/design/icons/types';
 
 export type GotYouItem = {
   /** What they picked, in their words. */
   label: string;
   /** What we'll do about it. */
   adapt: string;
-  icon: LucideIcon;
+  icon: IconComponent;
 };
 
 // What we'll do for each limitation. Movements share one line.
@@ -90,8 +92,8 @@ function TwoColumns({ items }: { items: GotYouItem[] }) {
             <span className="text-body-medium-default text-foreground-neutral-faded">
               {item.label}
             </span>
-            <ArrowRight className="text-foreground-brand-default hidden size-5 sm:block" />
-            <ArrowDown className="text-foreground-brand-default size-4 sm:hidden" />
+            <IconArrowRight className="text-foreground-brand-default hidden size-5 sm:block" />
+            <IconArrowDown className="text-foreground-brand-default size-4 sm:hidden" />
             <span className="text-body-medium-strong">{item.adapt}</span>
           </li>
         ))}
