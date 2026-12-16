@@ -4,7 +4,6 @@ import { assetSrc } from '@/design/blueprints/enrollment/shell';
 import { IconCheck } from '@/design/icons/check';
 import { IconChevronDown } from '@/design/icons/chevron-down';
 import { IconChevronRight } from '@/design/icons/chevron-right';
-import { Avatar, AvatarFallback } from '@/design/components/avatar';
 import { pressable } from '@/design/components/button';
 import { cn } from '@/design/utils';
 import gradient from '@/design/assets/gradients/thrive-mesh-gradient.webp';
@@ -1191,8 +1190,7 @@ export interface MemberQuote {
   name: string;
   condition: string;
   quote: string;
-  /** Members without a photo get their initial instead. */
-  photo?: ImageSource;
+  photo: ImageSource;
 }
 
 /** Swipeable member quotes. */
@@ -1209,19 +1207,11 @@ export function QuoteCarousel({ quotes }: { quotes: MemberQuote[] }) {
             <blockquote className="text-body-large-default">{quote}</blockquote>
           </div>
           <figcaption className="flex items-center gap-3">
-            {photo ? (
-              <img
-                alt=""
-                src={assetSrc(photo)}
-                className="size-12 shrink-0 rounded-full object-cover"
-              />
-            ) : (
-              <Avatar className="size-12 bg-linear-to-r from-[#fff2f3] to-[#eaf2fe]">
-                <AvatarFallback className="text-foreground-brand-default text-lg font-bold">
-                  {name[0]}
-                </AvatarFallback>
-              </Avatar>
-            )}
+            <img
+              alt=""
+              src={assetSrc(photo)}
+              className="size-12 shrink-0 rounded-full object-cover"
+            />
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="text-body-large-strong">{name}</span>
               <span className="text-body-medium-default text-foreground-neutral-faded">
