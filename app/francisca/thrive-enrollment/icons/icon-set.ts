@@ -1,8 +1,8 @@
+import { IconActivity } from '@/design/icons/activity';
 import { IconBed } from '@/design/icons/bed';
 import { IconBox } from '@/design/icons/box';
 import { IconBriefcase } from '@/design/icons/briefcase';
 import { IconChair } from '@/design/icons/chair';
-import { IconCouch } from '@/design/icons/couch';
 import { IconCycling } from '@/design/icons/cycling';
 import { IconDistance } from '@/design/icons/distance';
 import { IconExercise } from '@/design/icons/exercise';
@@ -10,12 +10,12 @@ import { IconExerciseArea } from '@/design/icons/exercise-area';
 import { IconExerciseSquat } from '@/design/icons/exercise-squat';
 import { IconExerciseStand } from '@/design/icons/exercise-stand';
 import { IconExerciseUp } from '@/design/icons/exercise-up';
+import { IconHandGrab } from '@/design/icons/hand-grab';
 import { IconHandHold } from '@/design/icons/hand-hold';
 import { IconHandPointing } from '@/design/icons/hand-pointing';
 import { IconKeyboard } from '@/design/icons/keyboard';
 import { IconMapDirections } from '@/design/icons/map-directions';
 import { IconMixExercise } from '@/design/icons/mix-exercise';
-import { IconMobility } from '@/design/icons/mobility';
 import { IconMultipleDevices } from '@/design/icons/multiple-devices';
 import { IconStanding } from '@/design/icons/standing';
 import { IconSteps } from '@/design/icons/steps';
@@ -37,11 +37,7 @@ export const ICON_SET: {
     icon: IconDistance,
     figma: 'ic_distance',
   },
-  {
-    label: 'Walking fast',
-    icon: IconExerciseStand,
-    figma: 'ic_exercise_stand',
-  },
+  { label: 'Walking fast', icon: IconActivity, figma: 'ic_activity' },
   { label: 'Lifting', icon: IconBox, figma: 'ic_box' },
   { label: 'Lifting things', icon: IconBox, figma: 'ic_box' },
   { label: 'Carrying things', icon: IconBox, figma: 'ic_box' },
@@ -61,8 +57,8 @@ export const ICON_SET: {
   { label: 'Elbow movement', icon: IconStrengthAlt, figma: 'ic_strength_alt' },
   {
     label: 'Squatting or kneeling',
-    icon: IconExerciseSquat,
-    figma: 'ic_exercise_squat',
+    icon: IconMixExercise,
+    figma: 'ic_mix_exercise',
   },
   {
     label: 'Getting in and out',
@@ -78,16 +74,20 @@ export const ICON_SET: {
     icon: IconExerciseArea,
     figma: 'ic_exercise_area',
   },
-  { label: 'Using stairs', icon: IconMixExercise, figma: 'ic_mix_exercise' },
+  {
+    label: 'Using stairs',
+    icon: IconExerciseStand,
+    figma: 'ic_exercise_stand',
+  },
   {
     label: 'Using stairs and curbs',
-    icon: IconMixExercise,
-    figma: 'ic_mix_exercise',
+    icon: IconExerciseStand,
+    figma: 'ic_exercise_stand',
   },
   { label: 'Driving', icon: IconMapDirections, figma: 'ic_map_directions' },
-  { label: 'Gripping', icon: IconHandHold, figma: 'ic_hand_hold' },
+  { label: 'Gripping', icon: IconHandGrab, figma: 'ic_hand_system' },
   { label: 'Putting on shoes and socks', icon: IconSteps, figma: 'ic_steps' },
   { label: 'Wearing normal shoes', icon: IconSteps, figma: 'ic_steps' },
-  { label: 'Standing up', icon: IconCouch, figma: 'ic_couch' },
-  { label: 'Wrist movement', icon: IconMobility, figma: 'ic_mobility' },
+  { label: 'Standing up', icon: IconExerciseSquat, figma: 'ic_exercise_squat' },
+  { label: 'Wrist movement', icon: IconHandHold, figma: 'ic_hand_hold' },
 ];
