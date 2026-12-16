@@ -712,7 +712,7 @@ export function GenderCard({
         'group bg-background-neutral-default border-border-neutral-subtle hover:border-border-neutral-strong flex flex-1 cursor-pointer flex-col gap-4 rounded-3xl border p-1 pb-4 text-left',
       )}
     >
-      <span className="relative block h-[264px] overflow-hidden rounded-[20px]">
+      <span className="relative block h-[300px] overflow-hidden rounded-[20px]">
         <img
           alt=""
           src={assetSrc(image)}

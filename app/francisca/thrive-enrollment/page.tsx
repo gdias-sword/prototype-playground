@@ -1023,11 +1023,6 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
                 key={item.id}
                 label={item.label}
                 image={item.image}
-                imageClassName={
-                  item.id === 'female'
-                    ? 'origin-[49%_5%] scale-[1.35]'
-                    : 'origin-[42%_0%] scale-[1.35]'
-                }
                 onSelect={() => answer('gender', item.id)}
               />
             ))}
@@ -1110,7 +1105,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
             src={assetSrc(proof.photo)}
             fetchPriority="high"
             decoding="async"
-            className="bg-background-neutral-faded aspect-[327/327] w-full rounded-3xl object-cover object-top lg:w-0 lg:min-w-0 lg:flex-1"
+            className="bg-background-neutral-faded aspect-4/3 w-full rounded-3xl object-cover object-top lg:w-0 lg:min-w-0 lg:flex-1"
           />
           <div className="flex w-full flex-col items-center gap-10 text-center lg:w-0 lg:min-w-0 lg:flex-1 lg:items-start lg:text-left">
             <motion.div
@@ -1160,15 +1155,15 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
       content = singleChoice('digitalPT', QUESTION_OPTIONS.digitalPT);
       break;
     case 'digitalInfo':
-      // Figma: square photo of a member lunging while the app counts reps.
+      // 4:3 crop of a member lunging while the app counts reps.
       hero = (
-        <div className="bg-background-neutral-faded relative aspect-square w-full overflow-hidden rounded-3xl">
+        <div className="bg-background-neutral-faded relative aspect-4/3 w-full overflow-hidden rounded-3xl">
           <img
             alt="A member doing a side lunge at home while her phone tracks her movement and counts reps."
             src={assetSrc(digitalPtLunge)}
             fetchPriority="high"
             decoding="async"
-            className="absolute top-[-21.3%] left-[-78.06%] h-[154.74%] w-[235.08%] max-w-none object-cover"
+            className="absolute top-[-21.3%] left-[-46.1%] h-[154.74%] max-h-none! w-[176.3%] max-w-none object-cover"
           />
         </div>
       );

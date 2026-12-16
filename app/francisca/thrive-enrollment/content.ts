@@ -14,8 +14,8 @@ import backThumb from './assets/body/back.jpg';
 import hipThumb from './assets/body/hip.jpg';
 import kneeThumb from './assets/body/knee.jpg';
 import ankleThumb from './assets/body/ankle.jpg';
-import genderFemale from './assets/gender-female.jpg';
-import genderMale from './assets/gender-male.png';
+import genderFemale from './assets/single_leg_stance_female_caucasian_18_34.webp';
+import genderMale from './assets/standing_march_male_hispanic_35_54.webp';
 import { IconActivity } from '@/design/icons/activity';
 import { IconAdjustments } from '@/design/icons/adjustments';
 import { IconBalance } from '@/design/icons/balance';
@@ -25,6 +25,7 @@ import { IconBox } from '@/design/icons/box';
 import { IconBriefcase } from '@/design/icons/briefcase';
 import { IconCellPhone } from '@/design/icons/cell-phone';
 import { IconChair } from '@/design/icons/chair';
+import { IconClock } from './icons/clock';
 import { IconCouch } from '@/design/icons/couch';
 import { IconDistance } from '@/design/icons/distance';
 import { IconDumbbell } from '@/design/icons/dumbbell';
@@ -47,7 +48,7 @@ import { IconPainLow } from '@/design/icons/pain-low';
 import { IconPainNone } from '@/design/icons/pain-none';
 import { IconPainReduction } from '@/design/icons/pain-reduction';
 import { IconPlaneTakeOff } from '@/design/icons/plane-take-off';
-import { IconSchedule } from '@/design/icons/schedule';
+import { IconPrescriptionCheck } from './icons/prescription-check';
 import { IconShakeHandsHeart } from '@/design/icons/shake-hands-heart';
 import { IconShieldCross } from '@/design/icons/shield-cross';
 import { IconSprout } from '@/design/icons/sprout';
@@ -56,7 +57,6 @@ import { IconStep } from '@/design/icons/step';
 import { IconSteps } from '@/design/icons/steps';
 import { IconStrengthAlt } from '@/design/icons/strength-alt';
 import { IconSun } from '@/design/icons/sun';
-import { IconSurgery } from '@/design/icons/surgery';
 import { IconTimerClock } from '@/design/icons/timer-clock';
 import { IconWall } from '@/design/icons/wall';
 import type { IconComponent } from '@/design/icons/types';
@@ -151,7 +151,7 @@ export const REASONS: Record<
   surgery: {
     label: 'Recover from surgery',
     short: 'Recover from surgery',
-    icon: IconSurgery,
+    icon: IconPrescriptionCheck,
     infoIcon: IconSteps,
     head: 'We’ll guide your recovery, step by step',
     body: 'Your plan is built around the surgery you had and where you are in your recovery, following your doctor’s guidance.',
@@ -363,7 +363,7 @@ export const QUESTION_OPTIONS: Record<string, Option[]> = {
     ['morning', 'Mornings', IconTimerClock],
     ['afternoon', 'Afternoons', IconSun],
     ['evening', 'Evenings', IconMoon],
-    ['varies', 'It varies', IconSchedule],
+    ['varies', 'It varies', IconClock],
   ]),
   // Red flag 1. 'falls' and 'condition' need a doctor's clearance.
   // These icons show on "We got you", next to how we'll adapt, not next to the label.
