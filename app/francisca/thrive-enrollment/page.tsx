@@ -513,6 +513,16 @@ function Enrollment({
   // True while a tap auto-advances, so Continue doesn't flash on a first answer.
   const [isAdvancing, setIsAdvancing] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  // Clicking the dimmed area beside the page list closes it.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const close = (event: PointerEvent) => {
+      const target = event.target as HTMLElement;
+      if (target.dataset.slot === 'drawer-viewport') setIsMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [isMenuOpen]);
   const [sliders, setSliders] = useState<Record<string, 'moving' | 'set'>>({});
   const [flags, setFlags] = useState<string[]>([]);
   const [firstName, setFirstName] = useState('');
@@ -2829,7 +2839,8 @@ function Enrollment({
               >
                 <Menu className="size-5" strokeWidth={1.5} />
               </DrawerTrigger>
-              <DrawerContent>
+              {/* As wide as the list, so clicking beside it closes the menu. */}
+              <DrawerContent className="sm:mx-auto sm:max-w-(--breakpoint-sm)">
                 <div className="mx-auto flex min-h-0 w-full max-w-(--breakpoint-sm) flex-col">
                   <DrawerHeader>
                     <DrawerTitle>Jump to a screen</DrawerTitle>
