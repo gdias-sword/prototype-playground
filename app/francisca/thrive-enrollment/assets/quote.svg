@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="ic_quote">
+<g id="Union">
+<path d="M26.6757 7.96276C27.0694 7.72323 27.104 7.30074 27.0447 7.06243C27.0112 6.92798 26.9276 6.74421 26.741 6.6048C26.5261 6.44422 26.2545 6.40506 26.0132 6.48004C25.3916 6.67322 23.1205 7.45334 20.9903 9.16469C18.8449 10.8882 16.8 13.5967 16.8 17.5996C16.8 21.1319 19.2051 23.9996 22.4 23.9996H23.2C26.2928 23.9996 28.8 21.4924 28.8 18.3996C28.8 15.5883 26.7285 13.2609 24.0286 12.8605C24.288 9.58205 26.2323 8.23246 26.6757 7.96276Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint0_linear_0_854)"/>
+<path d="M13.0757 7.88268C13.4694 7.64315 13.504 7.22067 13.4447 6.98235C13.4112 6.8479 13.3276 6.66413 13.141 6.52472C12.9261 6.36414 12.6545 6.32498 12.4132 6.39996C11.7916 6.59315 9.52052 7.37327 7.39028 9.08461C5.24496 10.8081 3.20002 13.5166 3.20002 17.5195C3.20002 21.0518 5.60515 23.9195 8.80002 23.9195H9.60002C12.6928 23.9195 15.2 21.4123 15.2 18.3195C15.2 15.5083 13.1285 13.1808 10.4287 12.7804C10.688 9.50198 12.6324 8.15238 13.0757 7.88268Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint1_linear_0_854)"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_854" x1="3.20003" y1="6.36327" x2="26.816" y2="26.3445" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF7E7E"/>
+<stop offset="0.5" stop-color="#BE95E5"/>
+<stop offset="1" stop-color="#4A89E8"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_854" x1="3.20003" y1="6.36327" x2="26.816" y2="26.3445" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF7E7E"/>
+<stop offset="0.5" stop-color="#BE95E5"/>
+<stop offset="1" stop-color="#4A89E8"/>
+</linearGradient>
+</defs>
+</svg>

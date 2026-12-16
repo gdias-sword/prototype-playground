@@ -20,6 +20,10 @@ import digitalPtLunge from './assets/digital-pt-lunge.jpg';
 import forbesLogo from './assets/press/forbes.svg';
 import incLogo from './assets/press/inc.svg';
 import fastCompanyLogo from './assets/press/fast-company.svg';
+import pepsicoLogo from './assets/pepsico.svg';
+import donniePhoto from './assets/members/donnie.webp';
+import kellyPhoto from './assets/members/kelly.webp';
+import marceloPhoto from './assets/members/marcelo.webp';
 import kitPhoto from '@/design/assets/kits/sword-welcome-kit-box.webp';
 import alexPhoto from '@/design/assets/specialists/alex-bevacqua.webp';
 import elizabethPhoto from '@/design/assets/specialists/elizabeth-harris.webp';
@@ -121,6 +125,7 @@ import {
   PhoneField,
   TodayToGoal,
   QuoteCarousel,
+  type MemberQuote,
   Tile,
 } from './parts';
 
@@ -390,6 +395,44 @@ const SCREEN_STATUS: Record<string, ScreenStatus> = {
   ),
 };
 const JUMP_ORDER = JUMP_GROUPS.flatMap(([, items]) => items.map(([id]) => id));
+// The member's employer in this prototype. Coverage copy uses this name.
+const CLIENT = 'PepsiCo';
+// Member stories from the engagement flow in Figma.
+const MEMBER_QUOTES: MemberQuote[] = [
+  {
+    name: 'Marcelo',
+    condition: 'Back pain',
+    quote:
+      'Sword helped me stay away from obesity… and it helped me find my path as a father so my kids have a good role model. Being able to move is a blessing.',
+    photo: marceloPhoto,
+  },
+  {
+    name: 'Kelly',
+    condition: 'Foot pain',
+    quote:
+      'You have the power to get out of pain. It’s a very isolating feeling, and this journey has let me be so much more present. I’m excited I get to do this with my kids.',
+    photo: kellyPhoto,
+  },
+  {
+    name: 'Donnie',
+    condition: 'Shoulder pain',
+    quote:
+      'I battled a shoulder injury for years and even had surgery in 2017 but I was still in pain. With Sword, I am pain free with a full range of movement that I didn’t have before!',
+    photo: donniePhoto,
+  },
+  {
+    name: 'Lee',
+    condition: 'Thrive member',
+    quote:
+      'Being able to do the sessions anytime with my physical therapist’s support gave me better and faster results than conventional physical therapy. I am so grateful for my physical therapist and to Sword!',
+  },
+  {
+    name: 'Adrienne',
+    condition: 'Thrive member',
+    quote:
+      'I’ve done a lot of conventional physical therapy, but I love doing it with Sword. The exercises challenge me, and I can feel the evolution.',
+  },
+];
 // Everything from "What else to achieve?" to "Mindset" comes from the CMS.
 const CMS_RANGE = [JUMP_ORDER.indexOf('also'), JUMP_ORDER.indexOf('mindset')];
 function screenStatus(id: string): ScreenStatus | undefined {
@@ -1161,7 +1204,6 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
           </>
         );
       }
-      footer = <Footer onPrevious={back} onContinue={() => next()} />;
       break;
     case 'reason': {
       title = 'What brought you here?';
@@ -2032,12 +2074,22 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
             </p>
           </div>
           <div className="flex flex-col gap-4">
-            <h2 className="text-title-medium-strong">What’s included</h2>
+            <div className="flex flex-col gap-1">
+              <h2 className="text-title-medium-strong">What’s included</h2>
+              <p className="text-body-large-default text-foreground-neutral-faded flex items-center gap-2">
+                Free for you, covered by
+                <img
+                  alt={CLIENT}
+                  src={assetSrc(pepsicoLogo)}
+                  width={92}
+                  height={28}
+                />
+              </p>
+            </div>
             <ul className="flex flex-col gap-3">
               {[
                 'Your own licensed physical therapist',
                 'Unlimited sessions, anytime, from home',
-                'A free welcome kit, shipped once you start',
               ].map((item) => (
                 <li key={item} className="text-body-large-default flex gap-3">
                   <IconCheck className="text-foreground-brand-default mt-1 size-4 shrink-0" />
@@ -2045,25 +2097,29 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
                 </li>
               ))}
             </ul>
+            <div
+              className="flex items-center gap-4 overflow-hidden rounded-3xl py-2 pr-5 pl-3"
+              style={{
+                backgroundImage:
+                  'linear-gradient(157deg, color-mix(in srgb, #ff7e7e 16%, transparent), color-mix(in srgb, #be95e5 16%, transparent) 50%, color-mix(in srgb, #4a89e8 16%, transparent))',
+              }}
+            >
+              <img
+                alt="Sword welcome kit"
+                src={assetSrc(kitPhoto)}
+                className="size-28 shrink-0 object-contain"
+              />
+              <div className="flex min-w-0 flex-col gap-1">
+                <p className="text-body-large-strong">Free welcome kit</p>
+                <p className="text-body-medium-default text-foreground-neutral-faded">
+                  Shipped once you start, with accessories for your sessions.
+                </p>
+              </div>
+            </div>
           </div>
           <div className="flex flex-col gap-4">
             <h2 className="text-title-medium-strong">What members say</h2>
-            <QuoteCarousel
-              quotes={[
-                [
-                  'I was skeptical about doing physical therapy at home, but my therapist really understood my back. I’m moving without pain now.',
-                  'Marcus',
-                ],
-                [
-                  'Ten minutes a day fit into my schedule, and I finally sleep through the night.',
-                  'Jenna',
-                ],
-                [
-                  'I can play with my grandkids again without thinking about my knee.',
-                  'Robert',
-                ],
-              ]}
-            />
+            <QuoteCarousel quotes={MEMBER_QUOTES} />
           </div>
         </div>
       );
@@ -2215,7 +2271,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
       break;
     case 'eligibility': {
       eyebrow = 'Your coverage';
-      title = 'Sword is fully covered by PepsiCo';
+      title = `Sword is fully covered by ${CLIENT}`;
       description =
         'Enter your details as they appear on your ID or insurance card, and we’ll confirm your coverage in seconds.';
       content = (

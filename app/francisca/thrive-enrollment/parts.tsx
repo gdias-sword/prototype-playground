@@ -4,6 +4,7 @@ import { assetSrc } from '@/design/blueprints/enrollment/shell';
 import { IconCheck } from '@/design/icons/check';
 import { IconChevronDown } from '@/design/icons/chevron-down';
 import { IconChevronRight } from '@/design/icons/chevron-right';
+import { Avatar, AvatarFallback } from '@/design/components/avatar';
 import { pressable } from '@/design/components/button';
 import { cn } from '@/design/utils';
 import gradient from '@/design/assets/gradients/thrive-mesh-gradient.webp';
@@ -12,6 +13,7 @@ import gradientLayer01 from './assets/gradient/layer-01.svg';
 import gradientLayer02 from './assets/gradient/layer-02.svg';
 import gradientLayer02Mobile from './assets/gradient/layer-02-mobile.svg';
 import gradientLayer03 from './assets/gradient/layer-03.svg';
+import quoteIcon from './assets/quote.svg';
 import {
   ArrowDown,
   ArrowLeft,
@@ -21,7 +23,6 @@ import {
   MapPin,
   Lightbulb,
   Plus,
-  Quote,
   type LucideIcon,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -399,15 +400,12 @@ export function Footer({
   label = 'Continue',
   missing,
   secondary,
-  onPrevious,
   onContinue,
 }: {
   label?: string;
   /** What's still needed. The button stays enabled, and pressing it shows this. */
   missing?: string | false;
   secondary?: { label: string; onClick: () => void };
-  /** A grey "Previous" button next to Continue, as on the Figma info screens. */
-  onPrevious?: () => void;
   onContinue: () => void;
 }) {
   const [isReminding, setIsReminding] = useState(false);
@@ -425,17 +423,6 @@ export function Footer({
           secondary ? 'flex-col gap-3 lg:w-80' : 'flex-row justify-center',
         )}
       >
-        {onPrevious && (
-          <button
-            type="button"
-            onClick={onPrevious}
-            aria-label="Previous"
-            className="text-body-medium-strong bg-background-neutral-subtle hover:bg-background-neutral-strong flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl px-8 transition-colors max-lg:w-12 max-lg:rounded-full max-lg:px-0 lg:min-w-[180px]"
-          >
-            <ArrowLeft className="size-5 lg:hidden" strokeWidth={1.75} />
-            <span className="max-lg:hidden">Previous</span>
-          </button>
-        )}
         <button
           type="button"
           onClick={missing ? () => setIsReminding(true) : onContinue}
@@ -1200,19 +1187,49 @@ export function ComparisonChart() {
   );
 }
 
+export interface MemberQuote {
+  name: string;
+  condition: string;
+  quote: string;
+  /** Members without a photo get their initial instead. */
+  photo?: ImageSource;
+}
+
 /** Swipeable member quotes. */
-export function QuoteCarousel({ quotes }: { quotes: [string, string][] }) {
+export function QuoteCarousel({ quotes }: { quotes: MemberQuote[] }) {
   return (
-    <div className="-mx-6 flex snap-x snap-mandatory [scrollbar-width:none] gap-3 overflow-x-auto scroll-smooth px-6 pb-2 lg:-mx-10 lg:px-10">
-      {quotes.map(([text, name]) => (
-        <div
+    <div className="-mx-6 flex snap-x snap-mandatory scroll-px-6 [scrollbar-width:none] gap-3 overflow-x-auto scroll-smooth px-6 pb-2 lg:-mx-10 lg:scroll-px-10 lg:px-10">
+      {quotes.map(({ name, condition, quote, photo }) => (
+        <figure
           key={name}
-          className="border-border-neutral-subtle bg-background-neutral-default flex w-[82%] shrink-0 snap-center flex-col gap-4 rounded-3xl border p-6 lg:w-[46%]"
+          className="border-border-neutral-subtle bg-background-neutral-default flex w-[82%] shrink-0 snap-start flex-col justify-between gap-8 rounded-3xl border p-6 lg:w-[58%]"
         >
-          <Quote className="text-foreground-brand-default size-6 fill-current" />
-          <p className="text-body-large-default flex-1">{text}</p>
-          <span className="text-body-medium-strong">– {name}</span>
-        </div>
+          <div className="flex flex-col gap-2">
+            <img alt="" src={assetSrc(quoteIcon)} width={32} height={32} />
+            <blockquote className="text-body-large-default">{quote}</blockquote>
+          </div>
+          <figcaption className="flex items-center gap-3">
+            {photo ? (
+              <img
+                alt=""
+                src={assetSrc(photo)}
+                className="size-12 shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <Avatar className="size-12 bg-linear-to-r from-[#fff2f3] to-[#eaf2fe]">
+                <AvatarFallback className="text-foreground-brand-default text-lg font-bold">
+                  {name[0]}
+                </AvatarFallback>
+              </Avatar>
+            )}
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="text-body-large-strong">{name}</span>
+              <span className="text-body-medium-default text-foreground-neutral-faded">
+                {condition}
+              </span>
+            </div>
+          </figcaption>
+        </figure>
       ))}
     </div>
   );
