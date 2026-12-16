@@ -742,15 +742,16 @@ export function ResultsStory(props: ResultsProps) {
 
 // ─── Figma: one card, today only, with our take at the bottom ──────────────
 
+// One segment per answer, so the fill always ends on a full segment.
 const DURATION: Record<string, { fill: number; word: string }> = {
-  lt2: { fill: 0.2, word: 'Recent' },
-  '2to4': { fill: 0.4, word: 'Recent' },
-  lt6w: { fill: 0.3, word: 'Recent' },
-  '1to3': { fill: 0.6, word: 'Ongoing' },
-  '6wto3m': { fill: 0.55, word: 'Ongoing' },
-  gt3: { fill: 0.9, word: 'Long-lasting' },
-  '3to12m': { fill: 0.8, word: 'Long-lasting' },
-  gt1y: { fill: 0.95, word: 'Long-lasting' },
+  lt2: { fill: 0.25, word: 'Recent' },
+  '2to4': { fill: 0.5, word: 'Recent' },
+  lt6w: { fill: 0.25, word: 'Recent' },
+  '1to3': { fill: 0.75, word: 'Ongoing' },
+  '6wto3m': { fill: 0.5, word: 'Ongoing' },
+  gt3: { fill: 1, word: 'Long-lasting' },
+  '3to12m': { fill: 0.75, word: 'Long-lasting' },
+  gt1y: { fill: 1, word: 'Long-lasting' },
 };
 
 /** Black tooltip with a pointer, sitting above a point on a bar. */
@@ -763,7 +764,7 @@ function BarTooltip({ at, children }: { at: number; children: ReactNode }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.9, duration: 0.3 }}
       className={cn(
-        'text-body-small-subtle text-foreground-neutral-inverse absolute bottom-2.5 rounded-lg bg-(--color-gray-900) px-2 py-1 text-xs leading-[18px] whitespace-nowrap max-sm:hidden',
+        'text-body-small-subtle text-foreground-neutral-inverse absolute bottom-2.5 rounded-lg bg-(--color-gray-900) px-2 py-1 leading-[18px] whitespace-nowrap max-sm:hidden',
         align === 'center' && '-translate-x-1/2',
         align === 'end' && '-translate-x-full',
       )}
@@ -802,7 +803,18 @@ function SegmentBar({
         <span className="text-body-medium-default text-foreground-neutral-faded text-sm">
           {label}
         </span>
-        <span className="text-body-medium-strong text-sm">{word}</span>
+        <span className="text-body-medium-strong flex gap-2 text-sm">
+          {word}
+          {/* On a full bar the tooltip sits over the word, so hold its width beside it. */}
+          {fill === 1 && (
+            <span
+              aria-hidden
+              className="text-body-small-subtle invisible px-2 max-sm:hidden"
+            >
+              {tooltip}
+            </span>
+          )}
+        </span>
       </div>
       <div className="relative">
         <BarTooltip at={fill}>{tooltip}</BarTooltip>
@@ -900,7 +912,7 @@ export function ResultsFigma({
         />
         {duration && when && (
           <SegmentBar
-            segments={3}
+            segments={4}
             fill={duration.fill}
             label="Duration"
             word={duration.word}
