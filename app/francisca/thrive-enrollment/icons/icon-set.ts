@@ -23,34 +23,71 @@ import { IconStrengthAlt } from '@/design/icons/strength-alt';
 import type { IconComponent } from '@/design/icons/types';
 
 /** One icon per label, with labels exactly as written in `STRUGGLES`. */
-export const ICON_SET: { label: string; icon: IconComponent }[] = [
-  { label: 'Sitting', icon: IconChair },
-  { label: 'Standing', icon: IconStanding },
-  { label: 'Walking', icon: IconSteps },
-  { label: 'Walking longer distances', icon: IconDistance },
-  { label: 'Walking fast', icon: IconExerciseStand },
-  { label: 'Lifting', icon: IconBox },
-  { label: 'Lifting things', icon: IconBox },
-  { label: 'Carrying things', icon: IconBox },
-  { label: 'Sleeping', icon: IconBed },
-  { label: 'Looking at screens', icon: IconMultipleDevices },
-  { label: 'Typing or using a phone', icon: IconKeyboard },
-  { label: 'Getting through work', icon: IconBriefcase },
-  { label: 'Reaching overhead', icon: IconExerciseUp },
-  { label: 'Elbow movement', icon: IconStrengthAlt },
-  { label: 'Squatting or kneeling', icon: IconExerciseSquat },
-  { label: 'Getting in and out', icon: IconExerciseSquat },
-  { label: 'Doing hobbies or sport', icon: IconCycling },
-  { label: 'Doing hobbies', icon: IconCycling },
-  { label: 'Using both arms', icon: IconExercise },
-  { label: 'Fine tasks', icon: IconHandPointing },
-  { label: 'Walking on uneven ground', icon: IconExerciseArea },
-  { label: 'Using stairs', icon: IconMixExercise },
-  { label: 'Using stairs and curbs', icon: IconMixExercise },
-  { label: 'Driving', icon: IconMapDirections },
-  { label: 'Gripping', icon: IconHandHold },
-  { label: 'Putting on shoes and socks', icon: IconSteps },
-  { label: 'Wearing normal shoes', icon: IconSteps },
-  { label: 'Standing up', icon: IconCouch },
-  { label: 'Wrist movement', icon: IconMobility },
+export const ICON_SET: {
+  label: string;
+  icon: IconComponent;
+  /** Name in the Figma core icon set. */
+  figma: string;
+}[] = [
+  { label: 'Sitting', icon: IconChair, figma: 'ic_chair' },
+  { label: 'Standing', icon: IconStanding, figma: 'ic_standing' },
+  { label: 'Walking', icon: IconSteps, figma: 'ic_steps' },
+  {
+    label: 'Walking longer distances',
+    icon: IconDistance,
+    figma: 'ic_distance',
+  },
+  {
+    label: 'Walking fast',
+    icon: IconExerciseStand,
+    figma: 'ic_exercise_stand',
+  },
+  { label: 'Lifting', icon: IconBox, figma: 'ic_box' },
+  { label: 'Lifting things', icon: IconBox, figma: 'ic_box' },
+  { label: 'Carrying things', icon: IconBox, figma: 'ic_box' },
+  { label: 'Sleeping', icon: IconBed, figma: 'ic_bed' },
+  {
+    label: 'Looking at screens',
+    icon: IconMultipleDevices,
+    figma: 'ic_multiple_devices',
+  },
+  {
+    label: 'Typing or using a phone',
+    icon: IconKeyboard,
+    figma: 'ic_keyboard',
+  },
+  { label: 'Getting through work', icon: IconBriefcase, figma: 'ic_briefcase' },
+  { label: 'Reaching overhead', icon: IconExerciseUp, figma: 'ic_exercise_up' },
+  { label: 'Elbow movement', icon: IconStrengthAlt, figma: 'ic_strength_alt' },
+  {
+    label: 'Squatting or kneeling',
+    icon: IconExerciseSquat,
+    figma: 'ic_exercise_squat',
+  },
+  {
+    label: 'Getting in and out',
+    icon: IconExerciseSquat,
+    figma: 'ic_exercise_squat',
+  },
+  { label: 'Doing hobbies or sport', icon: IconCycling, figma: 'ic_cycling' },
+  { label: 'Doing hobbies', icon: IconCycling, figma: 'ic_cycling' },
+  { label: 'Using both arms', icon: IconExercise, figma: 'ic_exercise' },
+  { label: 'Fine tasks', icon: IconHandPointing, figma: 'ic_hand_pointing' },
+  {
+    label: 'Walking on uneven ground',
+    icon: IconExerciseArea,
+    figma: 'ic_exercise_area',
+  },
+  { label: 'Using stairs', icon: IconMixExercise, figma: 'ic_mix_exercise' },
+  {
+    label: 'Using stairs and curbs',
+    icon: IconMixExercise,
+    figma: 'ic_mix_exercise',
+  },
+  { label: 'Driving', icon: IconMapDirections, figma: 'ic_map_directions' },
+  { label: 'Gripping', icon: IconHandHold, figma: 'ic_hand_hold' },
+  { label: 'Putting on shoes and socks', icon: IconSteps, figma: 'ic_steps' },
+  { label: 'Wearing normal shoes', icon: IconSteps, figma: 'ic_steps' },
+  { label: 'Standing up', icon: IconCouch, figma: 'ic_couch' },
+  { label: 'Wrist movement', icon: IconMobility, figma: 'ic_mobility' },
 ];
