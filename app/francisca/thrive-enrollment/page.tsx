@@ -68,6 +68,7 @@ import {
   HeartHandshake,
 } from 'lucide-react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { useSearchParams } from 'next/navigation';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import {
   ALSO,
@@ -350,10 +351,10 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
       ['email', 'Email'],
       ['eligibility', 'Eligibility'],
       ['covered', 'You’re covered'],
+      ['stop', 'Stop: workers’ comp'],
       ['account', 'Create account'],
       ['end', 'End'],
       ['callBooked', 'End: call booked'],
-      ['stop', 'Stop: workers’ comp'],
     ],
   ],
 ];
@@ -392,7 +393,29 @@ const SCREEN_STATUS: Record<string, ScreenStatus> = {
     ['end', 'callBooked', 'stop'].map((id) => [id, 'out' as const]),
   ),
 };
+// Every screen in flow order. Also the valid values of ?step=.
 const JUMP_ORDER = JUMP_GROUPS.flatMap(([, items]) => items.map(([id]) => id));
+const LOADERS = ['loader1', 'loader2'];
+const PLANNED_SURGERY = ['plannedSurgery', 'plannedWhen'];
+
+/** Fills in the answers a screen depends on when it's opened without them. */
+function withSamples(id: string, answers: Answers): Answers {
+  const samples = { ...answers };
+  // v1 is back pain only: screens after the area question talk about the back.
+  if (JUMP_ORDER.indexOf(id) > JUMP_ORDER.indexOf('area'))
+    samples.area ??= 'back';
+  if (id === 'gotYou' && !answers.movements && !answers.limitations) {
+    samples.movements = ['bend', 'lift'];
+    samples.limitations = ['aid', 'prosthesis'];
+  }
+  if (PLANNED_SURGERY.includes(id)) samples.surgeryPlanned = 'yes';
+  if (id === 'surgeryDetails' || id === 'surgeryWhen') {
+    if (!answers.movements?.length) samples.movements = ['bend'];
+    samples.movementCause = 'surgery';
+  }
+  return samples;
+}
+
 // The member's employer in this prototype. Coverage copy uses this name.
 const CLIENT = 'PepsiCo';
 // Member stories from the engagement flow in Figma.
@@ -455,11 +478,15 @@ export default function ThriveEnrollment() {
 }
 
 function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
-  const [current, setCurrent] = useState('gender');
-  const [history, setHistory] = useState<string[]>([]);
-  const [answers, setAnswers] = useState<Answers>({});
+  const requested = useSearchParams().get('step') ?? '';
+  const current = JUMP_ORDER.includes(requested) ? requested : JUMP_ORDER[0];
+  const [givenAnswers, setAnswers] = useState<Answers>({});
+  const answers = withSamples(current, givenAnswers);
   const [pain, setPain] = useState(0);
-  const [surgeryChance, setSurgeryChance] = useState(0);
+  const [givenChance, setSurgeryChance] = useState(0);
+  const surgeryChance = PLANNED_SURGERY.includes(current)
+    ? Math.max(givenChance, 60)
+    : givenChance;
   // Sliders: 'moving' while dragging, 'set' once released. Missing = untouched.
   // True while a tap auto-advances, so Continue doesn't flash on a first answer.
   const [isAdvancing, setIsAdvancing] = useState(false);
@@ -494,7 +521,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
   const [bother, setBother] = useState<Record<string, number>>({});
 
   const { flow, sections } = buildFlow(answers, pain, surgeryChance, flags);
-  // The jump menu assumes the back (v1), like jumpTo does.
+  // The jump menu assumes the back (v1), like withSamples does.
   const menuFlow = buildFlow(
     { area: 'back', ...answers },
     pain,
@@ -523,13 +550,19 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
   const section = barSections.findIndex((list) => list.includes(current));
   const step = section >= 0 ? barSections[section].indexOf(current) : 0;
   const hasProgress = section >= 0;
+  const previous = JUMP_ORDER.slice(0, JUMP_ORDER.indexOf(current)).findLast(
+    (id) => flow.includes(id) && !LOADERS.includes(id),
+  );
   const canGoBack =
-    history.length > 0 &&
-    !['loader1', 'loader2', 'end', 'callBooked'].includes(current);
+    !!previous && ![...LOADERS, 'end', 'callBooked'].includes(current);
 
   function goTo(id: string) {
-    setHistory((value) => [...value, current]);
-    setCurrent(id);
+    const params = new URLSearchParams(window.location.search);
+    params.set('step', id);
+    // Loaders move on by themselves, so browser back shouldn't land on them.
+    if (LOADERS.includes(current))
+      window.history.replaceState(null, '', `?${params}`);
+    else window.history.pushState(null, '', `?${params}`);
   }
 
   // Fetch the second screen's photo on load so it shows instantly.
@@ -538,54 +571,20 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
     photo.src = assetSrc(repFeedbackPhoto);
   }, []);
 
-  function jumpTo(id: string) {
-    // v1 is back pain only: make sure jumped-to screens talk about the back.
-    if (!answers.area) setAnswers((value) => ({ ...value, area: 'back' }));
-    // "We got you" plays back answers: fill a sample if none were given.
-    if (id === 'gotYou' && !answers.movements && !answers.limitations)
-      setAnswers((value) => ({
-        ...value,
-        movements: ['bend', 'lift'],
-        limitations: ['aid', 'prosthesis'],
-      }));
-    // The planned surgery screens only show after "Yes" to a planned surgery.
-    if (id === 'plannedSurgery' || id === 'plannedWhen') {
-      setAnswers((value) => ({ ...value, surgeryPlanned: 'yes' }));
-      setSurgeryChance((value) => Math.max(value, 60));
-    }
-    // The limitation's surgery screens only show after "After a surgery".
-    if (id === 'surgeryDetails' || id === 'surgeryWhen')
-      setAnswers((value) => ({
-        ...value,
-        movements: (value.movements as string[] | undefined)?.length
-          ? value.movements
-          : ['bend'],
-        movementCause: 'surgery',
-      }));
-    setIsMenuOpen(false);
-    goTo(id);
-  }
-
   function next(
     nextAnswers = answers,
     nextChance = surgeryChance,
     nextFlags = flags,
   ) {
     const nextFlow = buildFlow(nextAnswers, pain, nextChance, nextFlags).flow;
-    const index = nextFlow.indexOf(current);
-    if (index > -1 && index < nextFlow.length - 1) goTo(nextFlow[index + 1]);
-    else if (index === -1) {
-      // Reached by jumping to a screen this path skips: carry on in menu order.
-      const after = JUMP_ORDER.slice(JUMP_ORDER.indexOf(current) + 1);
-      const target = after.find((id) => nextFlow.includes(id));
-      if (target) goTo(target);
-    }
+    const target = JUMP_ORDER.slice(JUMP_ORDER.indexOf(current) + 1).find(
+      (id) => nextFlow.includes(id),
+    );
+    if (target) goTo(target);
   }
 
   function back() {
-    if (!history.length) return;
-    setCurrent(history[history.length - 1]);
-    setHistory((value) => value.slice(0, -1));
+    if (previous) goTo(previous);
   }
 
   // Single choice: tap and move on, like BetterMe.
@@ -633,7 +632,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
   }
 
   useEffect(() => {
-    if (current !== 'loader1' && current !== 'loader2') return;
+    if (!LOADERS.includes(current)) return;
     // Smooth, frame-by-frame progress over 3.5 seconds.
     setLoad(0);
     // Starts once the opening animation has settled.
@@ -652,7 +651,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
   }, [current]);
 
   useEffect(() => {
-    if ((current === 'loader1' || current === 'loader2') && load === 100) {
+    if (LOADERS.includes(current) && load === 100) {
       const timer = setTimeout(() => next(), 700);
       return () => clearTimeout(timer);
     }
@@ -2779,7 +2778,10 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
                           <button
                             key={id}
                             type="button"
-                            onClick={() => jumpTo(id)}
+                            onClick={() => {
+                              setIsMenuOpen(false);
+                              goTo(id);
+                            }}
                             className={cn(
                               'text-body-medium-default flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left',
                               id === current
@@ -2822,7 +2824,7 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
         </header>
         <AnimatePresence mode="wait">
           <motion.main
-            key={`${current}-${history.length}`}
+            key={current}
             className="flex min-h-0 flex-1 flex-col overflow-y-auto"
             initial={false}
             exit={{ opacity: 0 }}
