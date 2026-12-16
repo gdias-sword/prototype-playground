@@ -8,6 +8,8 @@
 // story    — Stacked full-width cards, today first, then the goal.
 
 import { BODY_SPOTS, GOAL_SCENES } from './parts';
+import shieldCross from './assets/shield-cross.svg';
+import { SwordLogo } from '@/design/assets/logos/sword';
 import meshGradient from '@/design/assets/gradients/thrive-mesh-gradient.webp';
 import { assetSrc, EASE } from '@/design/blueprints/enrollment/shell';
 import { cn } from '@/design/utils';
@@ -752,6 +754,16 @@ const DURATION: Record<string, { fill: number; word: string }> = {
   gt1y: { fill: 0.95, word: 'Long-lasting' },
 };
 
+// Where the "a physical therapist still reviews this" disclaimer lives:
+// review   — as the next step: Sword gives the first take, the therapist comes after.
+// tray     — in its own translucent card, closing the results card.
+// footnote — as the last line of the take, under a hairline.
+// upfront  — beside the label, read before the take itself.
+export type DisclaimerVariant = 'review' | 'tray' | 'footnote' | 'upfront';
+
+const DISCLAIMER =
+  'This is a first take based on your answers. A licensed physical therapist will review them, tailor your plan and reach out if they have any questions.';
+
 /** Black tooltip with a pointer, sitting above a point on a bar. */
 function BarTooltip({ at, children }: { at: number; children: ReactNode }) {
   // Keep it inside the card near the ends.
@@ -851,10 +863,12 @@ export function ResultsFigma({
   struggles,
   take,
   takePhoto,
+  disclaimer,
 }: Pick<ResultsProps, 'areaLabel' | 'pain' | 'when' | 'struggles'> & {
   areaThumb: ResultsProps['areaImage'];
   take: { headline: string; body: string };
   takePhoto: ResultsProps['areaImage'];
+  disclaimer: DisclaimerVariant;
 }) {
   const duration = DURATION[when ?? ''];
   const whenText: Record<string, string> = {
@@ -867,8 +881,21 @@ export function ResultsFigma({
     '3to12m': '3–12 months',
     gt1y: '1+ year',
   };
+  const hasTray = disclaimer === 'review' || disclaimer === 'tray';
+  const photo = (
+    <img
+      alt=""
+      src={assetSrc(takePhoto)}
+      className="size-10 shrink-0 rounded-full bg-linear-to-b from-(--color-product-100) to-(--color-product-300) object-cover object-top ring-2 ring-white"
+    />
+  );
   return (
-    <div className="relative flex flex-col gap-6 overflow-hidden rounded-3xl border border-white bg-(--color-product-50) px-2 pt-2 pb-6">
+    <div
+      className={cn(
+        'relative flex flex-col gap-6 overflow-hidden rounded-3xl border border-white bg-(--color-product-50) px-2 pt-2',
+        hasTray ? 'pb-2' : 'pb-6',
+      )}
+    >
       <img
         alt=""
         src={assetSrc(meshGradient)}
@@ -945,13 +972,37 @@ export function ResultsFigma({
       </div>
       {/* Our take, on the gradient below the card. */}
       <div className="relative flex flex-col gap-4 px-4 sm:gap-6 sm:px-6">
-        <div className="flex items-center gap-3">
-          <img
-            alt=""
-            src={assetSrc(takePhoto)}
-            className="size-10 shrink-0 rounded-full bg-linear-to-b from-(--color-product-100) to-(--color-product-300) object-cover object-top ring-2 ring-white"
-          />
-          <span className="text-body-medium-strong text-sm">Our take</span>
+        <div
+          className={cn(
+            'flex gap-3',
+            disclaimer === 'upfront' ? 'items-start' : 'items-center',
+          )}
+        >
+          {disclaimer === 'review' ? (
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white">
+              <SwordLogo viewBox="0 3 34 61" className="h-5 w-auto" />
+            </span>
+          ) : (
+            photo
+          )}
+          <div className="flex flex-col gap-0.5 text-sm">
+            <span className="text-body-medium-strong">
+              {disclaimer === 'review' || disclaimer === 'upfront'
+                ? 'Our first take'
+                : 'Our take'}
+            </span>
+            {disclaimer === 'review' && (
+              <span className="text-body-medium-default text-foreground-neutral-subtle">
+                Based on your answers
+              </span>
+            )}
+            {disclaimer === 'upfront' && (
+              <span className="text-body-medium-default text-foreground-neutral-subtle">
+                Based on your answers. A licensed physical therapist will review
+                them, tailor your plan and reach out if they have any questions.
+              </span>
+            )}
+          </div>
         </div>
         <div className="flex flex-col gap-4">
           <p className="text-title-large-subtle font-serif font-normal">
@@ -959,7 +1010,33 @@ export function ResultsFigma({
           </p>
           <p className="text-body-large-default">{take.body}</p>
         </div>
+        {disclaimer === 'footnote' && (
+          <p className="text-body-medium-default text-foreground-neutral-subtle border-t border-(--color-gray-900)/10 pt-4 text-sm">
+            {DISCLAIMER}
+          </p>
+        )}
       </div>
+      {disclaimer === 'tray' && (
+        <div className="relative flex gap-3 rounded-2xl bg-white/60 p-4 sm:px-6">
+          <img alt="" src={assetSrc(shieldCross)} className="size-5 shrink-0" />
+          <p className="text-body-medium-default text-foreground-neutral-subtle text-sm">
+            {DISCLAIMER}
+          </p>
+        </div>
+      )}
+      {disclaimer === 'review' && (
+        <div className="relative flex gap-3 rounded-2xl bg-white/60 p-4 sm:px-6">
+          {photo}
+          <div className="flex flex-col gap-0.5 text-sm">
+            <span className="text-body-medium-strong">
+              Next, a licensed physical therapist reviews your answers
+            </span>
+            <p className="text-body-medium-default text-foreground-neutral-subtle">
+              They’ll tailor your plan and reach out if they have any questions.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
