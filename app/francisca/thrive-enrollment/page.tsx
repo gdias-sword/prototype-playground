@@ -370,10 +370,11 @@ const SCREEN_STATUS: Record<string, ScreenStatus> = {
       'eligibility',
       'covered',
       'account',
+      'summary',
     ].map((id) => [id, 'dev' as const]),
   ),
   ...Object.fromEntries(
-    ['reason', 'reasonInfo', 'summary', 'projection'].map((id) => [
+    ['reason', 'reasonInfo', 'projection'].map((id) => [
       id,
       'specs' as const,
     ]),
