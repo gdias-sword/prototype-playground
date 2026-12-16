@@ -1,7 +1,7 @@
 'use client';
 
 import { EASE } from '@/design/blueprints/enrollment/shell';
-import type { LucideIcon } from 'lucide-react';
+import type { IconComponent } from '@/design/icons/types';
 import { motion } from 'motion/react';
 
 export interface Condition {
@@ -18,7 +18,7 @@ export interface Condition {
   /** What bothers them, hardest first. */
   struggles: {
     label: string;
-    icon?: LucideIcon;
+    icon?: IconComponent;
     score: number;
     word: string;
   }[];

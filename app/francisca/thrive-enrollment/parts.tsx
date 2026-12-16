@@ -24,6 +24,7 @@ import {
   Plus,
   type LucideIcon,
 } from 'lucide-react';
+import type { IconComponent } from '@/design/icons/types';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   isValidElement,
@@ -470,7 +471,7 @@ export function IconBadge({
   size = 'medium',
   tone,
 }: {
-  icon: LucideIcon;
+  icon: IconComponent;
   size?: 'small' | 'medium' | 'large';
   /** Background and icon colour classes, to replace the brand blue. */
   tone?: string;
