@@ -1,6 +1,8 @@
 'use client';
 
 import { CelebrationMark } from './summary/celebration';
+import { ResultsFigma } from './results';
+import { VariantSidebar } from '@/components/variant-sidebar';
 import { ADAPT, GotYouAnswers, type GotYouItem } from './got-you';
 import { IconChevronRight } from '@/design/icons/chevron-right';
 import { IconWorld } from '@/design/icons/world';
@@ -165,8 +167,6 @@ function flagInput(a: Answers) {
     gender: a.gender as string | undefined,
     area: a.area as string | undefined,
     when: a.when as string | undefined,
-    // Get stronger without pain has no start date to go by.
-    noDuration: a.reason === 'stronger' && a.painYN !== 'yes',
   };
 }
 
@@ -174,13 +174,7 @@ function isRedFlagged(a: Answers, flags: string[]) {
   const limits = (a.limitations as string[] | undefined) ?? [];
   // Only flags still on the list count (area or duration may have changed).
   const shown = healthFlags(flagInput(a)).map((item) => item.id);
-  // Get stronger after a surgery less than 3 months ago needs a doctor's clearance.
-  const recentSurgery =
-    a.reason === 'stronger' &&
-    a.pastEvent === 'surgery' &&
-    (a.surgeryWhen === 'lt6w' || a.surgeryWhen === '6wto3m');
   return (
-    recentSurgery ||
     flags.some((id) => shown.includes(id)) ||
     limits.includes('falls') ||
     limits.includes('condition')
@@ -195,7 +189,6 @@ function buildFlow(
 ) {
   const reason = a.reason as string | undefined;
   const limits = (a.limitations as string[] | undefined) ?? [];
-  const hasPain = reason !== 'stronger' || a.painYN === 'yes';
   const isFlagged = isRedFlagged(a, flags);
   const moves = ((a.movements as string[] | undefined) ?? []).filter(
     (m) => m !== 'none',
@@ -209,7 +202,7 @@ function buildFlow(
           : []),
       ]
     : [];
-  // Covers all four use cases: pain, surgery, injury and getting stronger.
+  // Covers three use cases: pain, surgery and injury.
   const sections: string[][] = [
     [
       'reason',
@@ -219,37 +212,21 @@ function buildFlow(
       ...(SIDED_AREAS.includes(a.area as string) ? ['side'] : []),
       ...(a.area === 'back' ? ['where'] : []),
       ...(reason === 'surgery' ? ['surgeryType'] : []),
-      ...(reason !== 'stronger' ? ['when'] : []),
+      'when',
       ...(reason === 'surgery' || reason === 'injury' ? ['restrictions'] : []),
-      // Get stronger: pain is optional, so ask first and only then how long and how much.
-      ...(reason === 'stronger'
-        ? [
-            'painYN',
-            ...(a.painYN === 'yes' ? ['when', 'pain'] : []),
-            'pastEvent',
-            ...(a.pastEvent === 'surgery'
-              ? ['surgeryDetails', 'surgeryWhen']
-              : []),
-            ...(a.pastEvent === 'injury' ? ['injuryWhen'] : []),
-          ]
-        : []),
-      ...(hasPain && reason !== 'stronger' ? ['pain'] : []),
-      // Get stronger skips surgery likelihood and what they've tried.
-      ...(reason === 'stronger' ? [] : ['surgeryChance']),
+      'pain',
+      'surgeryChance',
       // Only ask about a planned surgery when they think it's more likely than not.
-      ...(surgeryChance > 50 && reason !== 'stronger'
-        ? ['surgeryPlanned']
-        : []),
+      ...(surgeryChance > 50 ? ['surgeryPlanned'] : []),
       // A planned surgery: ask which one and when.
-      ...(surgeryChance > 50 &&
-      reason !== 'stronger' &&
-      a.surgeryPlanned === 'yes'
+      ...(surgeryChance > 50 && a.surgeryPlanned === 'yes'
         ? ['plannedSurgery', 'plannedWhen']
         : []),
-      ...(reason === 'stronger' ? [] : ['tried']),
+      'tried',
       // Nothing tried yet: no reassurance screen needed.
-      ...(reason !== 'stronger' &&
-      ((a.tried as string[] | undefined) ?? []).some((id) => id !== 'nothing')
+      ...(((a.tried as string[] | undefined) ?? []).some(
+        (id) => id !== 'nothing',
+      )
         ? ['triedInfo']
         : []),
     ],
@@ -259,10 +236,7 @@ function buildFlow(
       'consistencyInfo',
       'movements',
       // Skip the cause when they already told us (recovering from surgery or an injury).
-      ...(moves.length &&
-      reason !== 'surgery' &&
-      reason !== 'injury' &&
-      !(reason === 'stronger' && a.pastEvent && a.pastEvent !== 'neither')
+      ...(moves.length && reason !== 'surgery' && reason !== 'injury'
         ? ['movementCause']
         : []),
       ...(moves.length && a.movementCause === 'surgery'
@@ -325,9 +299,6 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
       ['surgeryType', 'Type of surgery'],
       ['when', 'When did your pain start?'],
       ['restrictions', 'Restrictions'],
-      ['painYN', 'Any pain now?'],
-      ['pastEvent', 'Past event'],
-      ['injuryWhen', 'When was the injury (get stronger)'],
       ['pain', 'Pain intensity'],
       ['surgeryChance', 'Chance of surgery'],
       ['surgeryPlanned', 'Surgery planned?'],
@@ -389,14 +360,30 @@ const STATUS_TAGS: Record<ScreenStatus, [string, string]> = {
   dev: ['Ready for dev', 'bg-green-100 text-green-900'],
   specs: ['Specs not closed', 'bg-amber-100 text-amber-800'],
   cms: ['CMS', 'bg-background-brand-faded text-foreground-brand-default'],
-  out: ['Out of scope', 'bg-background-neutral-subtle text-foreground-neutral-faded'],
+  out: [
+    'Out of scope',
+    'bg-background-neutral-subtle text-foreground-neutral-faded',
+  ],
 };
 const SCREEN_STATUS: Record<string, ScreenStatus> = {
   ...Object.fromEntries(
-    ['gender', 'socialProof', 'digitalPT', 'digitalInfo', 'loader1', 'email', 'eligibility', 'covered', 'account'].map((id) => [id, 'dev' as const]),
+    [
+      'gender',
+      'socialProof',
+      'digitalPT',
+      'digitalInfo',
+      'loader1',
+      'email',
+      'eligibility',
+      'covered',
+      'account',
+    ].map((id) => [id, 'dev' as const]),
   ),
   ...Object.fromEntries(
-    ['reason', 'reasonInfo', 'summary', 'projection'].map((id) => [id, 'specs' as const]),
+    ['reason', 'reasonInfo', 'summary', 'projection'].map((id) => [
+      id,
+      'specs' as const,
+    ]),
   ),
   ...Object.fromEntries(
     ['end', 'callBooked', 'stop'].map((id) => [id, 'out' as const]),
@@ -412,10 +399,33 @@ function screenStatus(id: string): ScreenStatus | undefined {
 }
 
 export default function ThriveEnrollment() {
-  return <Enrollment />;
+  return (
+    <VariantSidebar
+      title="Thrive Enrollment"
+      author="Francisca"
+      groups={[
+        {
+          param: 'referral',
+          title: 'Member’s state',
+          options: [
+            {
+              id: 'needed',
+              label: 'Needs a referral',
+              hint: 'Adds the Wheel or OpenLoop checkbox to the care card',
+            },
+            { id: 'none', label: 'No referral needed' },
+          ],
+        },
+      ]}
+    >
+      {({ referral }) => (
+        <Enrollment referral={referral as 'needed' | 'none'} />
+      )}
+    </VariantSidebar>
+  );
 }
 
-function Enrollment() {
+function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
   const [current, setCurrent] = useState('gender');
   const [history, setHistory] = useState<string[]>([]);
   const [answers, setAnswers] = useState<Answers>({});
@@ -657,7 +667,8 @@ function Enrollment() {
             key={option.id}
             label={option.label}
             description={option.description}
-            icon={option.icon}
+            // Only the activity question keeps its icons.
+            icon={id === 'activity' ? option.icon : undefined}
             isSelected={answers[id] === option.id}
             onSelect={() => answer(id, option.id)}
           />
@@ -682,7 +693,6 @@ function Enrollment() {
             <ChoiceCard
               label={option.label}
               description={option.description}
-              icon={option.icon}
               isSelected={picked === option.id}
               onSelect={() => setAnswers({ ...answers, [id]: option.id })}
             />
@@ -739,7 +749,6 @@ function Enrollment() {
             key={option.id}
             label={option.label}
             description={option.description}
-            icon={option.icon}
             isMulti
             isSelected={picked.includes(option.id)}
             onSelect={() => toggle(id, option.id, exclusive)}
@@ -833,7 +842,6 @@ function Enrollment() {
   const whenOptions = reason === 'surgery' ? WHEN_SURGERY : WHEN_PAIN;
 
   // Shared by the results and plan screens.
-  const hasPain = reason !== 'stronger' || answers.painYN === 'yes';
   const painWord =
     pain === 0
       ? 'No pain'
@@ -990,7 +998,7 @@ function Enrollment() {
                 imageClassName={
                   item.id === 'female'
                     ? 'origin-[49%_5%] scale-[1.35]'
-                    : 'origin-top scale-[1.08]'
+                    : 'origin-[42%_0%] scale-[1.35]'
                 }
                 onSelect={() => answer('gender', item.id)}
               />
@@ -1011,19 +1019,23 @@ function Enrollment() {
             <p className="text-body-small-default text-foreground-neutral-faded max-w-[400px] text-center leading-[18px]">
               By continuing, you agree to our{' '}
               <a
-                href="#terms"
+                href="https://legal.swordhealth.com/members/terms-and-conditions"
+                target="_blank"
+                rel="noreferrer"
                 className="text-foreground-neutral-default font-semibold underline underline-offset-2"
               >
-                Terms of Service
+                Terms and Conditions
               </a>{' '}
-              and{' '}
+              and to the processing of your health data as described in our{' '}
               <a
-                href="#privacy"
+                href="https://legal.swordhealth.com/members/privacy-statement"
+                target="_blank"
+                rel="noreferrer"
                 className="text-foreground-neutral-default font-semibold underline underline-offset-2"
               >
-                Privacy Policy
+                Privacy Statement
               </a>
-              , and to the processing of your health data.
+              .
             </p>
           </motion.div>
         </div>
@@ -1187,16 +1199,12 @@ function Enrollment() {
           ? 'recovering from surgery'
           : reason === 'injury'
             ? 'recovering from your injury'
-            : reason === 'stronger'
-              ? 'getting stronger'
-              : 'overcoming pain'
+            : 'overcoming pain'
       }, is there anything else you would like to achieve with Sword?`;
       description = 'Choose all that apply.';
       content = multiChoice(
         'also',
-        ALSO.filter(
-          (item) => !(item.id === 'stronger' && reason === 'stronger'),
-        )
+        [...ALSO]
           // After surgery, "Prevent surgery" goes last, just before "Nothing more".
           .sort((x, y) => {
             if (reason !== 'surgery') return 0;
@@ -1213,9 +1221,7 @@ function Enrollment() {
           ? 'Where did you have surgery?'
           : reason === 'injury'
             ? 'Where was your injury?'
-            : reason === 'stronger'
-              ? 'Where would you like to get stronger?'
-              : 'Where do you feel pain or stiffness?';
+            : 'Where do you feel pain or stiffness?';
       if (reason === 'chronic')
         description = 'Pick the one that bothers you most.';
       // Coming back to an answered question: show Continue so it's clear how to move on.
@@ -1255,9 +1261,7 @@ function Enrollment() {
           ? `Which ${areaItem.name} did you have surgery on?`
           : reason === 'injury'
             ? `Which ${areaItem.name} did you injure?`
-            : reason === 'stronger'
-              ? `Which ${areaItem.name} would you like to focus on?`
-              : `Which ${areaItem.name} hurts more?`;
+            : `Which ${areaItem.name} hurts more?`;
       content = singleChoice(
         'side',
         // "About the same" only makes sense when comparing pain.
@@ -1274,9 +1278,7 @@ function Enrollment() {
           ? 'Where in your back is your injury?'
           : reason === 'surgery'
             ? 'Where in your back did you have surgery?'
-            : reason === 'stronger'
-              ? 'Which part of your back would you like to focus on?'
-              : 'Where does your back hurt the most?';
+            : 'Where does your back hurt the most?';
       // Coming back to an answered question: show Continue so it's clear how to move on.
       footer =
         answers['where'] && !isAdvancing ? (
@@ -1285,18 +1287,12 @@ function Enrollment() {
       content = (
         <div role="radiogroup" className="grid gap-3">
           {[
-            {
-              id: 'upper',
-              label: 'Upper or middle back',
-              image: upperBackPhoto,
-            },
-            { id: 'lower', label: 'Lower back', image: lowerBackPhoto },
+            { id: 'upper', label: 'Upper or middle back' },
+            { id: 'lower', label: 'Lower back' },
           ].map((item) => (
             <ChoiceCard
               key={item.id}
               label={item.label}
-              image={item.image}
-              isImageCompact
               isSelected={answers.where === item.id}
               onSelect={() => answer('where', item.id)}
             />
@@ -1395,21 +1391,6 @@ function Enrollment() {
             onContinue={() => next()}
           />
         ) : null;
-      break;
-    case 'injuryWhen':
-      title = 'When did your injury happen?';
-      content = singleChoice(
-        'injuryWhen',
-        WHEN_PAIN.map(({ id, label }) => ({ id, label })),
-      );
-      break;
-    case 'painYN':
-      title = `Do you feel pain in your ${areaName}?`;
-      content = singleChoice('painYN', QUESTION_OPTIONS.painYN);
-      break;
-    case 'pastEvent':
-      title = `Did a surgery or injury make your ${areaName} weaker?`;
-      content = singleChoice('pastEvent', QUESTION_OPTIONS.pastEvent);
       break;
     case 'pain':
       title = `How intense has your ${areaItem.name} pain been in the last 7 days?`;
@@ -1520,10 +1501,7 @@ function Enrollment() {
       );
       break;
     case 'tried':
-      title =
-        reason === 'stronger' && answers.painYN !== 'yes'
-          ? 'What have you tried so far to get stronger?'
-          : 'What have you tried so far to relieve your pain?';
+      title = 'What have you tried so far to relieve your pain?';
       description = 'Choose all that apply.';
       content = multiChoice('tried', QUESTION_OPTIONS.tried, 'nothing');
       break;
@@ -1779,7 +1757,6 @@ function Enrollment() {
               key={item.id}
               label={item.label}
               description={item.description}
-              icon={item.icon}
               isMulti
               isSelected={flags.includes(item.id)}
               onSelect={() =>
@@ -1895,9 +1872,7 @@ function Enrollment() {
           title="Analyzing your answers"
           load={load}
           items={[
-            hasPain
-              ? `Reviewing your ${areaName} pain and goals`
-              : `Reviewing your ${areaName} and goals`,
+            `Reviewing your ${areaName} pain and goals`,
             'Checking your health answers',
             'Building your care profile',
           ]}
@@ -1908,89 +1883,78 @@ function Enrollment() {
     }
     case 'summary': {
       const Area = areaName[0].toUpperCase() + areaName.slice(1);
-      const facts: [string, string][] = [
-        ...(hasPain
-          ? [['Pain level', `${pain}/10 · ${painWord}`] as [string, string]]
-          : []),
-        ...(answers.when
-          ? [
-              [
-                reason === 'surgery'
-                  ? 'Since surgery'
-                  : reason === 'injury'
-                    ? 'Since injury'
-                    : 'Since',
-                `${WHEN_TEXT[answers.when as string]} ago`,
-              ] as [string, string],
-            ]
-          : []),
-        ...(struggleLabels.length
-          ? [
-              ['Hardest right now', struggleLabels.join(', ')] as [
-                string,
-                string,
-              ],
-            ]
-          : []),
-      ];
-      const hardest = struggleLabels[0]?.toLowerCase();
-      // What the answers mean, in Sword's voice. Copy to be reviewed by clinical.
-      const note = [
-        reason === 'surgery'
-          ? `Recovering from ${areaName} surgery takes time, and the right exercise is one of the best ways to get your strength back${hardest ? ` and make ${hardest} easier` : ''}.`
-          : reason === 'injury'
-            ? `${Area} injuries${hardest ? ` that make ${hardest} hard` : ''} usually heal well with the right exercise.`
-            : reason === 'stronger'
-              ? `The right exercise builds strength in your ${areaName}${hardest ? ` and makes ${hardest} easier` : ''}.`
-              : `${Area} pain${hardest ? ` that makes ${hardest} hard` : ''} is very common, and it usually responds well to the right exercise.`,
-        reason === 'surgery' && pain < 7
-          ? 'We’ll start gently, following your surgeon’s guidance, then build strength step by step.'
-          : pain >= 7
-            ? 'Because your pain is high right now, we’ll start gently, with movements that calm it down before building strength.'
-            : pain >= 4
-              ? 'We’ll start with gentle mobility, then build strength step by step so everyday moves feel easier.'
-              : 'Since your pain is mild, we can focus on strength early, to help keep it from coming back.',
-        `From there, we work toward helping you ${goal.plan}.`,
-      ].join(' ');
       eyebrow = 'Your results';
       title = 'Here’s where you are, and where you’re going';
       footer = <Footer label="See my plan" onContinue={() => next()} />;
-      content = (
-        <div className="flex flex-col gap-6">
-          <TodayToGoal
-            areaLabel={
+      {
+        // Jumped here without answering: show sample answers.
+        const isSample = !struggleIds.length;
+        const struggleList = STRUGGLES[areaItem.id] ?? [];
+        const shownPain = isSample ? 7 : pain;
+        const shown = isSample
+          ? struggleList.slice(0, 2).map((item, index) => ({
+              ...item,
+              value: [6, 3][index],
+            }))
+          : struggleList
+              .filter((item) => struggleIds.includes(item.id))
+              .map((item) => ({
+                ...item,
+                value: bother[`bother:${item.id}`] ?? 0,
+              }));
+        const first = shown[0]?.label.toLowerCase();
+        const areaLabel =
+          answers.where === 'upper'
+            ? 'Upper back'
+            : answers.where === 'lower'
+              ? 'Lower back'
+              : Area;
+        // Our take: what the answers mean, then how we'll start. Copy to be reviewed by clinical.
+        const headline =
+          reason === 'surgery'
+            ? `Recovering from ${areaName} surgery takes time, and the right exercise helps you get your strength back.`
+            : reason === 'injury'
+              ? `${areaLabel} injuries like yours usually heal well with the right exercise.`
+              : `${areaLabel} pain like yours usually responds well to the right exercise.`;
+        const easier = first ? ` that make ${first} easier` : '';
+        const start =
+          reason === 'surgery' && shownPain < 7
+            ? `We’ll start gently, following your surgeon’s guidance, with movements${easier}.`
+            : shownPain >= 7
+              ? `Because your pain is high right now, we’ll start gently, with movements${easier}.`
+              : shownPain >= 4
+                ? `We’ll start with gentle mobility, with movements${easier}.`
+                : `Since your pain is mild, we can focus on strength early${first ? `, so ${first} gets easier` : ''}.`;
+        title = 'Here’s where you are today';
+        content = (
+          <ResultsFigma
+            areaLabel={areaLabel}
+            areaThumb={
               answers.where === 'upper'
-                ? 'Upper back'
+                ? upperBackPhoto
                 : answers.where === 'lower'
-                  ? 'Lower back'
-                  : areaName.charAt(0).toUpperCase() + areaName.slice(1)
+                  ? lowerBackPhoto
+                  : areaItem.thumb
             }
-            area={
-              areaItem.id === 'back' && answers.where
-                ? (answers.where as string)
-                : areaItem.id
+            pain={shownPain}
+            when={
+              (answers.when as string | undefined) ??
+              (isSample ? '2to4' : undefined)
             }
-            side={answers.side as string | undefined}
-            facts={facts.length ? facts : [['Focus area', Area]]}
-            pain={hasPain ? pain : undefined}
-            goalIcon={goal.icon}
-            goal={goal.headline}
+            struggles={shown.map((item) => ({
+              label: item.label,
+              value: item.value,
+              icon: item.icon,
+            }))}
+            take={{
+              headline,
+              body: `${start} Then we’ll build the strength you need to ${goal.plan}.`,
+            }}
+            takePhoto={juliePhoto}
           />
-          <ClinicianNote>{note}</ClinicianNote>
-          <div className="flex items-center gap-3">
-            <img
-              alt=""
-              src={assetSrc(juliePhoto)}
-              className="bg-background-brand-faded size-9 shrink-0 rounded-full object-cover object-top"
-            />
-            <span className="text-body-medium-default text-foreground-neutral-faded">
-              Your answers will be shared with your physical therapist, so your
-              plan fits you from day one.
-            </span>
-          </div>
-        </div>
-      );
-      break;
+        );
+        break;
+      }
     }
     case 'wantBack':
       title = 'What would you love to do again?';
@@ -2009,10 +1973,7 @@ function Enrollment() {
         ) : null;
       content = (
         <div className="flex flex-col gap-4">
-          <div
-            role="radiogroup"
-            className="grid gap-4 md:grid-cols-2"
-          >
+          <div role="radiogroup" className="grid gap-4 md:grid-cols-2">
             {QUESTION_OPTIONS.wantBack.map((option) => (
               <GoalTile
                 key={option.id}
@@ -2240,24 +2201,23 @@ function Enrollment() {
       title = 'What’s your email?';
       description =
         'You’ll use it to log in to the Sword app, where you’ll do your sessions.';
+      // Terms and Conditions are agreed on the first screen, with the privacy consent.
       content = (
-        <div className="flex flex-col gap-4">
-          <TextField
-            label="Email"
-            type="email"
-            placeholder="youremail@email.com"
-            value={email}
-            onChange={(event) => setEmail(event.target.value.trim())}
-          />
-        </div>
+        <TextField
+          label="Email"
+          type="email"
+          placeholder="youremail@email.com"
+          value={email}
+          onChange={(event) => setEmail(event.target.value.trim())}
+        />
       );
+      footer = <Footer onContinue={() => next()} />;
       break;
     case 'eligibility': {
       eyebrow = 'Your coverage';
       title = 'Sword is fully covered by PepsiCo';
       description =
         'Enter your details as they appear on your ID or insurance card, and we’ll confirm your coverage in seconds.';
-      const isReady = consents.terms && consents.hipaa;
       content = (
         <div className="flex flex-col gap-6">
           <div className="grid gap-6 sm:grid-cols-2">
@@ -2273,42 +2233,69 @@ function Enrollment() {
             <DateField label="Date of birth" />
             <StateSelect label="State" />
           </div>
-          <div className="flex flex-col gap-4">
-            {(
-              [
-                [
-                  'terms',
-                  'I agree to the Terms and Conditions, Consent to Telehealth Services and Privacy Statement.',
-                ],
-                [
-                  'hipaa',
-                  'I acknowledge the HIPAA Notice of Privacy Practices.',
-                ],
-              ] as [string, string][]
-            ).map(([id, label]) => (
-              <Consent
-                key={id}
-                isChecked={!!consents[id]}
-                onToggle={() =>
-                  setConsents((all) => ({ ...all, [id]: !all[id] }))
-                }
-              >
-                {label}
-              </Consent>
-            ))}
-          </div>
         </div>
       );
-      footer = (
-        <Footer
-          label="Confirm my coverage"
-          missing={!isReady && 'Agree to both statements to continue'}
-          onContinue={() => next()}
-        />
-      );
+      footer = <Footer label="Confirm my coverage" onContinue={() => next()} />;
       break;
     }
-    case 'covered':
+    case 'covered': {
+      // Some states need a medical referral first: that adds a checkbox to the care card.
+      const needsReferral = referral === 'needed';
+      const consentCards: {
+        head: string;
+        tag: 'Required' | 'Optional';
+        body?: string;
+        items: [string, ReactNode][];
+      }[] = [
+        {
+          head: 'Getting care online',
+          tag: 'Required',
+          items: [
+            [
+              'hipaa',
+              <>
+                I agree to the{' '}
+                <LegalLink href="https://legal.swordhealth.com/members/us-can-telehealth-consent">
+                  Consent to Telehealth Services
+                </LegalLink>{' '}
+                and acknowledge the{' '}
+                <LegalLink href="https://legal.swordhealth.com/members/hipaa-privacy-notice">
+                  HIPAA Notice of Privacy Practices
+                </LegalLink>
+                .
+              </>,
+            ],
+            ...(needsReferral
+              ? ([
+                  [
+                    'referral',
+                    <>
+                      I agree to share my answers with Wheel or OpenLoop to get
+                      the medical referral my state requires.
+                    </>,
+                  ],
+                ] as [string, ReactNode][])
+              : []),
+          ],
+        },
+        {
+          head: 'Help improve care',
+          tag: 'Optional',
+          body: 'Allow Sword to use your anonymous answers and progress in research studies.',
+          items: [
+            [
+              'research',
+              <>
+                I agree to the{' '}
+                <a href="#research" className="underline underline-offset-2">
+                  Informed Consent for Research
+                </a>
+                .
+              </>,
+            ],
+          ],
+        },
+      ];
       hero = (
         <span className="bg-background-positive-default/10 text-foreground-positive-default text-body-medium-strong inline-flex items-center gap-2 self-start rounded-full py-1.5 pr-4 pl-1.5">
           <span className="bg-background-positive-default text-foreground-neutral-inverse flex size-6 items-center justify-center rounded-full">
@@ -2343,79 +2330,65 @@ function Enrollment() {
           </div>
           <div className="flex flex-col gap-3">
             <h2 className="text-body-large-strong">Your consent</h2>
-            {(
-              [
-                [
-                  'referral',
-                  'Getting your referral',
-                  'Required',
-                  'Your state requires a medical referral to start physical therapy.',
-                  <>
-                    I agree to share my answers with Wheel or OpenLoop to get my
-                    referral.
-                  </>,
-                ],
-                [
-                  'research',
-                  'Help improve care',
-                  'Optional',
-                  'Sword can use your de-identified answers and progress in research. It doesn’t change your plan.',
-                  <>
-                    I agree to the{' '}
-                    <a
-                      href="#research"
-                      className="underline underline-offset-2"
-                    >
-                      Informed Consent for Research
-                    </a>
-                    .
-                  </>,
-                ],
-              ] as const
-            ).map(([id, head, tag, body, label]) => (
-              <div
-                key={id}
-                // Tapping anywhere on the card ticks it (the checkbox and links handle their own taps).
-                onClick={(event) => {
-                  if ((event.target as HTMLElement).closest('label, a')) return;
-                  setConsents((all) => ({ ...all, [id]: !all[id] }));
-                }}
-                className={cn(
-                  'flex cursor-pointer flex-col gap-3 rounded-2xl border p-4 transition-colors',
-                  consents[id]
-                    ? 'border-background-brand-default bg-background-brand-faded/40'
-                    : 'border-border-neutral-subtle hover:border-border-neutral-strong',
-                )}
-              >
-                <div className="flex flex-col gap-1">
-                  <span className="flex items-center gap-2">
-                    <span className="text-body-medium-strong">{head}</span>
-                    <span
-                      className={cn(
-                        'text-body-small-strong rounded-full px-2 py-0.5',
-                        tag === 'Required'
-                          ? 'bg-background-brand-default/10 text-foreground-brand-default'
-                          : 'bg-background-neutral-faded text-foreground-neutral-faded',
-                      )}
-                    >
-                      {tag}
-                    </span>
-                  </span>
-                  <span className="text-body-small-default text-foreground-neutral-faded">
-                    {body}
-                  </span>
-                </div>
-                <Consent
-                  isCompact
-                  isChecked={!!consents[id]}
-                  onToggle={() =>
-                    setConsents((all) => ({ ...all, [id]: !all[id] }))
-                  }
+            {consentCards.map((card) => {
+              const isDone = card.items.every(([id]) => consents[id]);
+              const isSingle = card.items.length === 1;
+              return (
+                <div
+                  key={card.head}
+                  // A one-checkbox card ticks from anywhere on it (the checkbox and links handle their own taps).
+                  onClick={(event) => {
+                    if (!isSingle) return;
+                    if ((event.target as HTMLElement).closest('label, a'))
+                      return;
+                    const [id] = card.items[0];
+                    setConsents((all) => ({ ...all, [id]: !all[id] }));
+                  }}
+                  className={cn(
+                    'flex flex-col gap-3 rounded-2xl border p-4 transition-colors',
+                    isSingle && 'cursor-pointer',
+                    isDone
+                      ? 'border-background-brand-default bg-background-brand-faded/40'
+                      : 'border-border-neutral-subtle hover:border-border-neutral-strong',
+                  )}
                 >
-                  {label}
-                </Consent>
-              </div>
-            ))}
+                  <div className="flex flex-col gap-1">
+                    <span className="flex items-center gap-2">
+                      <span className="text-body-medium-strong">
+                        {card.head}
+                      </span>
+                      <span
+                        className={cn(
+                          'text-body-small-strong rounded-full px-2 py-0.5',
+                          card.tag === 'Required'
+                            ? 'bg-background-brand-default/10 text-foreground-brand-default'
+                            : 'bg-background-neutral-faded text-foreground-neutral-faded',
+                        )}
+                      >
+                        {card.tag}
+                      </span>
+                    </span>
+                    {card.body && (
+                      <span className="text-body-small-default text-foreground-neutral-faded">
+                        {card.body}
+                      </span>
+                    )}
+                  </div>
+                  {card.items.map(([id, label]) => (
+                    <Consent
+                      key={id}
+                      isCompact
+                      isChecked={!!consents[id]}
+                      onToggle={() =>
+                        setConsents((all) => ({ ...all, [id]: !all[id] }))
+                      }
+                    >
+                      {label}
+                    </Consent>
+                  ))}
+                </div>
+              );
+            })}
           </div>
         </div>
       );
@@ -2424,12 +2397,17 @@ function Enrollment() {
           missing={
             !answers.wc
               ? 'Answer the workers’ compensation question to continue'
-              : !consents.referral && 'Agree to the referral to continue'
+              : !consents.hipaa
+                ? 'Agree to the telehealth and HIPAA statement to continue'
+                : needsReferral &&
+                  !consents.referral &&
+                  'Agree to the referral to continue'
           }
           onContinue={() => (answers.wc === 'yes' ? goTo('stop') : next())}
         />
       );
       break;
+    }
     case 'account':
       eyebrow = 'Last step';
       title = `Finish creating your account${firstName.trim() ? `, ${firstName.trim()}` : ''}`;
@@ -2880,5 +2858,19 @@ function Enrollment() {
         <Fragment key={current}>{footer}</Fragment>
       </div>
     </MotionConfig>
+  );
+}
+
+/** A link to one of Sword's legal pages, opened in a new tab. */
+function LegalLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="font-semibold underline underline-offset-2"
+    >
+      {children}
+    </a>
   );
 }

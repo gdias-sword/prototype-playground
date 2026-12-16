@@ -864,7 +864,7 @@ export function ChoiceFeedback({
 
 // Where each body area sits on the figure (front view, so the person's left is
 // on the viewer's right). Sided areas list [right, left].
-const BODY_SPOTS: Record<string, [number, number][]> = {
+export const BODY_SPOTS: Record<string, [number, number][]> = {
   neck: [[60, 45]],
   back: [[60, 100]],
   upper: [[60, 78]],
@@ -1669,11 +1669,6 @@ export function ListCard({
           </span>
         )}
       </span>
-      {isSelected && (
-        <span className="bg-background-brand-default text-foreground-neutral-inverse flex size-6 shrink-0 items-center justify-center rounded-full">
-          <IconCheck className="size-3.5" />
-        </span>
-      )}
     </button>
   );
 }

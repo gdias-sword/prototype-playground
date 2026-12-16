@@ -103,8 +103,6 @@ export const WHY: Record<string, string> = {
   surgeryType: 'Clinical',
   when: 'Clinical',
   restrictions: 'Clinical',
-  painYN: 'Performance guarantees',
-  pastEvent: 'Clinical (added by Francisca, TBC)',
   pain: 'Performance guarantees',
   surgeryChance: 'Performance guarantees',
   surgeryPlanned: 'Performance guarantees',
@@ -176,14 +174,6 @@ export const REASONS: Record<
     infoIcon: BicepsFlexed,
     head: 'Let’s get you back to full strength',
     body: 'Your program rebuilds strength and confidence in the injured area, at a pace that’s safe for you.',
-  },
-  stronger: {
-    label: 'Get stronger or improve my mobility',
-    short: 'Get stronger',
-    icon: Dumbbell,
-    infoIcon: Dumbbell,
-    head: 'Stronger today, fewer aches tomorrow',
-    body: 'Your program builds strength where you need it most, to help keep pain from coming back.',
   },
 };
 
@@ -356,12 +346,6 @@ export const QUESTION_OPTIONS: Record<string, Option[]> = {
     ['yes', 'Yes'],
     ['no', 'No'],
     ['unsure', 'I’m not sure'],
-  ]),
-  painYN: YES_NO,
-  pastEvent: opts([
-    ['surgery', 'Yes, a surgery'],
-    ['injury', 'Yes, an injury'],
-    ['neither', 'No'],
   ]),
   surgeryPlanned: YES_NO,
   tried: opts([
@@ -794,23 +778,18 @@ export const ALSO: Option[] = opts([
 // Red flag 3. Any pick needs a doctor's clearance.
 // Some flags only apply to certain body areas or to recent pain (clinical sheet).
 // The surgery path has its own time options: under 6 weeks counts as "under a
-// month", 6 weeks to 3 months as "1 to 3 months". No duration asked: not recent.
+// month", 6 weeks to 3 months as "1 to 3 months".
 export function healthFlags({
   gender,
   area,
   when,
-  noDuration,
 }: {
   gender?: string;
   area?: string;
   when?: string;
-  noDuration?: boolean;
 }): Option[] {
-  const underMonth =
-    !noDuration && (when === 'lt2' || when === '2to4' || when === 'lt6w');
-  // Without a start date (get stronger, no pain), always ask about cancer.
-  const underQuarter =
-    noDuration || underMonth || when === '1to3' || when === '6wto3m';
+  const underMonth = when === 'lt2' || when === '2to4' || when === 'lt6w';
+  const underQuarter = underMonth || when === '1to3' || when === '6wto3m';
   const inArea = (...areas: string[]) => !!area && areas.includes(area);
   const list: (Option | false)[] = [
     gender !== 'male' && {
