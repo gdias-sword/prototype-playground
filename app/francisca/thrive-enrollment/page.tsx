@@ -1,7 +1,7 @@
 'use client';
 
 import { CelebrationMark } from './summary/celebration';
-import { ResultsFigma, type DisclaimerVariant } from './results';
+import { ResultsFigma } from './results';
 import { VariantSidebar } from '@/components/variant-sidebar';
 import { ADAPT, GotYouAnswers, type GotYouItem } from './got-you';
 import { IconChevronRight } from '@/design/icons/chevron-right';
@@ -448,32 +448,6 @@ export default function ThriveEnrollment() {
       author="Francisca"
       groups={[
         {
-          param: 'disclaimer',
-          title: 'Results: disclaimer',
-          options: [
-            {
-              id: 'review',
-              label: 'Next step',
-              hint: 'Sword first, then the therapist',
-            },
-            {
-              id: 'tray',
-              label: 'Tray',
-              hint: 'Its own card, closing the results',
-            },
-            {
-              id: 'footnote',
-              label: 'Footnote',
-              hint: 'Last line of the take',
-            },
-            {
-              id: 'upfront',
-              label: 'Up front',
-              hint: 'Read before the take',
-            },
-          ],
-        },
-        {
           param: 'referral',
           title: 'Member’s state',
           options: [
@@ -487,23 +461,14 @@ export default function ThriveEnrollment() {
         },
       ]}
     >
-      {({ referral, disclaimer }) => (
-        <Enrollment
-          referral={referral as 'needed' | 'none'}
-          disclaimer={disclaimer as DisclaimerVariant}
-        />
+      {({ referral }) => (
+        <Enrollment referral={referral as 'needed' | 'none'} />
       )}
     </VariantSidebar>
   );
 }
 
-function Enrollment({
-  referral,
-  disclaimer,
-}: {
-  referral: 'needed' | 'none';
-  disclaimer: DisclaimerVariant;
-}) {
+function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
   const [current, setCurrent] = useState('gender');
   const [history, setHistory] = useState<string[]>([]);
   const [answers, setAnswers] = useState<Answers>({});
@@ -2038,7 +2003,6 @@ function Enrollment({
               body: `${start} Then we’ll build the strength you need to ${goal.plan}.`,
             }}
             takePhoto={juliePhoto}
-            disclaimer={disclaimer}
           />
         );
         break;
