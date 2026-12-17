@@ -1096,17 +1096,19 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
           : answers.gender === 'female'
             ? { count: '100,000+', who: 'women', photo: socialProofWoman }
             : { count: '250,000+', who: 'people', photo: socialProofWoman };
+      // Same grid as the photo info screens: large image left, text right.
+      // Stacked below lg: one column, 640px at most, so the photo tops out at 640×480.
       screen = (
-        <div className="mx-auto flex w-full max-w-[960px] flex-1 flex-col items-center gap-10 px-6 pt-4 pb-32 lg:flex-row lg:items-center lg:gap-20 lg:px-0 lg:pt-8 lg:pb-28">
+        <div className="mx-auto grid w-full max-w-(--breakpoint-xl) flex-1 grid-cols-[minmax(0,var(--breakpoint-md))] content-start items-center justify-center gap-10 px-6 pt-4 pb-32 lg:my-auto lg:flex-none lg:grid-cols-[1.3fr_1fr] lg:gap-20 lg:px-10 lg:pt-6 lg:pb-32">
           <motion.img
             {...rise(0.1)}
             alt=""
             src={assetSrc(proof.photo)}
             fetchPriority="high"
             decoding="async"
-            className="bg-background-neutral-faded aspect-4/3 w-full rounded-3xl object-cover object-top lg:w-0 lg:min-w-0 lg:flex-1"
+            className="bg-background-neutral-faded aspect-4/3 w-full rounded-3xl object-cover object-top lg:max-h-[calc(100svh-15rem)]"
           />
-          <div className="flex w-full flex-col items-center gap-10 text-center lg:w-0 lg:min-w-0 lg:flex-1 lg:items-start lg:text-left">
+          <div className="flex w-full flex-col items-center gap-10 text-center lg:items-start lg:text-left">
             <motion.div
               {...rise(0.3)}
               className="text-foreground-neutral-default flex flex-col items-center gap-2 lg:items-start"
@@ -2782,15 +2784,9 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
             {screen ? (
               screen
             ) : isSideHero ? (
-              <div
-                className={cn(
-                  'mx-auto grid w-full gap-8 px-6 pt-6 pb-40 lg:my-auto lg:items-center lg:pt-6 lg:pb-32',
-                  // Figma DPT info: two equal columns, 960 wide, bigger title.
-                  current === 'digitalInfo'
-                    ? 'max-w-[960px] lg:grid-cols-2 lg:gap-20 lg:px-0 lg:[&_h1]:text-[42px] lg:[&_h1]:leading-[50px]'
-                    : 'max-w-(--breakpoint-xl) lg:grid-cols-[1.3fr_1fr] lg:gap-16 lg:px-10',
-                )}
-              >
+              // One template for every photo info screen: large image, large title.
+              // Stacked below lg: one column, 640px at most, so the photo tops out at 640×480.
+              <div className="mx-auto grid w-full max-w-(--breakpoint-xl) grid-cols-[minmax(0,var(--breakpoint-md))] justify-center gap-10 px-6 pt-6 pb-40 lg:my-auto lg:grid-cols-[1.3fr_1fr] lg:items-center lg:gap-20 lg:px-10 lg:pt-6 lg:pb-32 lg:[&_h1]:text-[42px] lg:[&_h1]:leading-[50px]">
                 <motion.div
                   {...rise(0.2)}
                   className="lg:[&_img]:max-h-[calc(100svh-15rem)]"
