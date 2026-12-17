@@ -3,7 +3,6 @@
 import { CelebrationMark } from './summary/celebration';
 import { ResultsFigma } from './results';
 import { VariantSidebar } from '@/components/variant-sidebar';
-import { ADAPT, GotYouAnswers, type GotYouItem } from './got-you';
 import { simpleTake, takeArea } from './take';
 import { IconChevronRight } from '@/design/icons/chevron-right';
 import { IconWorld } from '@/design/icons/world';
@@ -1838,46 +1837,13 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
       );
       break;
     }
-    case 'gotYou': {
-      // Play back what they told us, so "we got you" is concrete.
-      const moveIds = (
-        (answers.movements as string[] | undefined) ?? []
-      ).filter((id) => id !== 'none');
-      const limitIds = (
-        (answers.limitations as string[] | undefined) ?? []
-      ).filter((id) => id !== 'none');
-      // Each answer is paired with what we'll do about it.
-      const items: GotYouItem[] = [
-        ...movementOptions(answers.area as string | undefined)
-          .filter((item) => moveIds.includes(item.id))
-          .map((item) => ({
-            // "Something else" shows what they wrote.
-            label:
-              item.id === 'other' && !isBlank('movement')
-                ? (writeIns.movement ?? '').trim()
-                : item.label,
-            adapt: ADAPT.movement,
-            icon: IconChartUp,
-          })),
-        ...QUESTION_OPTIONS.limitations
-          .filter((item) => limitIds.includes(item.id))
-          .map((item) => ({
-            label:
-              item.id === 'condition' && conditionName.trim()
-                ? conditionName.trim()[0].toUpperCase() +
-                  conditionName.trim().slice(1)
-                : item.label,
-            adapt: ADAPT[item.id] ?? 'Your sessions will be adjusted for this',
-            icon: item.icon ?? IconAdjustments,
-          })),
-      ];
+    case 'gotYou':
+      // Just the check, title and subtitle.
       hero = <IconBadge icon={IconCheck} size="small" />;
       title = 'We got you!';
       description =
         'Your physical therapist will adapt your sessions to what you told us.';
-      content = items.length > 0 && <GotYouAnswers items={items} />;
       break;
-    }
     case 'clearance':
       title =
         'Has a doctor cleared you for a light to moderate exercise program?';
