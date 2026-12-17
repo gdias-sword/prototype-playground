@@ -22,6 +22,8 @@ import { IconSteps } from '@/design/icons/steps';
 import { IconStrengthAlt } from '@/design/icons/strength-alt';
 import type { IconComponent } from '@/design/icons/types';
 
+import { REASONS } from '../content';
+
 /** One icon per label, with labels exactly as written in `STRUGGLES`. */
 export const ICON_SET: {
   label: string;
@@ -91,3 +93,17 @@ export const ICON_SET: {
   { label: 'Standing up', icon: IconExerciseSquat, figma: 'ic_exercise_squat' },
   { label: 'Wrist movement', icon: IconHandHold, figma: 'ic_hand_hold' },
 ];
+
+/** Figma names for the "What brought you here?" answers and the feedback screen after each. */
+const REASON_FIGMA: Record<string, { icon: string; infoIcon: string }> = {
+  chronic: { icon: 'ic_pain_moderate', infoIcon: 'ic_chart_up' },
+  surgery: { icon: 'ic_prescription_check', infoIcon: 'ic_steps' },
+  injury: { icon: 'ic_consultation', infoIcon: 'ic_strength_alt' },
+};
+
+/** Icons come from `REASONS`, so this stays in step with the flow. */
+export const REASON_ICON_SET = Object.entries(REASONS).map(([id, item]) => ({
+  label: item.label,
+  answer: { icon: item.icon, figma: REASON_FIGMA[id].icon },
+  feedback: { icon: item.infoIcon, figma: REASON_FIGMA[id].infoIcon },
+}));
