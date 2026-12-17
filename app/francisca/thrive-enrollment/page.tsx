@@ -4,13 +4,13 @@ import { CelebrationMark } from './summary/celebration';
 import { ResultsFigma } from './results';
 import { VariantSidebar } from '@/components/variant-sidebar';
 import { simpleTake, takeArea } from './take';
+import { TriedHero } from './tried-heroes';
 import { IconChevronRight } from '@/design/icons/chevron-right';
 import { IconWorld } from '@/design/icons/world';
 import { IconAccessibility } from '@/design/icons/accessibility';
 import { IconChevronDownSmall } from '@/design/icons/chevron-down-small';
 import backPhoto from '@/design/assets/conditions/back.webp';
 import neckPhoto from '@/design/assets/conditions/neck.webp';
-import kneeRaiseHomePhoto from './assets/knee-raise-home.webp';
 import lowerBackPhoto from './assets/back-lower.png';
 import upperBackPhoto from './assets/back-upper.png';
 import repFeedbackPhoto from './assets/rep-feedback.webp';
@@ -457,16 +457,41 @@ export default function ThriveEnrollment() {
             { id: 'none', label: 'No referral needed' },
           ],
         },
+        {
+          param: 'tried',
+          title: 'What you tried: reassurance',
+          options: [
+            {
+              id: 'answers',
+              label: 'From answers',
+              hint: 'Only changes the reassurance screen after “What have you tried?”',
+            },
+            { id: 'inperson', label: 'Physical therapy in person' },
+            { id: 'meds', label: 'Pain medication' },
+            { id: 'inject', label: 'Injections' },
+            { id: 'chiro', label: 'Chiropractor or massage' },
+            { id: 'nothing', label: 'Nothing yet' },
+          ],
+        },
       ]}
     >
-      {({ referral }) => (
-        <Enrollment referral={referral as 'needed' | 'none'} />
+      {({ referral, tried }) => (
+        <Enrollment
+          referral={referral as 'needed' | 'none'}
+          triedPreview={tried}
+        />
       )}
     </VariantSidebar>
   );
 }
 
-function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
+function Enrollment({
+  referral,
+  triedPreview,
+}: {
+  referral: 'needed' | 'none';
+  triedPreview: string;
+}) {
   const requested = useSearchParams().get('step') ?? '';
   const current = JUMP_ORDER.includes(requested) ? requested : JUMP_ORDER[0];
   const [givenAnswers, setAnswers] = useState<Answers>({});
@@ -1540,17 +1565,13 @@ function Enrollment({ referral }: { referral: 'needed' | 'none' }) {
     case 'triedInfo': {
       const tried = (answers.tried as string[] | undefined) ?? [];
       const key =
-        ['inperson', 'meds', 'inject', 'chiro'].find((id) =>
-          tried.includes(id),
-        ) ?? 'nothing';
+        triedPreview !== 'answers'
+          ? triedPreview
+          : (['inperson', 'meds', 'inject', 'chiro'].find((id) =>
+              tried.includes(id),
+            ) ?? 'nothing');
       const [head, body] = TRIED_INFO[key];
-      hero = (
-        <img
-          alt="A woman doing a knee raise in her living room while the app counts her reps"
-          src={assetSrc(kneeRaiseHomePhoto)}
-          className="bg-background-neutral-faded aspect-video w-full rounded-3xl object-cover lg:aspect-4/3"
-        />
-      );
+      hero = <TriedHero key={key} kind={key} />;
       title = head;
       description = body;
       break;
