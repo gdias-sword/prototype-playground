@@ -26,6 +26,7 @@ import { IconBriefcase } from '@/design/icons/briefcase';
 import { IconCellPhone } from '@/design/icons/cell-phone';
 import { IconChair } from '@/design/icons/chair';
 import { IconClock } from './icons/clock';
+import { IconConsultation } from '@/design/icons/consultation';
 import { IconCouch } from '@/design/icons/couch';
 import { IconDistance } from '@/design/icons/distance';
 import { IconDumbbell } from '@/design/icons/dumbbell';
@@ -45,6 +46,7 @@ import { IconMoon } from '@/design/icons/moon';
 import { IconMultipleUsers } from '@/design/icons/multiple-users';
 import { IconPainExtreme } from '@/design/icons/pain-extreme';
 import { IconPainLow } from '@/design/icons/pain-low';
+import { IconPainModerate } from '@/design/icons/pain-moderate';
 import { IconPainNone } from '@/design/icons/pain-none';
 import { IconPainReduction } from '@/design/icons/pain-reduction';
 import { IconPlaneTakeOff } from '@/design/icons/plane-take-off';
@@ -143,7 +145,7 @@ export const REASONS: Record<
   chronic: {
     label: 'Overcome pain or stiffness',
     short: 'Overcome pain or stiffness',
-    icon: IconMobility,
+    icon: IconPainModerate,
     infoIcon: IconPainReduction,
     head: 'Let’s ease that pain, one session at a time',
     body: 'Your physical therapist builds a program around your pain and adjusts it as you start to feel better.',
@@ -159,7 +161,7 @@ export const REASONS: Record<
   injury: {
     label: 'Recover from an injury',
     short: 'Recover from an injury',
-    icon: IconShieldCross,
+    icon: IconConsultation,
     infoIcon: IconStrengthAlt,
     head: 'Let’s get you back to full strength',
     body: 'Your program rebuilds strength and confidence in the injured area, at a pace that’s safe for you.',
