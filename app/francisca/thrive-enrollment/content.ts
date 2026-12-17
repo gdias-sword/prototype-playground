@@ -25,6 +25,7 @@ import { IconBox } from '@/design/icons/box';
 import { IconBriefcase } from '@/design/icons/briefcase';
 import { IconCellPhone } from '@/design/icons/cell-phone';
 import { IconChair } from '@/design/icons/chair';
+import { IconChartUp } from '@/design/icons/chart-up';
 import { IconClock } from './icons/clock';
 import { IconConsultation } from '@/design/icons/consultation';
 import { IconCouch } from '@/design/icons/couch';
@@ -48,7 +49,6 @@ import { IconPainExtreme } from '@/design/icons/pain-extreme';
 import { IconPainLow } from '@/design/icons/pain-low';
 import { IconPainModerate } from '@/design/icons/pain-moderate';
 import { IconPainNone } from '@/design/icons/pain-none';
-import { IconPainReduction } from '@/design/icons/pain-reduction';
 import { IconPlaneTakeOff } from '@/design/icons/plane-take-off';
 import { IconPrescriptionCheck } from './icons/prescription-check';
 import { IconShakeHandsHeart } from '@/design/icons/shake-hands-heart';
@@ -146,7 +146,7 @@ export const REASONS: Record<
     label: 'Overcome pain or stiffness',
     short: 'Overcome pain or stiffness',
     icon: IconPainModerate,
-    infoIcon: IconPainReduction,
+    infoIcon: IconChartUp,
     head: 'Let’s ease that pain, one session at a time',
     body: 'Your physical therapist builds a program around your pain and adjusts it as you start to feel better.',
   },
