@@ -832,7 +832,7 @@ function Enrollment({
     const state = sliders[id];
     footer = <Footer missing={state !== 'set' && 'Answer to continue'} onContinue={() => next()} />;
     return (
-      <Card>
+      <Card className="py-8">
         <RangeQuestion
           scale={scale}
           label={label}

@@ -200,18 +200,56 @@ interface RangeQuestionProps extends ScaleProps {
   prompt?: ReactNode;
 }
 
+function EndLabels({ scale }: { scale: RangeScale }) {
+  const [low, high] = endLabelsOf(scale);
+  return (
+    <div className="text-body-small-strong text-foreground-neutral-faded flex justify-between gap-4 px-4">
+      <span>{low}</span>
+      <span className="text-right">{high}</span>
+    </div>
+  );
+}
+
+/**
+ * Two layouts. With a prompt, the score sits on the right, level with the
+ * sentence. Without one, the page title asks, so a large score is centred
+ * above the bar.
+ */
 export function RangeQuestion({ prompt, ...props }: RangeQuestionProps) {
   const { scale, value } = props;
+  if (!prompt) {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="flex min-h-[88px] flex-col items-center justify-center gap-1">
+          <span
+            className={cn(
+              'text-display-large-strong tabular-nums',
+              value === null ? 'text-foreground-neutral-faded' : 'text-foreground-brand-default',
+            )}
+          >
+            {value === null ? '–' : formatValue(scale, value)}
+          </span>
+          <span
+            className={
+              value === null
+                ? 'text-body-medium-default text-foreground-neutral-faded'
+                : 'text-body-large-strong'
+            }
+          >
+            {value === null ? EMPTY_HINT : verdictOf(scale, value)}
+          </span>
+        </div>
+        <div className="flex flex-col">
+          <Scale {...props} />
+          <EndLabels scale={scale} />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
-        {prompt ? (
-          <p className="text-body-large-default">{prompt}</p>
-        ) : (
-          <span className="text-body-medium-default text-foreground-neutral-faded self-center">
-            {value === null && EMPTY_HINT}
-          </span>
-        )}
+        <p className="text-body-large-default">{prompt}</p>
         <div className="flex w-24 shrink-0 flex-col items-center">
           <span
             className={cn(
@@ -228,10 +266,7 @@ export function RangeQuestion({ prompt, ...props }: RangeQuestionProps) {
       </div>
       <div className="flex flex-col">
         <Scale {...props} />
-        <div className="text-body-small-strong text-foreground-neutral-faded flex justify-between gap-4 px-4">
-          <span>{endLabelsOf(scale)[0]}</span>
-          <span className="text-right">{endLabelsOf(scale)[1]}</span>
-        </div>
+        <EndLabels scale={scale} />
       </div>
     </div>
   );
