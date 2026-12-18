@@ -907,7 +907,7 @@ export const RANGE_SCALES = {
       { upTo: 0, label: 'Not at all' },
       { upTo: 3, label: 'A little' },
       { upTo: 6, label: 'Quite a bit' },
-      { upTo: 10, label: 'Severely' },
+      { upTo: 10, label: 'Very much' },
     ],
   },
   pain: {

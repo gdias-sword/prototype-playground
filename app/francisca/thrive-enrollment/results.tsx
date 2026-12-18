@@ -7,6 +7,7 @@
 // bento    — Today | Goal split card, the left side as a grid of tiles.
 // story    — Stacked full-width cards, today first, then the goal.
 
+import { RANGE_SCALES, verdictOf } from './content';
 import { BODY_SPOTS, GOAL_SCENES } from './parts';
 import meshGradient from '@/design/assets/gradients/thrive-mesh-gradient.webp';
 import { assetSrc, EASE } from '@/design/blueprints/enrollment/shell';
@@ -64,16 +65,10 @@ const STAGE_OF: Record<string, string> = {
 };
 
 function painWord(n: number) {
-  return n === 0 ? 'No pain' : n <= 3 ? 'Mild' : n <= 6 ? 'Moderate' : 'Severe';
+  return verdictOf(RANGE_SCALES.pain, n);
 }
 function botherWord(n: number) {
-  return n === 0
-    ? 'Not at all'
-    : n <= 3
-      ? 'A little'
-      : n <= 6
-        ? 'Quite a bit'
-        : 'Severely';
+  return verdictOf(RANGE_SCALES.bother, n);
 }
 
 /** The headline metric: pain, or how much it holds them back when there's no pain. */
