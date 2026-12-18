@@ -1,15 +1,19 @@
 'use client';
 
 import { cn } from '@/design/utils';
-import { motion } from 'motion/react';
-import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { animate, motion, useMotionValue, useTransform, type MotionStyle, type MotionValue } from 'motion/react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { endLabelsOf, verdictOf, type RangeScale } from './content';
 
 /** Past this many pixels sideways, a press is a drag rather than a tap. */
 export const DRAG_THRESHOLD = 4;
-/** How the thumb travels to a tapped or keyed value. While dragging it follows the finger with no easing. */
-export const THUMB_SPRING = { type: 'spring', duration: 0.3, bounce: 0 } as const;
+/** How the thumb travels to a new step, whether tapped, keyed or dragged to. */
+export const THUMB_SPRING = { type: 'spring', duration: 0.2, bounce: 0 } as const;
 export const EMPTY_HINT = 'Tap or slide to answer';
+
+function clamp(value: number, lowest: number, highest: number) {
+  return Math.min(Math.max(value, lowest), highest);
+}
 
 export function formatValue(scale: RangeScale, value: number) {
   return `${value}${scale.unit}`;
@@ -39,6 +43,48 @@ export function Thumb({ isAnswered, isDragging = false, isFocused = false }: Thu
   );
 }
 
+interface TrackProps extends ThumbProps {
+  steps: number;
+  /** How far along the bar the thumb and fill are, as a CSS percentage. */
+  progress: MotionValue<string> | string;
+  ref?: Ref<HTMLDivElement>;
+}
+
+/**
+ * The bar and its thumb, both placed by one --progress variable. The brand
+ * fill is a second copy of the segments clipped to it, so it sweeps across
+ * the gaps left to right as the thumb moves.
+ */
+export function Track({ steps, progress, isAnswered, isDragging, isFocused, ref }: TrackProps) {
+  const segments = (color: string) => (
+    <div className="flex gap-0.5">
+      {Array.from({ length: steps }, (_, index) => (
+        <div key={index} className={cn('h-2 flex-1', color)} />
+      ))}
+    </div>
+  );
+  return (
+    <motion.div ref={ref} className="relative w-full" style={{ '--progress': progress } as MotionStyle}>
+      <div className="relative overflow-hidden rounded-full">
+        {segments('bg-border-neutral-default')}
+        <div
+          className={cn(
+            'absolute inset-0 transition-opacity duration-150 [clip-path:inset(0_calc(100%-var(--progress))_0_0)]',
+            !isAnswered && 'opacity-0',
+          )}
+        >
+          {segments('bg-background-brand-default')}
+        </div>
+      </div>
+      <div className="pointer-events-none absolute inset-0 translate-x-(--progress)">
+        <div className="absolute top-1/2 left-0 -translate-x-1/2 -translate-y-1/2">
+          <Thumb isAnswered={isAnswered} isDragging={isDragging} isFocused={isFocused} />
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
 interface ScaleProps {
   scale: RangeScale;
   label: string;
@@ -61,11 +107,18 @@ function Scale({ scale, label, value, onChange }: ScaleProps) {
   const steps = Math.round((max - min) / step);
   const middle = min + Math.round(steps / 2) * step;
   const fraction = ((value ?? middle) - min) / (max - min);
+  // Springs to each chosen step, the same way for a drag, a tap or a key.
+  const position = useMotionValue(fraction);
+  const progress = useTransform(position, (latest) => `${latest * 100}%`);
+
+  useEffect(() => {
+    const animation = animate(position, fraction, THUMB_SPRING);
+    return () => animation.stop();
+  }, [position, fraction]);
 
   function valueAt(clientX: number) {
     const rect = track.current!.getBoundingClientRect();
-    const ratio = Math.min(Math.max((clientX - rect.left) / rect.width, 0), 1);
-    return min + Math.round(ratio * steps) * step;
+    return min + Math.round(clamp((clientX - rect.left) / rect.width, 0, 1) * steps) * step;
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
@@ -98,23 +151,22 @@ function Scale({ scale, label, value, onChange }: ScaleProps) {
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const direction = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
-    const next =
-      event.key === 'Home'
-        ? min
-        : event.key === 'End'
-          ? max
-          : direction === undefined
-            ? undefined
-            : Math.min(Math.max((value ?? middle) + direction * step, min), max);
+    const current = value ?? middle;
+    const next = {
+      Home: min,
+      End: max,
+      ArrowRight: current + step,
+      ArrowUp: current + step,
+      ArrowLeft: current - step,
+      ArrowDown: current - step,
+    }[event.key];
     if (next === undefined) return;
     event.preventDefault();
-    onChange(next, true);
+    onChange(clamp(next, min, max), true);
   }
 
   return (
     <div
-      ref={track}
       role="slider"
       tabIndex={0}
       aria-label={label}
@@ -129,31 +181,16 @@ function Scale({ scale, label, value, onChange }: ScaleProps) {
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
       onKeyDown={handleKeyDown}
-      className="group relative flex h-12 cursor-pointer touch-pan-y items-center outline-none select-none"
+      className="group flex h-12 cursor-pointer touch-pan-y items-center px-4 outline-none select-none"
     >
-      <div className="flex w-full gap-0.5">
-        {Array.from({ length: steps }, (_, index) => (
-          <div
-            key={index}
-            className={cn(
-              'h-2 flex-1 transition-colors duration-150 first:rounded-l-full last:rounded-r-full',
-              value !== null && index < fraction * steps
-                ? 'bg-background-brand-default'
-                : 'bg-border-neutral-default',
-            )}
-          />
-        ))}
-      </div>
-      <motion.div
-        className="pointer-events-none absolute inset-0"
-        initial={false}
-        animate={{ x: `${fraction * 100}%` }}
-        transition={isDragging ? { duration: 0 } : THUMB_SPRING}
-      >
-        <div className="absolute top-1/2 left-0 -translate-x-1/2 -translate-y-1/2">
-          <Thumb isAnswered={value !== null} isDragging={isDragging} />
-        </div>
-      </motion.div>
+      {/* 16px either side is half the thumb, so the centred thumb stays inside at 0 and 10. */}
+      <Track
+        ref={track}
+        steps={steps}
+        progress={progress}
+        isAnswered={value !== null}
+        isDragging={isDragging}
+      />
     </div>
   );
 }
