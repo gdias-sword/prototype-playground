@@ -57,6 +57,7 @@ import { IconTherapist } from '@/design/icons/therapist';
 import { IconVideoCall } from '@/design/icons/video-call';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useSearchParams } from 'next/navigation';
+import { RangeQuestion } from './range';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import {
   ALSO,
@@ -67,6 +68,9 @@ import {
   MINDSET_REPLY,
   MINDSET_TONES,
   QUESTION_OPTIONS,
+  RANGE_SCALES,
+  type RangeScale,
+  verdictOf,
   REASONS,
   SECTION_NAMES,
   SIDED_AREAS,
@@ -98,7 +102,6 @@ import {
   Hero,
   IconBadge,
   Insight,
-  Scale,
   SectionProgress,
   AnalyzingScreen,
   ClinicianNote,
@@ -812,79 +815,31 @@ function Enrollment({
     );
   }
 
-  // A slider card: empty until touched; the verdict shows once they let go.
+  // A slider card for a question the page title already asks.
   function sliderCard({
     id,
     value,
-    format = (n: number) => String(n),
-    verdict,
-    min,
-    max,
-    step,
+    scale,
     label,
-    lowLabel,
-    highLabel,
     onChange,
   }: {
     id: string;
     value: number;
-    format?: (n: number) => string;
-    verdict: (n: number) => string;
-    min: number;
-    max: number;
-    step?: number;
+    scale: RangeScale;
     label: string;
-    lowLabel: string;
-    highLabel: string;
     onChange: (n: number) => void;
   }) {
     const state = sliders[id];
-    footer = <Footer missing={state !== 'set' && 'Move the slider to continue'} onContinue={() => next()} />;
+    footer = <Footer missing={state !== 'set' && 'Answer to continue'} onContinue={() => next()} />;
     return (
-      <Card className="gap-6 py-8">
-        <div className="flex min-h-[88px] flex-col items-center justify-center gap-1">
-          {state ? (
-            <span className="text-display-large-strong text-foreground-brand-default">
-              {format(value)}
-            </span>
-          ) : (
-            <span className="text-display-large-strong text-foreground-neutral-faded">
-              –
-            </span>
-          )}
-          <span
-            className={cn(
-              'transition-opacity',
-              state === 'set'
-                ? 'text-body-large-strong'
-                : !state
-                  ? 'text-body-medium-default text-foreground-neutral-faded'
-                  : 'opacity-0',
-            )}
-          >
-            {state === 'set'
-              ? verdict(value)
-              : !state
-                ? 'Slide or tap to choose'
-                : '\u00a0'}
-          </span>
-        </div>
-        <Scale
-          value={value}
-          min={min}
-          max={max}
-          step={step}
+      <Card>
+        <RangeQuestion
+          scale={scale}
           label={label}
-          lowLabel={lowLabel}
-          highLabel={highLabel}
-          isEmpty={!state}
-          onChange={(n) => {
+          value={state ? value : null}
+          onChange={(n, isDone) => {
             onChange(n);
-            setSliders((all) => ({ ...all, [id]: 'moving' }));
-          }}
-          onRelease={(n) => {
-            onChange(n);
-            setSliders((all) => ({ ...all, [id]: 'set' }));
+            setSliders((all) => ({ ...all, [id]: isDone ? 'set' : 'moving' }));
           }}
         />
       </Card>
@@ -894,14 +849,7 @@ function Enrollment({
   const whenOptions = reason === 'surgery' ? WHEN_SURGERY : WHEN_PAIN;
 
   // Shared by the results and plan screens.
-  const painWord =
-    pain === 0
-      ? 'No pain'
-      : pain <= 3
-        ? 'Mild'
-        : pain <= 6
-          ? 'Moderate'
-          : 'Severe';
+  const painWord = verdictOf(RANGE_SCALES.pain, pain);
   const struggleIds = (answers.struggles as string[] | undefined) ?? [];
   const struggleLabels = (STRUGGLES[areaItem.id] ?? [])
     .filter((item) => struggleIds.includes(item.id))
@@ -913,14 +861,6 @@ function Enrollment({
     const pickedIds = (answers.struggles as string[] | undefined) ?? [];
     const items = list.filter((option) => pickedIds.includes(option.id));
     const shown = items.length ? items : list.slice(0, 1);
-    const verdict = (n: number) =>
-      n === 0
-        ? 'Not at all'
-        : n <= 3
-          ? 'A little'
-          : n <= 6
-            ? 'Quite a bit'
-            : 'Severely';
     {
       title =
         shown.length === 1
@@ -929,7 +869,7 @@ function Enrollment({
       const allSet = shown.every(
         (item) => sliders[`bother:${item.id}`] === 'set',
       );
-      footer = <Footer missing={!allSet && 'Move every slider to continue'} onContinue={() => next()} />;
+      footer = <Footer missing={!allSet && 'Answer each one to continue'} onContinue={() => next()} />;
       const setValue = (id: string, n: number, state: 'moving' | 'set') => {
         setBother((all) => ({ ...all, [id]: n }));
         setSliders((all) => ({ ...all, [id]: state }));
@@ -943,40 +883,18 @@ function Enrollment({
             // The full sentence, with the activity in bold.
             const words = (item.description ?? item.label).split(' ');
             return (
-              <Card key={id} className="gap-5 p-5">
-                {/* The score sits on the right, level with the sentence. Its
-                    column keeps one width, so the sentence never reflows. */}
-                <div className="flex items-start justify-between gap-3">
-                  <p className="text-body-large-default">
-                    <strong className="font-semibold">{words[0]}</strong>{' '}
-                    {words.slice(1).join(' ')}
-                  </p>
-                  <div className="flex w-20 shrink-0 flex-col items-center">
-                    <span
-                      className={cn(
-                        'text-title-large-strong',
-                        state
-                          ? 'text-foreground-brand-default'
-                          : 'text-foreground-neutral-faded',
-                      )}
-                    >
-                      {state ? value : '–'}
-                    </span>
-                    <span className="text-body-small-strong text-foreground-neutral-faded whitespace-nowrap">
-                      {state === 'set' ? verdict(value) : ' '}
-                    </span>
-                  </div>
-                </div>
-                <Scale
-                  value={value}
-                  min={0}
-                  max={10}
+              <Card key={id}>
+                <RangeQuestion
+                  prompt={
+                    <>
+                      <strong className="font-semibold">{words[0]}</strong>{' '}
+                      {words.slice(1).join(' ')}
+                    </>
+                  }
+                  scale={RANGE_SCALES.bother}
                   label={`How bothersome ${item.label.toLowerCase()} is, from 0 to 10`}
-                  lowLabel="0 · Not at all"
-                  highLabel="10 · Completely"
-                  isEmpty={!state}
-                  onChange={(n) => setValue(id, n, 'moving')}
-                  onRelease={(n) => setValue(id, n, 'set')}
+                  value={state ? value : null}
+                  onChange={(n, isDone) => setValue(id, n, isDone ? 'set' : 'moving')}
                 />
               </Card>
             );
@@ -1456,19 +1374,8 @@ function Enrollment({
           {sliderCard({
             id: 'pain',
             value: pain,
-            verdict: (n) =>
-              n === 0
-                ? 'No pain'
-                : n <= 3
-                  ? 'Mild'
-                  : n <= 6
-                    ? 'Moderate'
-                    : 'Severe',
-            min: 0,
-            max: 10,
+            scale: RANGE_SCALES.pain,
             label: 'Pain from 0 to 10',
-            lowLabel: '0 · No pain',
-            highLabel: '10 · Worst imaginable',
             onChange: setPain,
           })}
           {sliders.pain === 'set' && pain >= 7 && (
@@ -1493,15 +1400,8 @@ function Enrollment({
           {sliderCard({
             id: 'surgeryChance',
             value: surgeryChance,
-            format: (n) => `${n}%`,
-            verdict: (n) =>
-              n < 30 ? 'Unlikely' : n < 70 ? 'Possible' : 'Likely',
-            min: 0,
-            max: 100,
-            step: 10,
+            scale: RANGE_SCALES.surgeryChance,
             label: 'Chance of needing surgery, from 0 to 100 percent',
-            lowLabel: '0% · No chance',
-            highLabel: '100% · Certain',
             onChange: setSurgeryChance,
           })}
         </div>

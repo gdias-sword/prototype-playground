@@ -887,3 +887,58 @@ export const SURGERIES: Record<string, Option[]> = {
     ['ligament', 'Ankle ligament repair'],
   ]),
 };
+
+export interface RangeScale {
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+  /** Each band covers values up to and including upTo. The first and last label the ends of the scale. */
+  bands: { upTo: number; label: string }[];
+}
+
+export const RANGE_SCALES = {
+  bother: {
+    min: 0,
+    max: 10,
+    step: 1,
+    unit: '',
+    bands: [
+      { upTo: 0, label: 'Not at all' },
+      { upTo: 3, label: 'A little' },
+      { upTo: 6, label: 'Quite a bit' },
+      { upTo: 10, label: 'Severely' },
+    ],
+  },
+  pain: {
+    min: 0,
+    max: 10,
+    step: 1,
+    unit: '',
+    bands: [
+      { upTo: 0, label: 'No pain' },
+      { upTo: 3, label: 'Mild' },
+      { upTo: 6, label: 'Moderate' },
+      { upTo: 10, label: 'Severe' },
+    ],
+  },
+  surgeryChance: {
+    min: 0,
+    max: 100,
+    step: 10,
+    unit: '%',
+    bands: [
+      { upTo: 20, label: 'Unlikely' },
+      { upTo: 60, label: 'Possible' },
+      { upTo: 100, label: 'Likely' },
+    ],
+  },
+} satisfies Record<string, RangeScale>;
+
+export function endLabelsOf(scale: RangeScale) {
+  return [scale.bands[0].label, scale.bands.at(-1)!.label] as const;
+}
+
+export function verdictOf(scale: RangeScale, value: number) {
+  return scale.bands.find((band) => value <= band.upTo)!.label;
+}

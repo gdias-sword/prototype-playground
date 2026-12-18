@@ -232,63 +232,6 @@ export function Chip({
 
 // Starts empty: no thumb and no value until the person touches it.
 // onRelease fires when they let go, so feedback can wait until then.
-export function Scale({
-  value,
-  min,
-  max,
-  step = 1,
-  label,
-  lowLabel,
-  highLabel,
-  isEmpty = false,
-  onChange,
-  onRelease,
-}: {
-  value: number;
-  min: number;
-  max: number;
-  step?: number;
-  label: string;
-  lowLabel: string;
-  highLabel: string;
-  isEmpty?: boolean;
-  onChange: (value: number) => void;
-  onRelease: (value: number) => void;
-}) {
-  // Empty: a grey dot waits in the middle; tapping it answers with that value.
-  const middle = min + Math.round((max - min) / 2 / step) * step;
-  const fill = isEmpty ? 0 : ((value - min) / (max - min)) * 100;
-  return (
-    <div className="flex flex-col gap-2">
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={isEmpty ? middle : value}
-        aria-label={label}
-        onChange={(event) => onChange(Number(event.target.value))}
-        onPointerUp={(event) => onRelease(Number(event.currentTarget.value))}
-        onKeyUp={(event) => onRelease(Number(event.currentTarget.value))}
-        style={{
-          background: `linear-gradient(to right, var(--color-background-brand-default) ${fill}%, var(--color-border-neutral-default) ${fill}%)`,
-        }}
-        className={cn(
-          'my-3 h-2 w-full cursor-pointer appearance-none rounded-full',
-          '[&::-webkit-slider-thumb]:bg-background-neutral-default [&::-webkit-slider-thumb]:border-background-brand-default [&::-webkit-slider-thumb]:size-7 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:shadow-md',
-          '[&::-moz-range-thumb]:bg-background-neutral-default [&::-moz-range-thumb]:border-background-brand-default [&::-moz-range-thumb]:size-7 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2',
-          isEmpty &&
-            '[&::-moz-range-thumb]:border-border-neutral-strong [&::-webkit-slider-thumb]:border-border-neutral-strong [&::-webkit-slider-thumb]:shadow-none',
-        )}
-      />
-      <div className="text-body-small-default text-foreground-neutral-faded flex justify-between">
-        <span>{lowLabel}</span>
-        <span>{highLabel}</span>
-      </div>
-    </div>
-  );
-}
-
 export function Consent({
   isChecked,
   onToggle,
