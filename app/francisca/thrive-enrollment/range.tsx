@@ -183,7 +183,7 @@ function Scale({ scale, label, value, onChange }: ScaleProps) {
       onKeyDown={handleKeyDown}
       className="group flex h-12 cursor-pointer touch-pan-y items-center px-4 outline-none select-none"
     >
-      {/* 16px either side is half the thumb, so the centred thumb stays inside at 0 and 10. */}
+      {/* 16px either side is half the thumb, so the centred thumb stays inside at 0 and 10. The end labels share it. */}
       <Track
         ref={track}
         steps={steps}
@@ -228,7 +228,7 @@ export function RangeQuestion({ prompt, ...props }: RangeQuestionProps) {
       </div>
       <div className="flex flex-col">
         <Scale {...props} />
-        <div className="text-body-small-strong text-foreground-neutral-faded flex justify-between gap-4">
+        <div className="text-body-small-strong text-foreground-neutral-faded flex justify-between gap-4 px-4">
           <span>{endLabelsOf(scale)[0]}</span>
           <span className="text-right">{endLabelsOf(scale)[1]}</span>
         </div>
