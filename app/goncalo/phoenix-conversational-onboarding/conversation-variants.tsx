@@ -77,13 +77,10 @@ function StackFrame({
     <div
       ref={frameRef}
       className={cn(
-        'relative shrink-0 overflow-visible',
+        'relative shrink-0 overflow-visible [clip-path:inset(-8px_0_0)]',
         fadeTop && 'phoenix-stack-window',
       )}
-      style={{
-        ...frameStyle,
-        clipPath: 'inset(-8px 0 0)',
-      }}
+      style={frameStyle}
     >
       <div
         className="flex flex-col justify-end overflow-visible"

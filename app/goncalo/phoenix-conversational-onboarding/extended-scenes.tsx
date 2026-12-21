@@ -373,7 +373,7 @@ export function CameraBlockedPanel({
         {CAMERA_SETTINGS_STEPS.map((title, index) => (
           <div
             key={title}
-            className="flex items-center gap-4 border-black/[0.06] px-4 py-3.5 [&+&]:border-t"
+            className="border-border-neutral-subtle flex items-center gap-4 px-4 py-3.5 [&+&]:border-t"
           >
             <span className="text-foreground-neutral-default bg-background-neutral-subtle text-body-large-strong flex size-7 shrink-0 items-center justify-center rounded-full">
               {index + 1}
@@ -771,7 +771,7 @@ export function SchedulePanel({
                   className={cn(
                     'text-title-small-strong flex size-12 items-center justify-center rounded-full',
                     isSelected &&
-                      'bg-background-brand-default border-background-brand-default text-foreground-neutral-inverse border shadow-[0_10px_40px_rgba(90,80,180,0.14)]',
+                      'bg-background-brand-default border-background-brand-default text-foreground-neutral-inverse shadow-large border',
                     !isSelected &&
                       item.available &&
                       glassSurfaceClasses({

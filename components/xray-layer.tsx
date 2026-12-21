@@ -139,40 +139,34 @@ export function XrayLayer({ isArmed }: XrayLayerProps) {
       {measurement.boxes.map((box) => (
         <div
           key={`box-${box.left}-${box.top}-${box.width}-${box.height}`}
-          className="absolute outline outline-1"
+          className="bg-background-brand-default/12 outline-border-brand-default absolute outline outline-1"
           style={{
             left: box.left,
             top: box.top,
             width: box.width,
             height: box.height,
-            outlineColor: 'var(--color-blue-500)',
-            background:
-              'color-mix(in oklch, var(--color-blue-500) 12%, transparent)',
           }}
         />
       ))}
       {measurement.gaps.map((gap) => (
         <div
           key={`gap-${gap.left}-${gap.top}-${gap.width}-${gap.height}`}
-          className="absolute"
+          className="absolute bg-[repeating-linear-gradient(135deg,color-mix(in_oklab,var(--color-background-brand-default)_50%,transparent)_0_2px,transparent_2px_6px)]"
           style={{
             left: gap.left,
             top: gap.top,
             width: gap.width,
             height: gap.height,
-            backgroundImage:
-              'repeating-linear-gradient(135deg, color-mix(in oklch, var(--color-blue-500) 50%, transparent) 0 2px, transparent 2px 6px)',
           }}
         />
       ))}
       <div
-        className="absolute border border-dashed"
+        className="border-border-brand-default absolute border border-dashed"
         style={{
           left: measurement.marquee.left,
           top: measurement.marquee.top,
           width: measurement.marquee.width,
           height: measurement.marquee.height,
-          borderColor: 'var(--color-blue-500)',
         }}
       />
       {visibleLabels(measurement).map((label) => (
@@ -248,12 +242,11 @@ function MeasurementLabel({
 }) {
   return (
     <span
-      className="text-body-small-strong text-foreground-neutral-inverse absolute rounded px-1"
+      className="text-body-small-strong text-foreground-neutral-inverse bg-background-brand-default absolute rounded px-1"
       style={{
         left,
         top: Math.max(4, top),
         transform: centered ? 'translate(-50%, -50%)' : undefined,
-        background: 'var(--color-blue-500)',
       }}
     >
       {text}

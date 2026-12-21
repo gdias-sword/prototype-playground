@@ -152,13 +152,9 @@ function StepCard({ step, index }: { step: Step; index: number }) {
   return (
     <div
       className={cn(
-        'border-border-overlay-default absolute inset-0 flex items-center gap-[4.167cqw] overflow-hidden rounded-[inherit] border',
+        'border-border-overlay-default absolute inset-0 flex items-center gap-[4.167cqw] overflow-hidden rounded-[inherit] border bg-[linear-gradient(138.409deg,color-mix(in_oklab,var(--color-background-neutral-default)_80%,transparent)_27.739%,color-mix(in_oklab,var(--color-background-neutral-default)_64%,transparent)_72.261%)]',
         step.padClassName,
       )}
-      style={{
-        backgroundImage:
-          'linear-gradient(138.409deg, rgba(255,255,255,0.8) 27.739%, rgba(255,255,255,0.64) 72.261%)',
-      }}
     >
       <CardWash />
       <span className="bg-background-neutral-inverse text-foreground-neutral-inverse relative flex size-[6.667cqw] shrink-0 items-center justify-center rounded-full text-[3.3333cqw] leading-[4.5833cqw] font-semibold tracking-[0.0417cqw] tabular-nums">

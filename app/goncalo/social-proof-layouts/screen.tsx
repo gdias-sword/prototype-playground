@@ -85,6 +85,7 @@ function BigNumber({
       role="img"
       aria-label="1,000,000+"
       style={{ opacity: started ? 1 : 0 }}
+      // oxlint-disable-next-line sword/no-arbitrary-values -- the member count is the whole screen
       className="inline-grid justify-items-center font-serif text-[56px] leading-[64px] tracking-[-1.12px] whitespace-nowrap transition-opacity duration-500 ease-out sm:text-[72px] sm:leading-[80px] sm:tracking-[-1.44px] lg:text-[96px] lg:leading-[104px] lg:tracking-[-1.92px]"
     >
       <span

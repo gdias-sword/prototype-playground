@@ -294,16 +294,8 @@ function PatientRow({ patient }: { patient: Patient }) {
     >
       <Cell>
         <div className="flex items-center gap-2">
-          <Avatar
-            className={cn(
-              'size-8',
-              invited &&
-                'text-foreground-brand-default bg-[linear-gradient(to_right,#fff2f3,#eaf2fe)]',
-            )}
-          >
-            <AvatarFallback className="text-body-small-strong">
-              {initials(patient.name)}
-            </AvatarFallback>
+          <Avatar variant={invited ? 'gradient' : 'neutral'}>
+            <AvatarFallback>{initials(patient.name)}</AvatarFallback>
           </Avatar>
           <div className="flex min-w-0 flex-col justify-center">
             <p className="text-body-medium-default truncate">{patient.name}</p>
@@ -388,7 +380,8 @@ function ScorePill({
         'text-body-medium-subtle inline-flex min-w-6 items-center justify-center rounded-full px-2 py-0.5',
         tone === 'positive' &&
           'bg-background-positive-faded text-foreground-positive-default',
-        tone === 'negative' && 'bg-background-negative-faded text-[#c52424]',
+        tone === 'negative' &&
+          'bg-background-negative-faded text-foreground-negative-default',
       )}
     >
       {value}

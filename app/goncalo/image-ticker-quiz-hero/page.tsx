@@ -114,10 +114,7 @@ export default function ImageTickerQuizHero() {
             </div>
 
             {selected ? (
-              <Button
-                variant="solid"
-                className="h-12 self-start rounded-2xl px-8"
-              >
+              <Button size="large" className="self-start">
                 Continue
                 <ArrowRight className="size-5" strokeWidth={1.5} />
               </Button>
@@ -128,11 +125,7 @@ export default function ImageTickerQuizHero() {
                   closeOnClick={false}
                   className="inline-flex cursor-not-allowed self-start"
                 >
-                  <Button
-                    variant="solid"
-                    disabled
-                    className="pointer-events-none h-12 rounded-2xl px-8"
-                  >
+                  <Button size="large" disabled className="pointer-events-none">
                     Continue
                     <ArrowRight className="size-5" strokeWidth={1.5} />
                   </Button>

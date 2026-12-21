@@ -72,12 +72,11 @@ export function CardWash({ strong = false }: { strong?: boolean }) {
     <motion.span
       aria-hidden
       className={cn(
-        'pointer-events-none absolute inset-0',
+        'pointer-events-none absolute inset-0 bg-size-[260%_260%]',
         strong ? 'opacity-40' : 'opacity-[0.16]',
       )}
       style={{
         backgroundImage: FOIL,
-        backgroundSize: '260% 260%',
       }}
       animate={reduceMotion ? undefined : drift}
       transition={{
@@ -121,13 +120,8 @@ export function KitCard({ step, index }: { step: KitStep; index: number }) {
     <div className="relative isolate size-full rounded-[3.333cqw]">
       <motion.span
         aria-hidden
-        className="pointer-events-none absolute -inset-[0.313cqw] -z-10 rounded-[3.646cqw] p-[0.313cqw]"
-        style={{
-          ...ringMask,
-          backgroundImage:
-            'linear-gradient(115deg, #af7bdf, #be95e5, #f2b6e4, #f3e9fb, #cddff8, #af7bdf)',
-          backgroundSize: '280% 280%',
-        }}
+        className="pointer-events-none absolute -inset-[0.313cqw] -z-10 rounded-[3.646cqw] bg-[linear-gradient(115deg,var(--color-background-brand-default),var(--color-foreground-gradient-default-center),var(--color-background-gradient-default-center),var(--color-background-gradient-default-end),var(--color-background-gradient-default-start),var(--color-background-brand-default))] bg-size-[280%_280%] p-[0.313cqw]"
+        style={ringMask}
         animate={reduceMotion ? undefined : drift}
         transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
       />
@@ -161,13 +155,8 @@ export function KitHero({
       <div className="relative isolate aspect-[480/200] w-full rounded-[3.333cqw]">
         <motion.span
           aria-hidden
-          className="pointer-events-none absolute -inset-[0.313cqw] -z-10 rounded-[3.646cqw] p-[0.313cqw]"
-          style={{
-            ...ringMask,
-            backgroundImage:
-              'linear-gradient(115deg, #af7bdf, #be95e5, #f2b6e4, #f3e9fb, #cddff8, #af7bdf)',
-            backgroundSize: '280% 280%',
-          }}
+          className="pointer-events-none absolute -inset-[0.313cqw] -z-10 rounded-[3.646cqw] bg-[linear-gradient(115deg,var(--color-background-brand-default),var(--color-foreground-gradient-default-center),var(--color-background-gradient-default-center),var(--color-background-gradient-default-end),var(--color-background-gradient-default-start),var(--color-background-brand-default))] bg-size-[280%_280%] p-[0.313cqw]"
+          style={ringMask}
           animate={reduceMotion ? undefined : drift}
           transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
         />

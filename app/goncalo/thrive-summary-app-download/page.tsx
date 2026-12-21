@@ -140,7 +140,7 @@ function DownloadBar() {
 function AppRating({ className }: { className?: string }) {
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <span className="bg-background-neutral-default shadow-small flex size-8 items-center justify-center overflow-clip rounded-[4px]">
+      <span className="bg-background-neutral-default shadow-small flex size-8 items-center justify-center overflow-clip rounded-sm">
         <img alt="" src={assetSrc(swordSymbol)} className="h-5.25 w-auto" />
       </span>
       <span className="flex items-center gap-1">

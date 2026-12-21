@@ -68,7 +68,7 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
 
   return (
     <div className="bg-background-neutral-faded flex min-h-dvh items-center justify-center lg:py-10">
-      <div className="bg-background-neutral-default lg:border-background-neutral-inverse relative isolate h-dvh w-full overflow-hidden lg:h-203 lg:w-93.75 lg:rounded-[44px] lg:border-[10px] lg:shadow-2xl">
+      <div className="bg-background-neutral-default lg:border-background-neutral-inverse lg:rounded-device relative isolate h-dvh w-full overflow-hidden lg:h-203 lg:w-93.75 lg:border-[10px] lg:shadow-2xl">
         <DiscoveryContext.Provider
           value={{
             startAssessment: () => {
