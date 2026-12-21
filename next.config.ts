@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     '/**': ['./app/**/assets/**', './design/assets/**'],
   },
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
 };
 
 export default nextConfig;
