@@ -23,7 +23,8 @@ export async function POST(request: NextRequest) {
       ? payload.path
       : '';
   try {
-    return json(await publishPrototype(pathname), 200);
+    await publishPrototype(pathname);
+    return json({}, 200);
   } catch (error) {
     if (error instanceof PublishError) {
       return json({ error: error.message }, 400);

@@ -120,22 +120,7 @@ Compose the final share link from that deployment's origin, not the production a
 
 `<deployment-origin>` is the scheme and host of the successful deployment (`environment_url`).
 
-### 8. Record the version
-
-Skip this step when the share did not create a commit.
-
-Record the commit that was just deployed. The server keeps it only when every file in that commit is inside this prototype folder.
-
-```bash
-curl -sS -X POST "<deployment-origin>/api/versions" \
-  -H "content-type: application/json" \
-  -d '{"path":"/<username>/<slug>","sha":"<full-sha>"}'
-```
-
-- **2xx** → continue.
-- **Anything else** → the share link is still valid. Report that this version was not added to the toolbar, include the response error, and stop. Do not make another commit to record it.
-
-### 9. Hand back the link
+### 8. Hand back the link
 
 Single output for every iteration, regardless of whether it was the first deployment or a re-deployment:
 

@@ -13,9 +13,7 @@ export class PublishError extends Error {}
 const WAIT_MS = 180_000;
 const POLL_MS = 10_000;
 
-export async function publishPrototype(
-  pathname: string,
-): Promise<{ warning?: string }> {
+export async function publishPrototype(pathname: string): Promise<void> {
   const ref = prototypeRef(pathname);
   if (!ref) throw new PublishError('Prototype not found.');
   const username = readPlaygroundUsername();
@@ -47,12 +45,7 @@ export async function publishPrototype(
     }
   }
 
-  const deploymentUrl = await waitForDeployment(sha);
-  return {
-    warning: own.length
-      ? await postVersion(deploymentUrl, pathname)
-      : undefined,
-  };
+  await waitForDeployment(sha);
 }
 
 function readTitle(username: string, slug: string) {
@@ -99,9 +92,7 @@ async function waitForDeployment(sha: string) {
       );
       const status = statuses[0];
       if (status?.state === 'success') {
-        const url = status.environment_url || status.target_url;
-        if (!url) throw new PublishError('The deployment has no URL.');
-        return url;
+        return;
       }
       if (status?.state === 'failure' || status?.state === 'error') {
         throw new PublishError(failureReason(status.description));
@@ -121,32 +112,12 @@ function failureReason(description: string | undefined) {
   return line;
 }
 
-async function postVersion(deploymentUrl: string, pathname: string) {
-  const fallback = 'This version was not added to the toolbar.';
-  try {
-    const response = await fetch(new URL('/api/versions', deploymentUrl), {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ path: pathname }),
-    });
-    if (response.ok) return undefined;
-    const payload = (await response.json().catch(() => null)) as {
-      error?: unknown;
-    } | null;
-    return typeof payload?.error === 'string' ? payload.error : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
 interface Deployment {
   id: number;
 }
 
 interface DeploymentStatus {
   state?: string;
-  environment_url?: string;
-  target_url?: string;
   description?: string;
 }
 

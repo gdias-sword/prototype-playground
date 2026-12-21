@@ -92,6 +92,18 @@ app/goncalo/my-new-prototype/
 
 Then run `npm install` from the repo root. Prototype folders are npm workspaces (`app/*/*`), so those dependencies install with the rest of the project.
 
+## Collaboration and updates
+
+Anyone can edit and publish any prototype. The gallery credits people and dates updates from commits on `main` that touch a single prototype folder, so repo-wide changes don't count.
+
+After each production deployment, the `Record version` GitHub Action saves that iteration for the gallery and the version history panel. Your git author name must match the `name` in your `profile.json` to be credited.
+
+To fill in missing iterations, preview with `node scripts/backfill-versions.mjs`, then save them with:
+
+```bash
+node --env-file=.env.local scripts/backfill-versions.mjs --write
+```
+
 ## Design system
 
 The Sword design system lives in `design/` at the root of the repo:
