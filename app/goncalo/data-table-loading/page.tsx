@@ -129,7 +129,7 @@ export default function DataTableLoading() {
         {pending ? 'Loading patients' : null}
       </div>
 
-      <div className="mx-auto flex w-full max-w-[1152px] flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-288 flex-col gap-6">
         <Input
           size="large"
           icon={<Search strokeWidth={1.5} />}
@@ -156,7 +156,7 @@ export default function DataTableLoading() {
                     className={cn(
                       'text-body-medium-strong text-foreground-neutral-faded relative cursor-pointer px-4 pb-3',
                       'data-active:text-foreground-neutral-default',
-                      'after:absolute after:inset-x-0 after:bottom-[-1px] after:h-0.5 after:bg-transparent',
+                      'after:absolute after:inset-x-0 after:-bottom-0.25 after:h-0.5 after:bg-transparent',
                       'data-active:after:bg-background-brand-default',
                     )}
                   >
@@ -174,17 +174,17 @@ export default function DataTableLoading() {
           <div className="bg-border-neutral-subtle h-px w-full" />
         </div>
 
-        <div className="border-border-neutral-subtle overflow-hidden rounded-2xl border bg-white">
+        <div className="border-border-neutral-subtle bg-background-neutral-default overflow-hidden rounded-2xl border">
           <div className="overflow-x-auto p-4">
             <table
-              className="w-full min-w-[960px] table-fixed border-separate border-spacing-0"
+              className="w-full min-w-240 table-fixed border-separate border-spacing-0"
               aria-busy={pending}
             >
               <colgroup>
-                <col className="w-[240px]" />
+                <col className="w-60" />
                 <col />
                 <col />
-                <col className="w-[120px]" />
+                <col className="w-30" />
                 <col />
                 <col />
                 <col />
@@ -237,7 +237,7 @@ export default function DataTableLoading() {
           </div>
 
           <div className="flex flex-wrap items-center gap-4 px-4 pb-4">
-            <div className="text-body-medium-subtle min-w-[88px]">
+            <div className="text-body-medium-subtle min-w-22">
               {pending ? (
                 <span className="bg-background-neutral-subtle inline-block h-4 w-16 animate-pulse rounded" />
               ) : (
@@ -285,14 +285,20 @@ function PatientRow({ patient }: { patient: Patient }) {
   const invited = patient.status === 'invited';
 
   return (
-    <tr className={invited ? 'bg-background-neutral-faded' : 'bg-white'}>
+    <tr
+      className={
+        invited
+          ? 'bg-background-neutral-faded'
+          : 'bg-background-neutral-default'
+      }
+    >
       <Cell>
         <div className="flex items-center gap-2">
           <Avatar
             className={cn(
               'size-8',
               invited &&
-                'bg-[linear-gradient(to_right,#fff2f3,#eaf2fe)] text-[#4a89e8]',
+                'text-foreground-brand-default bg-[linear-gradient(to_right,#fff2f3,#eaf2fe)]',
             )}
           >
             <AvatarFallback className="text-body-small-strong">
@@ -337,7 +343,7 @@ function PatientRow({ patient }: { patient: Patient }) {
               tone={patient.missionReady >= 50 ? 'positive' : 'negative'}
             />
             {patient.missionDelta != null ? (
-              <span className="text-body-small-strong flex items-center gap-1 text-[#2c6f2c]">
+              <span className="text-body-small-strong text-foreground-positive-default flex items-center gap-1">
                 <ArrowUpRight className="size-3" strokeWidth={2.5} />
                 {patient.missionDelta}%
               </span>
@@ -380,8 +386,9 @@ function ScorePill({
     <span
       className={cn(
         'text-body-medium-subtle inline-flex min-w-6 items-center justify-center rounded-full px-2 py-0.5',
-        tone === 'positive' && 'bg-[#e6f9e6] text-[#2c6f2c]',
-        tone === 'negative' && 'bg-[#fff2f3] text-[#c52424]',
+        tone === 'positive' &&
+          'bg-background-positive-faded text-foreground-positive-default',
+        tone === 'negative' && 'bg-background-negative-faded text-[#c52424]',
       )}
     >
       {value}
@@ -545,7 +552,7 @@ function ProgramSelect({
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner sideOffset={8} align="end">
-          <Select.Popup className="z-50 w-[200px] overflow-hidden rounded-2xl bg-white py-2 shadow-[0_6px_17px_rgba(31,34,44,0.07)]">
+          <Select.Popup className="bg-background-neutral-default shadow-medium z-50 w-50 overflow-hidden rounded-2xl py-2">
             <Select.Item
               value="all"
               className="text-body-medium-subtle data-highlighted:bg-background-neutral-faded flex cursor-pointer items-center px-4 py-3 outline-none"
@@ -593,7 +600,7 @@ function PageSizeSelect({
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner sideOffset={4} align="end">
-          <Select.Popup className="z-50 min-w-16 overflow-hidden rounded-xl bg-white py-1 shadow-[0_6px_17px_rgba(31,34,44,0.07)]">
+          <Select.Popup className="bg-background-neutral-default shadow-medium z-50 min-w-16 overflow-hidden rounded-xl py-1">
             {PAGE_SIZES.map((size) => (
               <Select.Item
                 key={size}

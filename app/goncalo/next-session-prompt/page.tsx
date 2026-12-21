@@ -24,7 +24,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 function DeviceFrame({ children }: { children: ReactNode }) {
   return (
     <div className="bg-background-neutral-faded flex min-h-dvh items-center justify-center lg:py-10">
-      <div className="bg-background-neutral-default lg:border-background-neutral-inverse relative isolate flex h-dvh w-full flex-col overflow-hidden lg:h-[812px] lg:w-[375px] lg:rounded-[44px] lg:border-[10px] lg:shadow-2xl">
+      <div className="bg-background-neutral-default lg:border-background-neutral-inverse relative isolate flex h-dvh w-full flex-col overflow-hidden lg:h-203 lg:w-93.75 lg:rounded-[44px] lg:border-[10px] lg:shadow-2xl">
         {children}
       </div>
     </div>

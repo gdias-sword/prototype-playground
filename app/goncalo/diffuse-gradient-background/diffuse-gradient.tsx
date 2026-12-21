@@ -151,7 +151,7 @@ export function DiffuseGradient({
             onChange={(event) =>
               onThemeChange(event.target.value as GradientTheme)
             }
-            className="h-11 cursor-pointer appearance-none rounded-2xl border border-[#e2e2e2] bg-white/90 py-0 pr-10 pl-4 text-[14px] leading-5 font-semibold text-[#0d0d0d] shadow-[0_8px_24px_rgba(13,13,13,0.08)] backdrop-blur-md transition-[border-color,box-shadow] outline-none focus:border-[#0d0d0d] focus:ring-3 focus:ring-[#0d0d0d]/10"
+            className="border-border-neutral-subtle bg-background-neutral-default/90 text-body-medium-strong text-foreground-neutral-default shadow-medium focus:border-border-neutral-inverse focus:ring-background-neutral-inverse/10 h-11 cursor-pointer appearance-none rounded-2xl border py-0 pr-10 pl-4 backdrop-blur-md transition-[border-color,box-shadow] outline-none focus:ring-3"
           >
             {(Object.keys(gradientThemes) as GradientTheme[]).map((name) => (
               <option key={name} value={name}>
@@ -161,12 +161,12 @@ export function DiffuseGradient({
           </select>
           <ChevronDown
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-[#0d0d0d]"
+            className="text-foreground-neutral-default pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2"
             strokeWidth={1.75}
           />
         </label>
 
-        <div className="flex items-center gap-1 rounded-2xl border border-[#e2e2e2] bg-white/90 p-1 shadow-[0_8px_24px_rgba(13,13,13,0.08)] backdrop-blur-md">
+        <div className="border-border-neutral-subtle bg-background-neutral-default/90 shadow-medium flex items-center gap-1 rounded-2xl border p-1 backdrop-blur-md">
           {(Object.keys(gradientConfigurations) as GradientConfiguration[]).map(
             (name) => {
               const selected = name === configuration;
@@ -177,10 +177,10 @@ export function DiffuseGradient({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setConfiguration(name)}
-                  className={`h-9 cursor-pointer rounded-xl px-4 text-[14px] leading-5 font-semibold transition-colors ${
+                  className={`text-body-medium-strong h-9 cursor-pointer rounded-xl px-4 transition-colors ${
                     selected
-                      ? 'bg-[#0d0d0d] text-white'
-                      : 'text-[#2e2e2e] hover:bg-[#f2f2f2]'
+                      ? 'bg-background-neutral-inverse text-foreground-neutral-inverse'
+                      : 'text-foreground-neutral-strong hover:bg-background-neutral-subtle'
                   }`}
                 >
                   {configurationLabels[name]}

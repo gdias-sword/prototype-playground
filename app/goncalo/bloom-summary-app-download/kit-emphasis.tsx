@@ -45,7 +45,7 @@ function GradientNumber({
   return (
     <span
       className={cn(
-        'flex size-[6.667cqw] shrink-0 items-center justify-center rounded-full text-[3.3333cqw] leading-[4.5833cqw] font-semibold tracking-[0.0417cqw] text-white tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_0.833cqw_2.5cqw_rgba(175,123,223,0.5)]',
+        'text-foreground-neutral-inverse flex size-[6.667cqw] shrink-0 items-center justify-center rounded-full text-[3.3333cqw] leading-[4.5833cqw] font-semibold tracking-[0.0417cqw] tabular-nums shadow-[inset_0_1px_0_color-mix(in_oklab,var(--color-background-neutral-default)_45%,transparent),0_0.833cqw_2.5cqw_color-mix(in_oklab,var(--color-background-brand-default)_50%,transparent)]',
         className,
       )}
       style={{ backgroundImage: SWORD_GRADIENT }}
@@ -131,7 +131,7 @@ export function KitCard({ step, index }: { step: KitStep; index: number }) {
         animate={reduceMotion ? undefined : drift}
         transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
       />
-      <div className="absolute inset-0 flex items-center gap-[4.167cqw] overflow-hidden rounded-[inherit] bg-white pl-[3.333cqw] shadow-[0_4cqw_8cqw_-3cqw_rgba(175,123,223,0.28)]">
+      <div className="bg-background-neutral-default absolute inset-0 flex items-center gap-[4.167cqw] overflow-hidden rounded-[inherit] pl-[3.333cqw] shadow-[0_4cqw_8cqw_-3cqw_color-mix(in_oklab,var(--color-background-brand-default)_28%,transparent)]">
         <CardWash strong />
         <GradientNumber className="relative">{index + 1}</GradientNumber>
         <div className="relative min-w-0 flex-1">
@@ -171,11 +171,11 @@ export function KitHero({
           animate={reduceMotion ? undefined : drift}
           transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
         />
-        <div className="absolute inset-0 overflow-hidden rounded-[inherit] bg-white shadow-[0_4cqw_8cqw_-3cqw_rgba(175,123,223,0.28)]">
+        <div className="bg-background-neutral-default absolute inset-0 overflow-hidden rounded-[inherit] shadow-[0_4cqw_8cqw_-3cqw_color-mix(in_oklab,var(--color-background-brand-default)_28%,transparent)]">
           <CardWash strong />
           <span
             aria-hidden
-            className="pointer-events-none absolute right-[-4cqw] bottom-[8%] h-[5cqw] w-[36cqw] rounded-[50%] bg-[#0d0d0d]/16 blur-[2.5cqw]"
+            className="bg-background-neutral-inverse/16 pointer-events-none absolute right-[-4cqw] bottom-[8%] h-[5cqw] w-[36cqw] rounded-[50%] blur-[2.5cqw]"
           />
           <motion.img
             alt=""
@@ -189,7 +189,7 @@ export function KitHero({
           />
           <div className="relative flex h-full flex-col justify-between p-[5cqw]">
             <GradientNumber>{number}</GradientNumber>
-            <p className="w-[58%] text-[5cqw] leading-[6.667cqw] text-[#0d0d0d]">
+            <p className="text-foreground-neutral-default w-[58%] text-[5cqw] leading-[6.667cqw]">
               {kit.lead}
               <br />
               <span className="font-semibold">{kit.emphasis}</span>

@@ -142,7 +142,7 @@ export function PrimaryAction({
       {autoSubmitMs ? (
         <span
           aria-hidden
-          className="phoenix-cta-autosubmit-fill pointer-events-none absolute inset-0 origin-left bg-white/20"
+          className="phoenix-cta-autosubmit-fill bg-background-neutral-default/20 pointer-events-none absolute inset-0 origin-left"
           style={{ animationDuration: `${autoSubmitMs}ms` }}
         />
       ) : null}
@@ -313,7 +313,7 @@ export function CameraPanel({ onEnable }: { onEnable: () => void }) {
       <OfferPiece
         index={0}
         ready
-        className="relative h-[300px] overflow-hidden rounded-3xl bg-white"
+        className="bg-background-neutral-default relative h-75 overflow-hidden rounded-3xl"
       >
         <video
           ref={videoRef}
@@ -369,13 +369,13 @@ export function CameraBlockedPanel({
 }) {
   return (
     <div className="mt-8 flex min-h-0 flex-1 flex-col">
-      <div className="overflow-hidden rounded-3xl bg-white">
+      <div className="bg-background-neutral-default overflow-hidden rounded-3xl">
         {CAMERA_SETTINGS_STEPS.map((title, index) => (
           <div
             key={title}
             className="flex items-center gap-4 border-black/[0.06] px-4 py-3.5 [&+&]:border-t"
           >
-            <span className="text-foreground-neutral-default flex size-7 shrink-0 items-center justify-center rounded-full bg-[#f2f2f7] text-[15px] font-semibold">
+            <span className="text-foreground-neutral-default bg-background-neutral-subtle text-body-large-strong flex size-7 shrink-0 items-center justify-center rounded-full">
               {index + 1}
             </span>
             <span className="text-body-medium-subtle text-foreground-neutral-default">
@@ -581,12 +581,12 @@ export function OfferPanel({
             src={assetSrc(sessionCard)}
             className="absolute inset-0 size-full object-cover object-[center_30%]"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/50" />
+          <div className="to-background-overlay-default/50 absolute inset-0 bg-gradient-to-b from-transparent via-transparent" />
           <div className="absolute inset-x-3 top-3 flex items-center justify-between">
-            <span className="text-body-medium-subtle rounded-full bg-black/40 px-2 py-1 text-white">
+            <span className="text-body-medium-subtle bg-background-overlay-default/40 text-foreground-neutral-inverse rounded-full px-2 py-1">
               Mobility
             </span>
-            <span className="text-body-medium-subtle flex items-center gap-1 rounded-full bg-black/40 px-2 py-1 text-white">
+            <span className="text-body-medium-subtle bg-background-overlay-default/40 text-foreground-neutral-inverse flex items-center gap-1 rounded-full px-2 py-1">
               <span className="relative size-4 overflow-clip">
                 <img
                   alt=""
@@ -598,14 +598,14 @@ export function OfferPanel({
               8:00
             </span>
           </div>
-          <p className="text-title-medium-strong absolute inset-x-5 bottom-4 font-sans text-white">
+          <p className="text-title-medium-strong text-foreground-neutral-inverse absolute inset-x-5 bottom-4 font-sans">
             {checkupTitle(area)}
           </p>
         </OfferPiece>
         <OfferPiece
           index={1}
           ready={headlineReady}
-          className="flex items-center gap-5 overflow-hidden rounded-b-2xl border border-white bg-white/80 pr-5 pb-1.5 pl-1.5"
+          className="border-border-overlay-default bg-background-neutral-default/80 flex items-center gap-5 overflow-hidden rounded-b-2xl border pr-5 pb-1.5 pl-1.5"
         >
           <span
             aria-hidden
@@ -813,7 +813,7 @@ export function SchedulePanel({
             className={glassSurfaceClasses({
               selected: time === slot,
               className:
-                'text-body-medium-subtle text-foreground-neutral-default h-[62px] cursor-pointer rounded-2xl px-4 text-left',
+                'text-body-medium-subtle text-foreground-neutral-default h-15.5 cursor-pointer rounded-2xl px-4 text-left',
             })}
           >
             {slot}
@@ -849,11 +849,11 @@ function SummaryRow({
   return (
     <div
       className={cn(
-        'border-border-neutral-faded bg-background-neutral-default flex items-center gap-4 rounded-[20px] border p-3',
+        'border-border-neutral-faded bg-background-neutral-default flex items-center gap-4 rounded-3xl border p-3',
         ready ? 'phoenix-summary-row' : 'pointer-events-none opacity-0',
       )}
     >
-      <div className="flex size-[52px] items-center justify-center rounded-xl bg-gradient-to-b from-[#eaf2fe] to-[#c7ddfb]">
+      <div className="from-background-neutral-subtle to-background-brand-faded flex size-13 items-center justify-center rounded-xl bg-gradient-to-b">
         <span className="relative size-5 overflow-clip">
           <img
             alt=""

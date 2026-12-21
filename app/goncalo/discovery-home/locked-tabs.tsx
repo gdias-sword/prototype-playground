@@ -73,7 +73,7 @@ export function LockedTab({ tab }: { tab: Exclude<Tab, 'home'> }) {
             scale: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
             rotate: { duration: 0.6, delay: 0.3, ease: 'easeOut' },
           }}
-          className="bg-background-neutral-default flex size-14 origin-top items-center justify-center rounded-full shadow-[0_8px_24px_rgb(0_0_0/0.08)]"
+          className="bg-background-neutral-default shadow-medium flex size-14 origin-top items-center justify-center rounded-full"
         >
           <Lock className="text-foreground-neutral-subtle size-5" />
         </motion.span>
@@ -93,7 +93,7 @@ export function LockedTab({ tab }: { tab: Exclude<Tab, 'home'> }) {
 
 function Card({ children }: { children: ReactNode }) {
   return (
-    <div className="bg-background-neutral-default rounded-3xl p-4 shadow-[0_2px_12px_rgb(0_0_0/0.05)]">
+    <div className="bg-background-neutral-default shadow-medium rounded-3xl p-4">
       {children}
     </div>
   );
@@ -106,7 +106,7 @@ function ChatPreview() {
         <img
           src={natalie.src}
           alt=""
-          className="size-12 rounded-full bg-[#dfe7f3] object-cover"
+          className="bg-background-neutral-subtle size-12 rounded-full object-cover"
         />
         <div className="flex flex-col">
           <p className="text-body-large-strong">{therapist.fullName}</p>
@@ -121,7 +121,7 @@ function ChatPreview() {
       ].map((text) => (
         <p
           key={text}
-          className="bg-background-neutral-default text-body-large-default w-fit max-w-[85%] rounded-3xl rounded-tl-md px-4 py-3 shadow-[0_2px_12px_rgb(0_0_0/0.05)]"
+          className="bg-background-neutral-default text-body-large-default shadow-medium w-fit max-w-[85%] rounded-3xl rounded-tl-md px-4 py-3"
         >
           {text}
         </p>
@@ -183,7 +183,7 @@ function LibraryPreview() {
             <img
               src={item.image.src}
               alt=""
-              className="aspect-4/3 w-full bg-[#dfe7f3] object-cover"
+              className="bg-background-neutral-subtle aspect-4/3 w-full object-cover"
             />
             <div className="flex flex-col gap-0.5 p-3">
               <p className="text-body-medium-strong line-clamp-2">

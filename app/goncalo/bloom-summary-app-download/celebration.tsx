@@ -10,7 +10,8 @@ export const SWEEP = [0.65, 0, 0.35, 1] as const;
 export const INK = '#0d0d0d';
 export const BLUE = '#af7bdf';
 
-export type Celebration = 'seal' | 'confetti' | 'sparkle' | 'progress' | 'glint';
+export type Celebration =
+  'seal' | 'confetti' | 'sparkle' | 'progress' | 'glint';
 
 export const CELEBRATIONS: { id: Celebration; label: string }[] = [
   { id: 'seal', label: 'Seal' },
@@ -53,7 +54,7 @@ export function CelebrationBloom() {
   return (
     <motion.div
       aria-hidden
-      className="pointer-events-none absolute -top-[170px] -left-[150px] size-[520px] rounded-full lg:-top-[190px] lg:-left-[180px] lg:size-[640px]"
+      className="pointer-events-none absolute -top-42.5 -left-37.5 size-130 rounded-full lg:-top-47.5 lg:-left-45 lg:size-160"
       style={{
         background:
           'radial-gradient(closest-side, rgba(175,123,223,0.22), rgba(223,202,242,0.12) 45%, rgba(243,233,251,0) 72%)',
@@ -111,7 +112,7 @@ export function CelebrationHeadline({
 }) {
   const reduceMotion = useReducedMotion();
   const className =
-    'font-serif text-[30px] leading-9 font-semibold tracking-[-0.4px] text-pretty lg:text-[40px] lg:leading-12';
+    'font-serif text-title-xlarge-strong text-pretty lg:text-display-medium-strong';
 
   if (celebration === 'glint' && !reduceMotion) {
     return (
@@ -137,7 +138,10 @@ export function CelebrationHeadline({
       <span className="relative font-normal">
         {ending}
         {celebration === 'sparkle' && !reduceMotion ? (
-          <Sparkles sparkles={HEADLINE_SPARKLES} className="top-1/2 left-full" />
+          <Sparkles
+            sparkles={HEADLINE_SPARKLES}
+            className="top-1/2 left-full"
+          />
         ) : null}
       </span>
     </h1>
@@ -268,13 +272,18 @@ function ProgressSeal() {
   return (
     <div className="relative flex h-11 shrink-0 items-center">
       <motion.div
-        className="relative overflow-hidden rounded-full bg-[#0d0d0d]/12"
+        className="bg-background-neutral-inverse/12 relative overflow-hidden rounded-full"
         initial={{ width: 112, height: 6 }}
         animate={{ width: [112, 112, 44], height: [6, 6, 44] }}
-        transition={{ duration: 0.6, delay: 0.85, times: [0, 0.01, 1], ease: RISE }}
+        transition={{
+          duration: 0.6,
+          delay: 0.85,
+          times: [0, 0.01, 1],
+          ease: RISE,
+        }}
       >
         <motion.span
-          className="absolute inset-0 origin-left bg-[#0d0d0d]"
+          className="bg-background-neutral-inverse absolute inset-0 origin-left"
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ duration: 0.7, delay: 0.15, ease: SWEEP }}
@@ -342,8 +351,8 @@ function Confetti() {
           key={index}
           className={
             piece.dot
-              ? 'absolute -top-[2.5px] -left-[2.5px] size-[5px] rounded-full'
-              : 'absolute -top-1 -left-[2px] h-2 w-1 rounded-[1px]'
+              ? 'absolute -top-0.75 -left-0.75 size-1.25 rounded-full'
+              : 'absolute -top-1 -left-0.5 h-2 w-1 rounded-xs'
           }
           style={{ backgroundColor: piece.color }}
           initial={{ x: 0, y: 0, opacity: 0, rotate: 0, scaleY: 1 }}
@@ -358,10 +367,28 @@ function Confetti() {
             duration: piece.duration,
             delay: piece.delay,
             times: [0, 0.28, 1],
-            x: { duration: piece.duration, delay: piece.delay, times: [0, 0.28, 1], ease: ['easeOut', 'linear'] },
-            y: { duration: piece.duration, delay: piece.delay, times: [0, 0.28, 1], ease: ['easeOut', 'easeIn'] },
-            opacity: { duration: piece.duration, delay: piece.delay, times: [0, 0.05, 0.7, 1] },
-            scaleY: { duration: piece.duration, delay: piece.delay, ease: 'linear' },
+            x: {
+              duration: piece.duration,
+              delay: piece.delay,
+              times: [0, 0.28, 1],
+              ease: ['easeOut', 'linear'],
+            },
+            y: {
+              duration: piece.duration,
+              delay: piece.delay,
+              times: [0, 0.28, 1],
+              ease: ['easeOut', 'easeIn'],
+            },
+            opacity: {
+              duration: piece.duration,
+              delay: piece.delay,
+              times: [0, 0.05, 0.7, 1],
+            },
+            scaleY: {
+              duration: piece.duration,
+              delay: piece.delay,
+              ease: 'linear',
+            },
           }}
         />
       ))}

@@ -20,7 +20,7 @@ export function EnrollmentScreen({
   topInset?: number;
 }) {
   return (
-    <div className="relative isolate flex min-h-dvh flex-col bg-white text-[#0d0d0d]">
+    <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex min-h-dvh flex-col">
       {topInset > 0 ? (
         <div aria-hidden className="lg:hidden" style={{ height: topInset }} />
       ) : null}
@@ -32,10 +32,10 @@ export function EnrollmentScreen({
             'radial-gradient(42% 36% at 8% 100%, rgba(255, 186, 198, 0.55), transparent 70%), radial-gradient(46% 40% at 92% 88%, rgba(168, 196, 255, 0.62), transparent 68%), radial-gradient(28% 24% at 62% 100%, rgba(214, 196, 255, 0.35), transparent 70%)',
         }}
       />
-      <header className="flex items-center justify-between bg-white px-6 py-3 lg:px-16 lg:py-5">
+      <header className="bg-background-neutral-default flex items-center justify-between px-6 py-3 lg:px-16 lg:py-5">
         <SwordLogo className="h-6 w-auto" />
         <div className="hidden items-center gap-6 lg:flex">
-          <span className="inline-flex items-center gap-2 text-[14px] leading-5 text-black">
+          <span className="text-body-medium-default text-foreground-neutral-default inline-flex items-center gap-2">
             <Globe className="size-6" strokeWidth={1.5} aria-hidden />
             <span className="font-semibold">
               PT <span className="font-normal">(PT)</span>
@@ -43,7 +43,7 @@ export function EnrollmentScreen({
             <ChevronDown className="size-4" strokeWidth={1.5} aria-hidden />
           </span>
           <Accessibility className="size-6" strokeWidth={1.5} aria-hidden />
-          <span className="inline-flex items-center gap-2 text-[14px] leading-5 font-semibold text-[#1f222c]">
+          <span className="text-body-medium-strong text-foreground-neutral-strong inline-flex items-center gap-2">
             Nome Membro
             <ChevronDown className="size-5" strokeWidth={1.5} aria-hidden />
           </span>
@@ -64,16 +64,16 @@ export function EnrollmentScreen({
 export function Progress() {
   return (
     <div className="flex gap-1" aria-hidden>
-      <div className="h-1 flex-1 rounded-full bg-[#4a89e8]" />
-      <div className="h-1 flex-1 rounded-full bg-[#c2c2c2]" />
-      <div className="h-1 flex-1 rounded-full bg-[#c2c2c2]" />
+      <div className="bg-background-brand-default h-1 flex-1 rounded-full" />
+      <div className="bg-background-neutral-strong h-1 flex-1 rounded-full" />
+      <div className="bg-background-neutral-strong h-1 flex-1 rounded-full" />
     </div>
   );
 }
 
 export function ScreenTitle({ children }: { children: ReactNode }) {
   return (
-    <h1 className="font-serif text-[26px] leading-8 font-normal text-[#0d0d0d]">
+    <h1 className="text-title-xlarge-strong text-foreground-neutral-default font-serif font-normal">
       {children}
     </h1>
   );
@@ -111,7 +111,7 @@ export function CodeInput({
       <div className="flex items-center gap-1">
         <label
           htmlFor={inputId}
-          className="text-[14px] leading-5 font-semibold text-[#2e2e2e]"
+          className="text-body-medium-strong text-foreground-neutral-strong"
         >
           {code.label}
         </label>
@@ -131,8 +131,10 @@ export function CodeInput({
         onKeyDown={onKeyDown}
         onChange={(event) => onValue(event.target.value)}
         className={cn(
-          'h-16 w-full rounded-2xl border bg-white px-4 text-[16px] leading-5 font-medium text-[#0d0d0d] placeholder:text-[#5e5e5e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414] lg:text-[14px]',
-          active ? 'border-[#4a89e8]' : 'border-[#c2c2c2]',
+          'bg-background-neutral-default text-body-large-subtle text-foreground-neutral-default placeholder:text-foreground-neutral-faded focus-visible:outline-foreground-neutral-default lg:text-body-medium-subtle h-16 w-full rounded-2xl border px-4 focus-visible:outline-2 focus-visible:outline-offset-2',
+          active
+            ? 'border-border-brand-default'
+            : 'border-border-neutral-default',
         )}
       />
     </div>
@@ -157,11 +159,11 @@ export function Actions({
         className,
       )}
     >
-      <div className="flex w-full max-w-[400px] items-center gap-4 lg:w-auto">
+      <div className="flex w-full max-w-100 items-center gap-4 lg:w-auto">
         <button
           type="button"
           onClick={onBack}
-          className="hidden h-12 min-w-[180px] cursor-pointer items-center justify-center rounded-2xl bg-[#e8e8e8] px-8 text-[14px] leading-5 font-semibold text-[#0d0d0d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414] lg:inline-flex"
+          className="bg-background-neutral-subtle text-body-medium-strong text-foreground-neutral-default focus-visible:outline-foreground-neutral-default hidden h-12 min-w-45 cursor-pointer items-center justify-center rounded-2xl px-8 focus-visible:outline-2 focus-visible:outline-offset-2 lg:inline-flex"
         >
           Anterior
         </button>
@@ -169,14 +171,14 @@ export function Actions({
           type="button"
           aria-label="Anterior"
           onClick={onBack}
-          className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-[#e8e8e8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414] lg:hidden"
+          className="bg-background-neutral-subtle focus-visible:outline-foreground-neutral-default grid size-12 shrink-0 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden"
         >
           <ArrowLeft className="size-5" strokeWidth={1.75} aria-hidden />
         </button>
         <button
           type="button"
           onClick={onContinue}
-          className="inline-flex h-12 min-w-[180px] flex-1 cursor-pointer items-center justify-center rounded-2xl bg-[#4a89e8] px-8 text-[14px] leading-5 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414] lg:flex-none"
+          className="bg-background-brand-default text-body-medium-strong text-foreground-neutral-inverse focus-visible:outline-foreground-neutral-default inline-flex h-12 min-w-45 flex-1 cursor-pointer items-center justify-center rounded-2xl px-8 focus-visible:outline-2 focus-visible:outline-offset-2 lg:flex-none"
         >
           {continueLabel}
         </button>
@@ -187,7 +189,7 @@ export function Actions({
 
 export function ExampleNote() {
   return (
-    <p className="text-[14px] leading-5 text-[#5e5e5e]">
+    <p className="text-body-medium-default text-foreground-neutral-faded">
       Exemplo de uma guia SNS. Os números impressos são ilustrativos — use os da
       sua guia.
     </p>

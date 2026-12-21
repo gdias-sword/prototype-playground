@@ -95,7 +95,7 @@ function Marker({
         'relative z-10 flex shrink-0 items-center justify-center rounded-full shadow-[0_0_0_2px_var(--color-white)]',
         state === 'kit' && 'size-8',
         state === 'current' &&
-          'bg-background-brand-default size-4 border border-white',
+          'bg-background-brand-default border-border-overlay-default size-4 border',
         state === 'upcoming' &&
           'border-border-neutral-default bg-background-neutral-default size-4 border-2',
       )}
@@ -121,7 +121,7 @@ function TimeBadge({
       initial={isReduced ? false : { opacity: 0, scale: 0.92 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.35, delay: isReduced ? 0 : delay, ease: EASE }}
-      className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf2fe] px-2.5 py-1 text-[12px] leading-4 font-semibold tracking-[0.1px] text-[#2f5aa3]"
+      className="bg-background-neutral-subtle text-body-small-strong inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[#2f5aa3]"
     >
       <Clock
         className="size-3 shrink-0"
@@ -145,7 +145,7 @@ function BoxImage({ delay }: { delay: number }) {
     <motion.img
       alt="Sword Thrive welcome kit box"
       src={assetSrc(kitBox)}
-      className="pointer-events-none absolute top-[88px] left-1/2 h-[180px] w-[240px] -translate-x-1/2 object-contain md:top-auto md:bottom-0 md:-right-12 md:left-auto md:h-[172px] md:w-[230px] md:translate-x-0"
+      className="pointer-events-none absolute top-22 left-1/2 h-45 w-60 -translate-x-1/2 object-contain md:top-auto md:-right-12 md:bottom-0 md:left-auto md:h-43 md:w-57.5 md:translate-x-0"
       {...motionProps}
     />
   );
@@ -200,7 +200,7 @@ export function KitFinish() {
               delay: isReduced ? 0 : railDelay,
             },
           }}
-          className="pointer-events-none absolute top-6 -bottom-1 left-[7px] z-0 w-0.5 rounded-full md:left-[15px]"
+          className="pointer-events-none absolute top-6 -bottom-1 left-1.75 z-0 w-0.5 rounded-full md:left-3.75"
           style={{ backgroundImage: RAIL_GRADIENT }}
         />
 
@@ -249,7 +249,7 @@ export function KitFinish() {
         </div>
         <motion.div
           {...enterContent(3)}
-          className="relative flex h-[252px] min-w-0 flex-1 flex-col gap-1.5 overflow-hidden rounded-3xl p-5 md:h-auto md:min-h-[172px] md:gap-2 md:p-6"
+          className="relative flex h-63 min-w-0 flex-1 flex-col gap-1.5 overflow-hidden rounded-3xl p-5 md:h-auto md:min-h-43 md:gap-2 md:p-6"
           style={{ backgroundImage: PRIMARY_WASH }}
         >
           <p className="text-title-medium-strong relative z-10 font-sans md:max-w-[min(240px,58%)]">
@@ -266,11 +266,7 @@ export function KitFinish() {
   );
 }
 
-function StepTile({
-  kind,
-}: {
-  kind: 'phone' | 'movement' | 'kit';
-}) {
+function StepTile({ kind }: { kind: 'phone' | 'movement' | 'kit' }) {
   if (kind === 'phone') {
     return (
       <img
@@ -283,7 +279,10 @@ function StepTile({
 
   return (
     <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl">
-      <div className="absolute inset-0" style={{ backgroundImage: TILE_WASH }} />
+      <div
+        className="absolute inset-0"
+        style={{ backgroundImage: TILE_WASH }}
+      />
       <img
         alt=""
         src={assetSrc(stepTexture)}
@@ -293,13 +292,13 @@ function StepTile({
         <img
           alt=""
           src={assetSrc(stepMovement)}
-          className="absolute top-[calc(50%+18px)] left-[calc(50%+14px)] h-[120px] w-[92px] max-w-none -translate-x-1/2 -translate-y-1/2 object-cover"
+          className="absolute top-[calc(50%+18px)] left-[calc(50%+14px)] h-30 w-23 max-w-none -translate-x-1/2 -translate-y-1/2 object-cover"
         />
       ) : (
         <img
           alt=""
           src={assetSrc(kitBox)}
-          className="absolute top-1/2 left-1/2 h-[72px] w-auto max-w-none -translate-x-1/2 -translate-y-1/2"
+          className="absolute top-1/2 left-1/2 h-18 w-auto max-w-none -translate-x-1/2 -translate-y-1/2"
         />
       )}
     </div>
@@ -379,12 +378,15 @@ export function CardTimeline() {
             },
             opacity: { duration: 0.14, delay: isReduced ? 0 : railDelay },
           }}
-          className="pointer-events-none absolute top-12 bottom-12 left-[7px] z-0 w-0.5 rounded-full"
+          className="pointer-events-none absolute top-12 bottom-12 left-1.75 z-0 w-0.5 rounded-full"
           style={{ backgroundImage: RAIL_GRADIENT }}
         />
 
         {cards.map((card, index) => (
-          <div key={card.title} className="relative z-10 flex items-center gap-4">
+          <div
+            key={card.title}
+            className="relative z-10 flex items-center gap-4"
+          >
             <div className="flex w-4 shrink-0 justify-center">
               <Marker
                 state={card.state === 'current' ? 'current' : 'upcoming'}
@@ -394,8 +396,8 @@ export function CardTimeline() {
             <motion.article
               {...enterContent(index + 1)}
               className={cn(
-                'flex min-h-[104px] min-w-0 flex-1 items-center gap-4 rounded-3xl py-3 pr-5 pl-3 shadow-[0_6px_17px_rgba(13,13,13,0.07)]',
-                card.state === 'current' ? '' : 'bg-white',
+                'shadow-medium flex min-h-26 min-w-0 flex-1 items-center gap-4 rounded-3xl py-3 pr-5 pl-3',
+                card.state === 'current' ? '' : 'bg-background-neutral-default',
                 card.state === 'upcoming' &&
                   'text-foreground-neutral-default/50',
               )}

@@ -63,7 +63,7 @@ export function VariantE() {
 
   return (
     <EnrollmentScreen>
-      <main className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-8 px-6 pt-6 pb-28 lg:px-10 lg:pt-8">
+      <main className="mx-auto flex w-full max-w-280 flex-1 flex-col gap-8 px-6 pt-6 pb-28 lg:px-10 lg:pt-8">
         <Progress />
         <div className="flex flex-col gap-4">
           <ScreenTitle>Introduza os dados da sua prescrição</ScreenTitle>
@@ -74,10 +74,10 @@ export function VariantE() {
               if (open) setSheetCode(null);
             }}
           >
-            <p className="text-[16px] leading-[22px] text-[#0d0d0d] lg:text-[14px] lg:leading-5 lg:text-[#5e5e5e]">
+            <p className="text-body-large-default text-foreground-neutral-default lg:text-body-medium-default lg:text-foreground-neutral-faded">
               <span className="lg:hidden">
                 Pode consultar onde se encontram os códigos{' '}
-                <DrawerTrigger className="cursor-pointer font-semibold text-[#4a89e8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]">
+                <DrawerTrigger className="text-foreground-brand-default focus-visible:outline-foreground-neutral-default cursor-pointer font-semibold focus-visible:outline-2 focus-visible:outline-offset-2">
                   no exemplo de prescrição
                 </DrawerTrigger>
                 .
@@ -89,12 +89,12 @@ export function VariantE() {
             </p>
             <DrawerContent className="[--drawer-content-max-height:min(760px,calc(100dvh-4.5rem))]">
               <DrawerHeader className="px-4 pt-4">
-                <DrawerTitle className="font-serif text-[22px] leading-7 font-normal">
+                <DrawerTitle className="text-title-large-strong font-serif font-normal">
                   Encontre os códigos da sua prescrição
                 </DrawerTitle>
                 <DrawerDescription className="sr-only">
-                  Escolha um código para ver onde aparece no exemplo de guia.
-                  Os números são ilustrativos.
+                  Escolha um código para ver onde aparece no exemplo de guia. Os
+                  números são ilustrativos.
                 </DrawerDescription>
               </DrawerHeader>
               <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pt-6">
@@ -115,14 +115,14 @@ export function VariantE() {
                         onClick={() => setSheetCode(item.id)}
                         className={
                           selected
-                            ? 'rounded-2xl border border-[#4a89e8] bg-[#e0ecfd] p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]'
-                            : 'rounded-2xl border border-[#c2c2c2] bg-white p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]'
+                            ? 'border-border-brand-default bg-background-neutral-subtle focus-visible:outline-foreground-neutral-default rounded-2xl border p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2'
+                            : 'border-border-neutral-default bg-background-neutral-default focus-visible:outline-foreground-neutral-default rounded-2xl border p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2'
                         }
                       >
-                        <span className="block text-[16px] leading-[22px] font-medium text-[#0d0d0d]">
+                        <span className="text-body-large-subtle text-foreground-neutral-default block">
                           {item.label}
                         </span>
-                        <span className="mt-1 block text-[12px] leading-[18px] text-[#0d0d0d]">
+                        <span className="text-body-small-default text-foreground-neutral-default mt-1 block">
                           {item.sheet}
                         </span>
                       </button>
@@ -131,7 +131,7 @@ export function VariantE() {
                 </div>
               </div>
               <DrawerFooter className="px-4">
-                <DrawerClose className="inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-[#4a89e8] px-8 text-[14px] leading-5 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]">
+                <DrawerClose className="bg-background-brand-default text-body-medium-strong text-foreground-neutral-inverse focus-visible:outline-foreground-neutral-default inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-2xl px-8 focus-visible:outline-2 focus-visible:outline-offset-2">
                   Compreendi
                 </DrawerClose>
               </DrawerFooter>
@@ -161,7 +161,7 @@ export function VariantE() {
               />
             ))}
           </div>
-          <div className="relative order-1 hidden h-[300px] lg:order-2 lg:block lg:h-full lg:min-h-[320px]">
+          <div className="relative order-1 hidden h-75 lg:order-2 lg:block lg:h-full lg:min-h-80">
             <div className="h-full lg:absolute lg:inset-0">
               <GuiaZoom active={active} zoomed={zoomed} onSelect={focusField} />
             </div>

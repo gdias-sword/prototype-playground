@@ -455,7 +455,7 @@ export function ControlsSidebar<S extends ControlSchema>({
         className={cn(
           'fixed top-4 right-4 bottom-4 z-50 flex w-70 flex-col',
           'bg-background-neutral-default/85 border-border-neutral-subtle rounded-3xl border',
-          'shadow-[0_1px_2px_rgba(0,0,0,0.04),0_16px_48px_rgba(0,0,0,0.10)] backdrop-blur-2xl',
+          'shadow-[0_1px_2px_color-mix(in_oklab,var(--color-background-overlay-default)_4%,transparent),0_16px_48px_color-mix(in_oklab,var(--color-background-overlay-default)_10%,transparent)] backdrop-blur-2xl',
         )}
       >
         <header className="flex items-center justify-between gap-2 px-5 pt-5 pb-4">
@@ -523,7 +523,7 @@ export function ControlsSidebar<S extends ControlSchema>({
             variant="ghost"
             size="small"
             onClick={copy}
-            className="text-foreground-neutral-default w-full"
+            className="w-full"
           >
             {hasCopied ? 'Copied' : 'Copy values'}
           </Button>

@@ -17,7 +17,11 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 // stays hidden until the first tick, so a static value is never visible.
 function useCountUp() {
   const reduce = useReducedMotion();
-  const [state, setState] = useState({ value: START, done: false, started: false });
+  const [state, setState] = useState({
+    value: START,
+    done: false,
+    started: false,
+  });
 
   useEffect(() => {
     if (reduce) return;
@@ -48,7 +52,9 @@ function Digits({ text }: { text: string }) {
 }
 
 function NumberText({ value, done }: { value: number; done: boolean }) {
-  const body = done ? '000,000' : Math.min(value, 999_999).toLocaleString('en-US');
+  const body = done
+    ? '000,000'
+    : Math.min(value, 999_999).toLocaleString('en-US');
   return (
     <>
       <motion.span
@@ -79,7 +85,7 @@ function BigNumber({
       role="img"
       aria-label="1,000,000+"
       style={{ opacity: started ? 1 : 0 }}
-      className="inline-grid justify-items-center font-serif transition-opacity duration-500 ease-out text-[56px] leading-[64px] tracking-[-1.12px] whitespace-nowrap sm:text-[72px] sm:leading-[80px] sm:tracking-[-1.44px] lg:text-[96px] lg:leading-[104px] lg:tracking-[-1.92px]"
+      className="inline-grid justify-items-center font-serif text-[56px] leading-[64px] tracking-[-1.12px] whitespace-nowrap transition-opacity duration-500 ease-out sm:text-[72px] sm:leading-[80px] sm:tracking-[-1.44px] lg:text-[96px] lg:leading-[104px] lg:tracking-[-1.92px]"
     >
       <span
         aria-hidden
@@ -89,7 +95,7 @@ function BigNumber({
       </span>
       <span
         aria-hidden
-        className="col-start-1 row-start-1 bg-linear-[169deg] from-foreground-gradient-default-start via-foreground-gradient-default-center to-foreground-gradient-default-end bg-clip-text text-transparent transition-opacity duration-1000 ease-out"
+        className="from-foreground-gradient-default-start via-foreground-gradient-default-center to-foreground-gradient-default-end col-start-1 row-start-1 bg-linear-[169deg] bg-clip-text text-transparent transition-opacity duration-1000 ease-out"
         style={{ opacity: done ? 1 : 0 }}
       >
         <NumberText value={value} done={done} />
@@ -102,33 +108,29 @@ export function SocialProofScreen() {
   const { value, done, started } = useCountUp();
   return (
     <ProofScreen>
-      <div className="mx-auto flex w-full max-w-[960px] flex-1 flex-col items-center justify-center gap-10 px-6 pt-4 pb-40 text-center lg:pt-0 lg:pb-28">
+      <div className="mx-auto flex w-full max-w-240 flex-1 flex-col items-center justify-center gap-10 px-6 pt-4 pb-40 text-center lg:pt-0 lg:pb-28">
         <div className="flex flex-col items-center gap-4">
           <BigNumber value={value} done={done} started={started} />
-          <h1 className="font-serif text-[28px] leading-9 tracking-[-0.4px] sm:text-[32px] sm:leading-10 lg:text-[40px] lg:leading-[48px]">
+          <h1 className="text-title-xlarge-strong sm:text-display-small-strong lg:text-display-medium-strong font-serif font-normal sm:font-normal lg:font-normal">
             members are feeling better
           </h1>
         </div>
         <div className="flex w-full flex-col items-center gap-6">
-          <p className="text-[16px] leading-[22px]">
+          <p className="text-body-large-default">
             People just like you are getting back to the things they love
           </p>
-          <figure
-            className="border-border-neutral-subtle flex w-full max-w-[560px] flex-col gap-8 rounded-3xl border bg-white p-6 text-left"
-          >
+          <figure className="border-border-neutral-subtle bg-background-neutral-default flex w-full max-w-140 flex-col gap-8 rounded-3xl border p-6 text-left">
             <div className="flex flex-col gap-2">
               <IconQuote className="size-8" />
-              <blockquote className="text-[16px] leading-[22px]">
+              <blockquote className="text-body-large-default">
                 {MARCELO.quote}
               </blockquote>
             </div>
             <figcaption className="flex items-center gap-3">
               <Avatar member={MARCELO} />
               <div className="flex flex-col gap-0.5">
-                <span className="text-[16px] leading-[22px] font-semibold">
-                  {MARCELO.name}
-                </span>
-                <span className="text-foreground-neutral-faded text-[14px] leading-5">
+                <span className="text-body-large-strong">{MARCELO.name}</span>
+                <span className="text-foreground-neutral-faded text-body-medium-default">
                   {MARCELO.role}
                 </span>
               </div>

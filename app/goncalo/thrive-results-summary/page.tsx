@@ -117,7 +117,7 @@ function Header() {
     <header className="relative z-20 flex w-full shrink-0 items-center justify-between gap-4 px-6 py-3 lg:px-16 lg:py-5">
       <div className="flex items-center gap-2">
         <BackButton onClick={() => {}} />
-        <SwordLogo className="h-6 w-[97px]" />
+        <SwordLogo className="h-6 w-24.25" />
       </div>
       <div className="flex items-center gap-6 max-lg:hidden">
         <button

@@ -53,16 +53,16 @@ export function ConditionSelection({
               aria-checked={isSelected}
               onClick={() => onConditionChange(item.label)}
               className={cn(
-                'flex cursor-pointer items-center gap-4 rounded-2xl border bg-white p-4 text-left text-[16px] leading-[22px] font-medium transition-[border-color,box-shadow]',
+                'bg-background-neutral-default text-body-large-subtle flex cursor-pointer items-center gap-4 rounded-2xl border p-4 text-left transition-[border-color,box-shadow]',
                 isSelected
-                  ? 'border-[#4a89e8] shadow-[inset_0_0_0_1px_#4a89e8]'
-                  : 'border-[#c2c2c2] hover:border-[#8f8f8f]',
+                  ? 'border-border-brand-default inset-ring-border-brand-default inset-ring'
+                  : 'border-border-neutral-default hover:border-border-neutral-strong',
               )}
             >
               <img
                 alt=""
                 src={assetSrc(item.image)}
-                className="size-[72px] shrink-0 rounded-2xl bg-[#fafafa] object-cover"
+                className="bg-background-neutral-faded size-18 shrink-0 rounded-2xl object-cover"
               />
               {item.label}
             </button>
@@ -87,7 +87,7 @@ export function ConditionFocus({
           <ProgressBar total={3} current={0} />
           <SubHeader
             title={
-              <span className="text-[32px] leading-10 lg:text-[40px] lg:leading-[50px]">
+              <span className="text-display-small-strong lg:text-display-medium-strong font-normal lg:font-normal">
                 Let's focus on your{' '}
                 <strong className="font-semibold">
                   {condition.toLowerCase().replace('/', ' and ')}
@@ -127,10 +127,10 @@ export function ConditionQuestion({ condition }: { condition: string }) {
               aria-checked={isSelected}
               onClick={() => setAnswer(option)}
               className={cn(
-                'flex h-[62px] cursor-pointer items-center rounded-2xl border bg-white px-4 text-left text-[14px] leading-5 font-medium transition-[border-color,box-shadow]',
+                'bg-background-neutral-default text-body-medium-subtle flex h-15.5 cursor-pointer items-center rounded-2xl border px-4 text-left transition-[border-color,box-shadow]',
                 isSelected
-                  ? 'border-[#4a89e8] shadow-[inset_0_0_0_1px_#4a89e8]'
-                  : 'border-[#c2c2c2] hover:border-[#8f8f8f]',
+                  ? 'border-border-brand-default inset-ring-border-brand-default inset-ring'
+                  : 'border-border-neutral-default hover:border-border-neutral-strong',
               )}
             >
               {option}

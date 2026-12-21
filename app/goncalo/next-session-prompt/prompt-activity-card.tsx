@@ -33,32 +33,28 @@ export function ActivityCardPrompt({
 }) {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div className="from-background-gradient-default-start via-background-gradient-default-center to-background-gradient-default-end pointer-events-none absolute inset-x-0 -top-12 h-[420px] bg-linear-to-br mask-[linear-gradient(to_bottom,black,transparent)] opacity-70" />
+      <div className="from-background-gradient-default-start via-background-gradient-default-center to-background-gradient-default-end pointer-events-none absolute inset-x-0 -top-12 h-105 bg-linear-to-br mask-[linear-gradient(to_bottom,black,transparent)] opacity-70" />
       <div className="relative flex min-h-0 flex-1 flex-col justify-center px-6 pt-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6, ease }}
-          className="relative isolate flex h-[380px] max-h-full flex-col justify-end overflow-hidden rounded-2xl px-4 pt-4 pb-6 text-white shadow-[0_3px_6px_0_rgb(13_13_13/0.05)]"
+          className="text-foreground-neutral-inverse shadow-small relative isolate flex h-95 max-h-full flex-col justify-end overflow-hidden rounded-2xl px-4 pt-4 pb-6"
         >
           <img
             src={image}
             alt=""
             className="absolute inset-0 -z-1 size-full object-cover"
           />
-          <div className="absolute inset-0 -z-1 bg-linear-to-b from-transparent from-30% via-black/15 via-50% to-gray-950" />
+          <div className="via-background-overlay-default/15 to-background-neutral-inverse absolute inset-0 -z-1 bg-linear-to-b from-transparent from-30% via-50%" />
           <div className="flex flex-col gap-1">
-            <p className="text-title-small-strong tracking-normal">
-              {copy.session}
-            </p>
-            <p className="text-body-large-subtle leading-[22px]">
-              {copy.duration}
-            </p>
+            <p className="text-title-small-strong">{copy.session}</p>
+            <p className="text-body-large-subtle">{copy.duration}</p>
           </div>
         </motion.div>
       </div>
       <div className="relative flex flex-col gap-2 px-6 pt-5 text-center">
-        <h1 className="text-foreground-neutral-default text-[24px] leading-[30px] font-semibold">
+        <h1 className="text-foreground-neutral-default text-title-large-strong">
           <Title title={copy.title} highlight={copy.highlight} />
         </h1>
         <p className="text-body-large-default text-foreground-neutral-faded">

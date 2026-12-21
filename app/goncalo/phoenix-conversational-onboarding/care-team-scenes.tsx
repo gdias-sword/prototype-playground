@@ -92,24 +92,26 @@ export function OsPermissionDialog({
   onDeny: () => void;
 }) {
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/35 px-8">
-      <div className="w-full max-w-[270px] rounded-[14px] bg-[#f2f2f7]/95 px-4 pt-4 pb-3 text-center shadow-[0_16px_40px_rgba(0,0,0,0.18)] backdrop-blur-xl">
-        <p className="text-[17px] leading-snug font-semibold tracking-[-0.02em] text-black">
+    <div className="bg-background-overlay-default/35 absolute inset-0 z-50 flex items-center justify-center px-8">
+      <div className="bg-background-neutral-subtle/95 w-full max-w-67.5 rounded-xl px-4 pt-4 pb-3 text-center shadow-[0_16px_40px_color-mix(in_oklab,var(--color-background-overlay-default)_18%,transparent)] backdrop-blur-xl">
+        <p className="text-body-large-strong text-foreground-neutral-default">
           {title}
         </p>
-        <p className="mt-1 text-[13px] leading-snug text-black/80">{body}</p>
+        <p className="text-body-medium-default text-foreground-neutral-default/80 mt-1">
+          {body}
+        </p>
         <div className="mt-4 flex gap-2">
           <button
             type="button"
             onClick={onDeny}
-            className="h-11 flex-1 cursor-pointer rounded-full bg-[#e5e5ea] text-[17px] text-black"
+            className="bg-background-neutral-subtle text-body-large-default text-foreground-neutral-default h-11 flex-1 cursor-pointer rounded-full"
           >
             Don&apos;t allow
           </button>
           <button
             type="button"
             onClick={onAllow}
-            className="h-11 flex-1 cursor-pointer rounded-full bg-[#007aff] text-[17px] font-semibold text-white"
+            className="text-body-large-strong text-foreground-neutral-inverse h-11 flex-1 cursor-pointer rounded-full bg-[#007aff]"
           >
             Allow
           </button>
@@ -130,7 +132,7 @@ export function IosCameraSettings({
 }) {
   return (
     <motion.div
-      className="absolute inset-0 z-50 flex flex-col bg-[#f2f2f7] text-black"
+      className="bg-background-neutral-subtle text-foreground-neutral-default absolute inset-0 z-50 flex flex-col"
       initial={{ y: '100%' }}
       animate={{ y: 0 }}
       transition={{ duration: 0.42, ease: easeOut }}
@@ -140,21 +142,21 @@ export function IosCameraSettings({
         <button
           type="button"
           onClick={onBack}
-          className="relative z-10 flex cursor-pointer items-center text-[17px] text-[#007aff]"
+          className="text-body-large-default relative z-10 flex cursor-pointer items-center text-[#007aff]"
         >
           <ChevronLeft className="-mr-0.5 size-6" strokeWidth={2.25} />
           Sword
         </button>
-        <p className="pointer-events-none absolute inset-x-0 text-center text-[17px] font-semibold">
+        <p className="text-body-large-strong pointer-events-none absolute inset-x-0 text-center">
           Sword Health
         </p>
       </div>
-      <p className="px-8 pt-6 pb-2 text-[13px] text-black/45">
+      <p className="text-body-medium-default text-foreground-neutral-default/45 px-8 pt-6 pb-2">
         Allow Sword Health to Access
       </p>
-      <div className="mx-4 overflow-hidden rounded-[10px] bg-white">
+      <div className="bg-background-neutral-default mx-4 overflow-hidden rounded-lg">
         <div className="flex h-11 items-center justify-between px-4">
-          <span className="text-[17px]">Camera</span>
+          <span className="text-body-large-default">Camera</span>
           <IosSwitch
             checked={enabled}
             label="Camera"
@@ -162,9 +164,9 @@ export function IosCameraSettings({
           />
         </div>
       </div>
-      <p className="px-8 pt-2 text-[13px] leading-snug text-black/45">
-        Phoenix uses the camera to guide each movement. Video is never
-        recorded or stored.
+      <p className="text-body-medium-default text-foreground-neutral-default/45 px-8 pt-2">
+        Phoenix uses the camera to guide each movement. Video is never recorded
+        or stored.
       </p>
       <HomeIndicator />
     </motion.div>
@@ -188,14 +190,14 @@ function IosSwitch({
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={cn(
-        'relative h-[31px] w-[51px] shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-out',
-        checked ? 'bg-[#34c759]' : 'bg-[#e9e9ea]',
+        'relative h-7.75 w-12.75 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-out',
+        checked ? 'bg-[#34c759]' : 'bg-background-neutral-subtle',
       )}
     >
       <span
         aria-hidden
         className={cn(
-          'absolute top-[2px] left-[2px] size-[27px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,0.15)] transition-transform duration-200 ease-out',
+          'bg-background-neutral-default shadow-small absolute top-0.5 left-0.5 size-6.75 rounded-full transition-transform duration-200 ease-out',
           checked && 'translate-x-5',
         )}
       />
@@ -348,7 +350,7 @@ function DualAvatar({ size = 80 }: { size?: number }) {
         <PhoenixOrb mood="breath" className="size-full" />
       </div>
       <div
-        className="absolute top-0 overflow-hidden rounded-full bg-[#d7e8fb]"
+        className="bg-background-neutral-subtle absolute top-0 overflow-hidden rounded-full"
         style={{ left: size * 0.75, width: size, height: size }}
       >
         <LaurenPortrait decorative />
@@ -629,7 +631,9 @@ function MeetTitle({ play }: { play: boolean }) {
               <span
                 key={word.text}
                 className={
-                  word.accent ? 'pt-meet-word text-[#4a89e8]' : 'pt-meet-word'
+                  word.accent
+                    ? 'pt-meet-word text-foreground-brand-default'
+                    : 'pt-meet-word'
                 }
                 style={{
                   animationDelay: play ? `${wordDelay}ms` : undefined,
@@ -974,7 +978,7 @@ export function PtRevealScene({
                   setSearchGone(true);
               }}
             >
-              <div className="flex w-[280px] flex-col items-center gap-4 text-center">
+              <div className="flex w-70 flex-col items-center gap-4 text-center">
                 <div className="size-10">
                   <PhoenixOrb mood="search" className="size-full" />
                 </div>
@@ -989,7 +993,7 @@ export function PtRevealScene({
       </div>
 
       <div className="absolute inset-x-4 top-[18%] z-[2] flex flex-col items-center text-center">
-        <div ref={padRef} className="size-[120px]">
+        <div ref={padRef} className="size-30">
           {beat === 2 && !showOrbit ? (
             <div className="size-full overflow-hidden rounded-full">
               <Portrait alt={PT} />
@@ -1007,7 +1011,9 @@ export function PtRevealScene({
               }
             >
               Helped{' '}
-              <span className="font-medium text-[#0d0d0d]">340 members</span>{' '}
+              <span className="text-foreground-neutral-default font-medium">
+                340 members
+              </span>{' '}
               recover from pain
             </p>
             <HandwrittenQuote play={!instant} />
@@ -1067,7 +1073,7 @@ function IntroBubble({
     return (
       <div className="chat-intro-bubble chat-intro-bubble-member flex justify-end">
         <p
-          className="w-[240px] rounded-xl px-3 py-2 text-left text-[16px] leading-[22px] font-medium text-[#0d0d0d]"
+          className="text-body-large-subtle text-foreground-neutral-default w-60 rounded-xl px-3 py-2 text-left"
           style={{
             backgroundImage:
               'linear-gradient(90deg, rgba(166, 201, 248, 0.6), rgba(166, 201, 248, 0.6)), linear-gradient(90deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9))',
@@ -1082,12 +1088,14 @@ function IntroBubble({
   return (
     <div className="chat-intro-bubble chat-intro-bubble-care flex items-end gap-2">
       <IntroAvatar from={from} />
-      <p className="w-[240px] rounded-xl bg-white px-3 py-2 text-left text-[16px] leading-[22px] font-medium text-[#0d0d0d] shadow-[0_6px_17px_rgba(31,34,44,0.07)]">
+      <p className="bg-background-neutral-default text-body-large-subtle text-foreground-neutral-default shadow-medium w-60 rounded-xl px-3 py-2 text-left">
         {from === 'Phoenix' ? (
           <>
             Thanks for telling me. I&apos;m sharing this with{' '}
-            <span className="font-semibold text-[#4a89e8]">{PT}</span> so she
-            can review your session.
+            <span className="text-foreground-brand-default font-semibold">
+              {PT}
+            </span>{' '}
+            so she can review your session.
           </>
         ) : (
           text
@@ -1101,19 +1109,19 @@ function SessionCardBubble() {
   return (
     <div className="chat-intro-bubble chat-intro-bubble-care flex items-end gap-2">
       <IntroAvatar from="Phoenix" />
-      <div className="w-[240px] rounded-xl bg-white p-2 shadow-[0_6px_17px_rgba(31,34,44,0.07)]">
-        <p className="px-1 text-left text-[16px] leading-[22px] font-medium text-[#1f222c]">
+      <div className="bg-background-neutral-default shadow-medium w-60 rounded-xl p-2">
+        <p className="text-body-large-subtle text-foreground-neutral-strong px-1 text-left">
           Ready to start your next session?
         </p>
-        <div className="relative mt-3 h-[120px] overflow-hidden rounded-lg">
+        <div className="relative mt-3 h-30 overflow-hidden rounded-lg">
           <img
             alt=""
             src={assetSrc(sessionCard)}
             className="size-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/40" />
+          <div className="to-background-overlay-default/40 absolute inset-0 bg-gradient-to-b from-transparent" />
           <div className="absolute inset-x-0 bottom-3 flex items-center justify-between px-3">
-            <span className="text-[16px] leading-[22px] font-semibold text-white">
+            <span className="text-body-large-strong text-foreground-neutral-inverse">
               Start Session
             </span>
             <img alt="" src={assetSrc(arrowRight)} />
@@ -1156,7 +1164,7 @@ function NotifyHomeIllustration({ animate }: { animate: boolean }) {
   return (
     <div ref={frameRef} className="absolute inset-0 overflow-hidden">
       <div
-        className="absolute top-1/2 left-1/2 size-[360px]"
+        className="absolute top-1/2 left-1/2 size-90"
         style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
       >
         <div
@@ -1168,8 +1176,8 @@ function NotifyHomeIllustration({ animate }: { animate: boolean }) {
               'linear-gradient(to bottom, #000 50.4808%, transparent 100%)',
           }}
         >
-          <div className="absolute top-6 left-[68px] h-[336px] w-[224px] rounded-t-[25.6px] border-[2.4px] border-[#ababab] opacity-20" />
-          <div className="absolute top-[34px] left-[166px] h-1 w-7 rounded-full bg-[#ababab] opacity-20" />
+          <div className="border-border-neutral-strong absolute top-6 left-17 h-84 w-56 rounded-t-3xl border-[2.4px] opacity-20" />
+          <div className="absolute top-8.5 left-41.5 h-1 w-7 rounded-full bg-[#ababab] opacity-20" />
           {NOTIFY_HOME_APPS.map(([left, top]) => (
             <div
               key={`${left}-${top}`}
@@ -1179,7 +1187,7 @@ function NotifyHomeIllustration({ animate }: { animate: boolean }) {
           ))}
           <div
             className={cn(
-              'absolute top-[237px] left-[220px] size-12 overflow-hidden rounded-2xl border border-[rgba(153,153,153,0.2)] shadow-[0_6px_17px_rgba(31,34,44,0.07)]',
+              'shadow-medium absolute top-59.25 left-55 size-12 overflow-hidden rounded-2xl border border-[rgba(153,153,153,0.2)]',
               animate && 'notify-home-logo',
             )}
             style={{
@@ -1200,12 +1208,12 @@ function NotifyHomeIllustration({ animate }: { animate: boolean }) {
         </div>
         <div
           className={cn(
-            'absolute top-[148px] left-4 flex w-[328px] items-start gap-3 rounded-[20px] border border-white bg-white/80 p-3',
+            'border-border-overlay-default bg-background-neutral-default/80 absolute top-37 left-4 flex w-82 items-start gap-3 rounded-3xl border p-3',
             animate && 'notify-home-card',
           )}
         >
-          <div className="relative size-10 shrink-0 overflow-hidden rounded-full border-[1.333px] border-[#f2f2f2] bg-gradient-to-b from-[#eaf2fe] to-[#a6c9f8] shadow-[0_2.667px_2.667px_rgba(0,0,0,0.08)]">
-            <div className="absolute top-[1.33px] left-0 size-10 overflow-hidden">
+          <div className="border-border-neutral-faded from-background-neutral-subtle to-background-brand-subtle relative size-10 shrink-0 overflow-hidden rounded-full border-[1.333px] bg-gradient-to-b shadow-[0_2.667px_2.667px_color-mix(in_oklab,var(--color-background-overlay-default)_8%,transparent)]">
+            <div className="absolute top-0.25 left-0 size-10 overflow-hidden">
               <img
                 alt=""
                 src={assetSrc(notifyLauren)}
@@ -1213,16 +1221,16 @@ function NotifyHomeIllustration({ animate }: { animate: boolean }) {
               />
             </div>
           </div>
-          <div className="min-w-0 flex-1 text-[#1f222c]">
+          <div className="text-foreground-neutral-strong min-w-0 flex-1">
             <div className="flex items-center gap-4">
-              <p className="font-sans text-[14px] leading-5 font-semibold">
-                {PT}
-              </p>
-              <p className="ml-auto font-sans text-[12px] leading-[18px] font-medium opacity-50">
+              <p className="text-body-medium-strong font-sans">{PT}</p>
+              <p className="text-body-small-subtle ml-auto font-sans opacity-50">
                 now
               </p>
             </div>
-            <p className="font-sans text-[14px] leading-5">{NOTIFY_PREVIEW}</p>
+            <p className="text-body-medium-default font-sans">
+              {NOTIFY_PREVIEW}
+            </p>
           </div>
         </div>
       </div>
@@ -1296,7 +1304,7 @@ export function ChatIntroScene({
         <PairSlot pose="intro" size={80} />
         <div
           className={cn(
-            'mt-6 grid w-full max-w-[300px]',
+            'mt-6 grid w-full max-w-75',
             !instant && 'chat-intro-enter',
           )}
         >
@@ -1324,7 +1332,7 @@ export function ChatIntroScene({
         </div>
         <div
           className={cn(
-            'mt-4 grid w-full max-w-[300px]',
+            'mt-4 grid w-full max-w-75',
             !instant && 'chat-intro-enter chat-intro-enter-late',
           )}
         >
@@ -1355,7 +1363,7 @@ export function ChatIntroScene({
       </div>
       <div
         className={cn(
-          'relative mx-auto mt-6 min-h-0 w-full max-w-[343px] flex-1',
+          'relative mx-auto mt-6 min-h-0 w-full max-w-85.75 flex-1',
           !instant && 'chat-intro-enter',
         )}
       >
@@ -1382,7 +1390,7 @@ export function ChatIntroScene({
               className="chat-intro-stack absolute inset-x-0 top-0 flex flex-col gap-4 pt-12 pb-10"
               style={{ transform: `translateY(-${shift}px)` }}
             >
-              <div className="mx-auto flex w-[284px] flex-col gap-4">
+              <div className="mx-auto flex w-71 flex-col gap-4">
                 {CHAT_INTRO_BUBBLES.slice(0, Math.min(visible, 3)).map(
                   (bubble) => (
                     <IntroBubble

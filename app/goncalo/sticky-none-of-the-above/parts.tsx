@@ -149,9 +149,12 @@ export function Backdrop({ className }: { className?: string }) {
   return (
     <div
       aria-hidden
-      className={cn('pointer-events-none overflow-hidden bg-white', className)}
+      className={cn(
+        'bg-background-neutral-default pointer-events-none overflow-hidden',
+        className,
+      )}
     >
-      <div className="absolute bottom-[-1840px] left-1/2 size-[2000px] -translate-x-1/2">
+      <div className="absolute -bottom-460 left-1/2 size-500 -translate-x-1/2">
         <img
           alt=""
           src={assetSrc(pageGradient)}
@@ -165,9 +168,9 @@ export function Backdrop({ className }: { className?: string }) {
 function Header() {
   return (
     <header className="relative z-4 flex h-16 shrink-0 items-center gap-6 px-4 lg:h-20 lg:gap-12 lg:px-16">
-      <SwordLogo className="h-6 w-[97px] shrink-0" />
+      <SwordLogo className="h-6 w-24.25 shrink-0" />
       <div className="flex-1" />
-      <div className="flex items-center gap-4 text-[14px] leading-5 font-semibold lg:gap-6">
+      <div className="text-body-medium-strong flex items-center gap-4 lg:gap-6">
         <button
           type="button"
           className="flex cursor-pointer items-center gap-2"
@@ -189,7 +192,7 @@ function Header() {
         </button>
         <button
           type="button"
-          className="flex h-10 cursor-pointer items-center gap-2 rounded-xl text-[#1f222c]"
+          className="text-foreground-neutral-strong flex h-10 cursor-pointer items-center gap-2 rounded-xl"
         >
           Member Name
           <img alt="" src={assetSrc(icChevronDown20)} />
@@ -212,10 +215,10 @@ function Progress() {
       {PROGRESS.map((fill, index) => (
         <div
           key={index}
-          className="h-1 flex-1 overflow-hidden rounded-full bg-[#dbdbdb]"
+          className="bg-background-neutral-strong h-1 flex-1 overflow-hidden rounded-full"
         >
           <div
-            className="h-full rounded-full bg-[#4a89e8]"
+            className="bg-background-brand-default h-full rounded-full"
             style={{ width: `${fill * 100}%` }}
           />
         </div>
@@ -246,15 +249,15 @@ export function OptionCard({
       disabled={disabled}
       onClick={onToggle}
       className={cn(
-        'w-full rounded-2xl border px-4 py-5 text-left text-[14px] leading-5 font-medium transition-colors duration-150 outline-none',
-        'focus-visible:ring-2 focus-visible:ring-[#4a89e8] focus-visible:ring-offset-2',
+        'text-body-medium-subtle w-full rounded-2xl border px-4 py-5 text-left transition-colors duration-150 outline-none',
+        'focus-visible:ring-background-brand-default focus-visible:ring-2 focus-visible:ring-offset-2',
         disabled
-          ? 'cursor-not-allowed border-[#dbdbdb] bg-[#f5f5f5] text-[#8f8f8f]'
+          ? 'border-border-neutral-default bg-background-neutral-subtle cursor-not-allowed text-[#8f8f8f]'
           : cn(
-              'cursor-pointer text-[#0d0d0d]',
+              'text-foreground-neutral-default cursor-pointer',
               checked
-                ? 'border-[#4a89e8] bg-[#e0ecfd]'
-                : 'border-[#c2c2c2] bg-white hover:border-[#8f8f8f]',
+                ? 'border-border-brand-default bg-background-neutral-subtle'
+                : 'border-border-neutral-default bg-background-neutral-default hover:border-border-neutral-strong',
             ),
       )}
     >
@@ -284,19 +287,19 @@ export function Screen({
 
   return (
     <div
-      className="relative isolate min-h-dvh text-[#0d0d0d] [--footer-h:80px] [--footer-pad:16px] lg:[--footer-h:112px] lg:[--footer-pad:32px]"
+      className="text-foreground-neutral-default relative isolate min-h-dvh [--footer-h:80px] [--footer-pad:16px] lg:[--footer-h:112px] lg:[--footer-pad:32px]"
       style={style}
     >
       <Backdrop className="fixed inset-x-0 bottom-0 -z-10 h-dvh" />
       <Header />
 
-      <main className="mx-auto w-full max-w-[592px] px-4 pt-4 pb-[calc(var(--footer-h)+32px)] lg:pt-8">
+      <main className="mx-auto w-full max-w-148 px-4 pt-4 pb-[calc(var(--footer-h)+32px)] lg:pt-8">
         <Progress />
         <div className="mt-8 flex flex-col gap-4">
-          <h1 className="font-serif text-[26px] leading-8">
+          <h1 className="text-title-xlarge-strong font-serif font-normal">
             Do any of these apply to you?
           </h1>
-          <p className="text-[16px] leading-[22px]">
+          <p className="text-body-large-default">
             This helps us understand if anything needs to be considered as we
             put your program together.
           </p>
@@ -306,7 +309,7 @@ export function Screen({
           {label && (
             <p
               id={labelId}
-              className="text-[16px] leading-[22px] font-semibold text-[#2e2e2e]"
+              className="text-body-large-strong text-foreground-neutral-strong"
             >
               {label}
             </p>
@@ -323,16 +326,16 @@ export function Screen({
       >
         <Button
           aria-label="Previous"
-          className="size-12 rounded-full bg-[#ebebeb] p-0 text-[#0d0d0d] hover:bg-[#e0e0e0] lg:hidden"
+          className="bg-background-neutral-subtle text-foreground-neutral-default hover:bg-background-neutral-strong size-12 rounded-full p-0 lg:hidden"
         >
           <ArrowLeft className="size-5" strokeWidth={1.75} />
         </Button>
-        <Button className="hidden h-12 w-[180px] rounded-2xl bg-[#ebebeb] px-8 text-[14px] leading-5 font-semibold text-[#0d0d0d] hover:bg-[#e0e0e0] lg:inline-flex">
+        <Button className="bg-background-neutral-subtle text-body-medium-strong text-foreground-neutral-default hover:bg-background-neutral-strong hidden h-12 w-45 rounded-2xl px-8 lg:inline-flex">
           Previous
         </Button>
         <Button
           disabled={!canContinue}
-          className="h-12 flex-1 rounded-2xl bg-[#4a89e8] px-8 text-[14px] leading-5 font-semibold text-white hover:bg-[#3f7bd6] disabled:cursor-not-allowed disabled:bg-[#a5c4f3] lg:w-[180px] lg:flex-none"
+          className="bg-background-brand-default text-body-medium-strong text-foreground-neutral-inverse hover:bg-background-brand-strong disabled:bg-background-brand-subtle h-12 flex-1 rounded-2xl px-8 disabled:cursor-not-allowed lg:w-45 lg:flex-none"
         >
           Continue
         </Button>

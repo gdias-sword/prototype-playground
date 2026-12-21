@@ -33,7 +33,7 @@ export function ProofScreen({
   onPrevious?: () => void;
 }) {
   return (
-    <div className="relative isolate flex h-dvh flex-col overflow-hidden bg-white text-[#0d0d0d]">
+    <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh flex-col overflow-hidden">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10"
@@ -86,7 +86,7 @@ export function Avatar({
   return (
     <span
       className={cn(
-        'block size-12 shrink-0 overflow-hidden rounded-full bg-[#e8e8e8]',
+        'bg-background-neutral-subtle block size-12 shrink-0 overflow-hidden rounded-full',
         className,
       )}
     >
@@ -94,4 +94,3 @@ export function Avatar({
     </span>
   );
 }
-

@@ -379,7 +379,7 @@ export default function RescheduleFlowPredict() {
       <span className="text-body-large-strong text-foreground-neutral-default">
         {selectedDayName}, {MONTHS[viewMonth]} {selectedDay}
       </span>
-      <div className="flex flex-col gap-2 md:max-h-[380px] md:overflow-y-auto md:pr-1">
+      <div className="flex flex-col gap-2 md:max-h-95 md:overflow-y-auto md:pr-1">
         {TIME_SLOTS.map((slot) => {
           const isSelected = slot.display === selectedSlot?.display;
           return (
@@ -389,7 +389,7 @@ export default function RescheduleFlowPredict() {
               className={[
                 'text-body-large-strong w-full rounded-md border py-2 transition-all duration-[0.12s]',
                 isSelected
-                  ? 'bg-background-brand-default border-background-brand-default text-white'
+                  ? 'bg-background-brand-default border-background-brand-default text-foreground-neutral-inverse'
                   : 'border-background-brand-default text-foreground-brand-default hover:bg-background-brand-faded bg-background-neutral-default',
               ].join(' ')}
             >
@@ -420,7 +420,7 @@ export default function RescheduleFlowPredict() {
         </p>
         <button
           onClick={handleConfirm}
-          className="bg-background-brand-default hover:bg-background-brand-strong text-body-medium-strong shrink-0 rounded-2xl px-8 py-3 text-white transition-colors duration-[0.12s]"
+          className="bg-background-brand-default hover:bg-background-brand-strong text-body-medium-strong text-foreground-neutral-inverse shrink-0 rounded-2xl px-8 py-3 transition-colors duration-[0.12s]"
         >
           Reschedule call
         </button>
@@ -452,7 +452,7 @@ export default function RescheduleFlowPredict() {
               setSelectedDay(null);
               setSelectedSlot(null);
             }}
-            className="bg-background-brand-default hover:bg-background-brand-strong text-body-large-strong mt-2 rounded-xl px-6 py-3 text-white transition-colors duration-[0.12s]"
+            className="bg-background-brand-default hover:bg-background-brand-strong text-body-large-strong text-foreground-neutral-inverse mt-2 rounded-xl px-6 py-3 transition-colors duration-[0.12s]"
           >
             Start over
           </button>
@@ -463,7 +463,7 @@ export default function RescheduleFlowPredict() {
 
   return (
     <div className="m-auto flex min-h-dvh w-full max-w-(--breakpoint-xl) items-center justify-center p-8">
-      <div className="border-border-neutral-faded bg-background-neutral-default w-full shrink-0 overflow-hidden rounded-2xl border shadow-[0px_6px_17px_rgba(31,34,44,0.07)]">
+      <div className="border-border-neutral-faded bg-background-neutral-default shadow-medium w-full shrink-0 overflow-hidden rounded-2xl border">
         <div className="hidden md:flex">
           <div className="flex w-72 shrink-0 flex-col">{eventInfoSection}</div>
 
@@ -475,7 +475,7 @@ export default function RescheduleFlowPredict() {
                 Select a date &amp; time
               </span>
             </div>
-            <div className="flex min-h-[420px] gap-10 px-8 pt-6">
+            <div className="flex min-h-105 gap-10 px-8 pt-6">
               <div className="min-w-0 flex-1">{calendarSection}</div>
               <div className="relative w-60 shrink-0">
                 <p
@@ -521,7 +521,7 @@ export default function RescheduleFlowPredict() {
             className={[
               'overflow-hidden transition-all duration-200',
               selectedDay
-                ? 'max-h-[999px] opacity-100'
+                ? 'max-h-249.75 opacity-100'
                 : 'pointer-events-none max-h-0 opacity-0',
             ].join(' ')}
           >

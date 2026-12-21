@@ -120,7 +120,7 @@ type Layout = 'seed' | 'hero' | 'raised' | 'avatar' | 'immersive';
 // hero stage, so this keeps the headline 16px under that control after the
 // 48px status bar and the conversation's 20px top padding.
 // 52 + 42 + 16 - 48 - 20 = 42
-const RAISED_BACK_CLEARANCE = 'h-[42px]';
+const RAISED_BACK_CLEARANCE = 'h-10.5';
 
 function topStageClass(
   layout: Layout,
@@ -134,8 +134,8 @@ function topStageClass(
   if (layout === 'raised') {
     return reserveBackButton ? RAISED_BACK_CLEARANCE : 'h-0';
   }
-  if (guideOrbitSpace) return 'h-[308px]';
-  return 'h-[108px]';
+  if (guideOrbitSpace) return 'h-77';
+  return 'h-27';
 }
 
 const CARE_LEAD_MS = 700;
@@ -1294,9 +1294,7 @@ export function Experience({
         ) : null}
         {step.kind === 'safety' ? (
           <SafetyPanel
-            initialSelected={
-              !isAtFrontier ? answers.safetyFlags : undefined
-            }
+            initialSelected={!isAtFrontier ? answers.safetyFlags : undefined}
             initialNone={
               !isAtFrontier &&
               answers.safetyFlags.length === 0 &&
@@ -1407,12 +1405,12 @@ export function Experience({
   return (
     <div
       ref={stageRef}
-      className="relative h-full overflow-hidden bg-[#f2f2f2] select-none"
+      className="bg-background-neutral-subtle relative h-full overflow-hidden select-none"
     >
       <WorldBackdrop />
       <div
         className={cn(
-          'pointer-events-none absolute inset-0 bg-[#f4f7ff] transition-opacity',
+          'bg-background-neutral-subtle pointer-events-none absolute inset-0 transition-opacity',
           showChat
             ? 'opacity-100 duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
             : 'opacity-0 duration-1000',
@@ -1510,7 +1508,7 @@ export function Experience({
       </div>
 
       {showBackButton ? (
-        <div className="absolute top-[52px] left-4 z-30">
+        <div className="absolute top-13 left-4 z-30">
           <BackButton onClick={() => conversation.onRewind?.()} />
         </div>
       ) : null}
@@ -1545,16 +1543,14 @@ export function Experience({
         className={cn(
           'pointer-events-none absolute z-30 flex -translate-x-1/2 items-center justify-center',
           'transition-[top,left,width,height,translate,opacity] duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
-          orbLayout === 'seed' && 'top-[42%] left-1/2 size-[60px]',
-          orbLayout === 'hero' && 'top-[64px] left-1/2 size-[80px]',
-          guideOrbitSpace && 'top-[136px] left-1/2 size-[120px]',
+          orbLayout === 'seed' && 'top-[42%] left-1/2 size-15',
+          orbLayout === 'hero' && 'top-16 left-1/2 size-20',
+          guideOrbitSpace && 'top-34 left-1/2 size-30',
           orbLayout === 'raised' &&
-            'top-0 left-1/2 size-[120px] -translate-y-[80px]',
+            'top-0 left-1/2 size-30 -translate-y-[80px]',
           (orbLayout === 'immersive' || hideFloatingOrb) &&
             'pointer-events-none invisible size-0 opacity-0',
-          orbLayout === 'avatar' &&
-            !hideFloatingOrb &&
-            'top-[60px] left-[32px] size-[32px]',
+          orbLayout === 'avatar' && !hideFloatingOrb && 'top-15 left-8 size-8',
         )}
       >
         <GuidePtOrbit
@@ -1584,12 +1580,12 @@ export function Experience({
           className={cn(
             'relative z-10 aspect-square shrink-0 appearance-none border-0 bg-transparent p-0 transition-[width,height] duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
             phoenixTapLabel && 'pointer-events-auto cursor-pointer',
-            orbLayout === 'seed' && 'size-[60px]',
-            orbLayout === 'hero' && 'size-[80px]',
-            guideOrbitSpace && 'size-[120px]',
-            orbLayout === 'raised' && 'size-[120px]',
+            orbLayout === 'seed' && 'size-15',
+            orbLayout === 'hero' && 'size-20',
+            guideOrbitSpace && 'size-30',
+            orbLayout === 'raised' && 'size-30',
             (orbLayout === 'immersive' || hideFloatingOrb) && 'size-0',
-            orbLayout === 'avatar' && !hideFloatingOrb && 'size-[32px]',
+            orbLayout === 'avatar' && !hideFloatingOrb && 'size-8',
           )}
         >
           <div className="relative h-full w-full">

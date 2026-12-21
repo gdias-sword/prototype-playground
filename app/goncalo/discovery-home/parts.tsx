@@ -68,7 +68,7 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
 
   return (
     <div className="bg-background-neutral-faded flex min-h-dvh items-center justify-center lg:py-10">
-      <div className="bg-background-neutral-default lg:border-background-neutral-inverse relative isolate h-dvh w-full overflow-hidden lg:h-[812px] lg:w-[375px] lg:rounded-[44px] lg:border-[10px] lg:shadow-2xl">
+      <div className="bg-background-neutral-default lg:border-background-neutral-inverse relative isolate h-dvh w-full overflow-hidden lg:h-203 lg:w-93.75 lg:rounded-[44px] lg:border-[10px] lg:shadow-2xl">
         <DiscoveryContext.Provider
           value={{
             startAssessment: () => {
@@ -96,7 +96,7 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
           </AnimatePresence>
         </DiscoveryContext.Provider>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-50 flex h-8 items-center justify-center">
-          <span className="bg-foreground-neutral-default/80 h-[5px] w-[134px] rounded-full" />
+          <span className="bg-foreground-neutral-default/80 h-1.25 w-33.5 rounded-full" />
         </div>
       </div>
     </div>
@@ -108,12 +108,12 @@ export function StatusBar({ isInverse = false }: { isInverse?: boolean }) {
     <div
       className={cn(
         'flex h-12 shrink-0 items-end justify-between px-7 pb-1.5',
-        isInverse ? 'text-white' : 'text-foreground-neutral-default',
+        isInverse
+          ? 'text-foreground-neutral-inverse'
+          : 'text-foreground-neutral-default',
       )}
     >
-      <span className="text-[15px] leading-none font-semibold tracking-[-0.02em] tabular-nums">
-        8:34
-      </span>
+      <span className="text-body-large-strong tabular-nums">8:34</span>
       <div className="flex items-center gap-1.5">
         <svg
           width="17"
@@ -213,7 +213,7 @@ export function TabBar({
           </motion.p>
         )}
       </AnimatePresence>
-      <nav className="flex items-center rounded-full border border-white bg-white/60 p-0.5 backdrop-blur-[15px]">
+      <nav className="border-border-overlay-default bg-background-neutral-default/60 flex items-center rounded-full border p-0.5 backdrop-blur-[15px]">
         {tabs.map(({ id, icon: Icon }) => (
           <button
             key={id}
@@ -263,14 +263,14 @@ export function IntroSheet({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 z-30 cursor-pointer bg-black/40"
+            className="bg-background-overlay-default/40 absolute inset-0 z-30 cursor-pointer"
           />
           <motion.div
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ duration: 0.4, ease }}
-            className="bg-background-neutral-default absolute inset-x-0 bottom-0 z-40 rounded-t-[28px] px-5 pt-5 pb-10"
+            className="bg-background-neutral-default absolute inset-x-0 bottom-0 z-40 rounded-t-3xl px-5 pt-5 pb-10"
           >
             <IntroPlayer
               onClose={onClose}
@@ -327,7 +327,7 @@ function IntroPlayer({
       <button
         type="button"
         onClick={() => setIsPlaying((value) => !value)}
-        className="relative aspect-video cursor-pointer overflow-hidden rounded-2xl bg-[#dfe7f3]"
+        className="bg-background-neutral-subtle relative aspect-video cursor-pointer overflow-hidden rounded-2xl"
       >
         <img
           src={ptIntro.src}
@@ -339,7 +339,7 @@ function IntroPlayer({
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="absolute inset-0 flex items-end bg-linear-to-t from-black/70 to-transparent p-4 text-left text-white"
+              className="from-background-overlay-default/70 text-foreground-neutral-inverse absolute inset-0 flex items-end bg-linear-to-t to-transparent p-4 text-left"
             >
               <p className="text-title-small-strong">
                 “Now I’d love to see how you move, {member.name}.”
@@ -348,7 +348,7 @@ function IntroPlayer({
           )}
         </AnimatePresence>
         {!hasEnded && (
-          <span className="absolute bottom-3 left-3 flex size-9 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur">
+          <span className="bg-background-overlay-default/50 text-foreground-neutral-inverse absolute bottom-3 left-3 flex size-9 items-center justify-center rounded-full backdrop-blur">
             {isPlaying ? (
               <Pause className="size-4" fill="currentColor" />
             ) : (
@@ -356,7 +356,7 @@ function IntroPlayer({
             )}
           </span>
         )}
-        <span className="absolute inset-x-0 bottom-0 h-1 bg-white/40">
+        <span className="bg-background-neutral-default/40 absolute inset-x-0 bottom-0 h-1">
           <span
             className="bg-background-brand-default block h-full origin-left"
             style={{
@@ -424,7 +424,7 @@ function AssessmentStub({ onClose }: { onClose: () => void }) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 1.04 }}
       transition={{ duration: 0.35, ease }}
-      className="absolute inset-0 z-45 flex flex-col bg-black text-white"
+      className="bg-background-overlay-default text-foreground-neutral-inverse absolute inset-0 z-45 flex flex-col"
     >
       <img
         src={assessmentMember.src}
@@ -438,12 +438,12 @@ function AssessmentStub({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={onClose}
-          className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-black/40 backdrop-blur"
+          className="bg-background-overlay-default/40 flex size-9 cursor-pointer items-center justify-center rounded-full backdrop-blur"
         >
           <X className="size-4" />
         </button>
       </div>
-      <div className="relative mt-auto flex flex-col gap-1 bg-linear-to-t from-black/80 to-transparent px-6 pt-20 pb-14">
+      <div className="from-background-overlay-default/80 relative mt-auto flex flex-col gap-1 bg-linear-to-t to-transparent px-6 pt-20 pb-14">
         <p className="text-body-small-strong uppercase opacity-70">
           Prototype stub
         </p>

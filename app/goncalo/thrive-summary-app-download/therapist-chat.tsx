@@ -26,8 +26,7 @@ const OPENING = [
   },
 ] as const;
 
-const CLOSING =
-  'That’s a strong start. I’ll shape the next session around it.';
+const CLOSING = 'That’s a strong start. I’ll shape the next session around it.';
 
 function assetSrc(asset: string | { src: string }) {
   return typeof asset === 'string' ? asset : asset.src;
@@ -37,12 +36,12 @@ export function TherapistChat({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'relative aspect-[280/544] h-full max-h-full w-auto max-w-full [container-type:size]',
+        '[container-type:size] relative aspect-[280/544] h-full max-h-full w-auto max-w-full',
         className,
       )}
     >
       <div
-        className="absolute top-0 left-0 origin-top-left drop-shadow-[0_22px_36px_rgba(31,34,44,0.16)]"
+        className="absolute top-0 left-0 origin-top-left drop-shadow-[0_22px_36px_color-mix(in_oklab,var(--color-background-overlay-default)_16%,transparent)]"
         style={{
           width: 280,
           height: 544,
@@ -70,70 +69,68 @@ function Phone() {
   }, [shown, draft, typing]);
 
   return (
-    <div className="flex h-full flex-col rounded-[44px] bg-[#14161c] p-2 select-none">
-      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[36px] bg-[#f2f2f2]">
-      <img
-        alt=""
-        src={assetSrc(chatBg)}
-        draggable={false}
-        className="pointer-events-none absolute bottom-0 left-1/2 max-w-none -translate-x-1/2"
-      />
-      <header className="relative z-1 flex items-center gap-2 border-b border-[#dbdbdb] bg-[#f2f2f2] px-3 pt-3 pb-2">
-        <LaurenMark className="size-8" />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[14px] leading-5 font-semibold text-[#0d0d0d]">
-            Lauren
-          </p>
-          <p className="truncate text-[12px] leading-4 text-[#0d0d0d]">
-            Physical therapist
-          </p>
-        </div>
-        <img alt="" src={assetSrc(icGear)} draggable={false} />
-      </header>
-      <div
-        ref={thread}
-        className="relative z-1 flex min-h-0 flex-1 flex-col justify-end gap-3 overflow-y-auto px-0 py-3"
-      >
-        {opening.length > 0 ? (
-          <div className="flex flex-col gap-2">
-            {opening.map((message, index) => (
-              <Received
-                key={message.id}
-                name={message.name}
-                avatar={index === opening.length - 1}
-                text={message.text}
-              />
-            ))}
+    <div className="bg-background-neutral-inverse flex h-full flex-col rounded-[44px] p-2 select-none">
+      <div className="bg-background-neutral-subtle relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-4xl">
+        <img
+          alt=""
+          src={assetSrc(chatBg)}
+          draggable={false}
+          className="pointer-events-none absolute bottom-0 left-1/2 max-w-none -translate-x-1/2"
+        />
+        <header className="border-border-neutral-default bg-background-neutral-subtle relative z-1 flex items-center gap-2 border-b px-3 pt-3 pb-2">
+          <LaurenMark className="size-8" />
+          <div className="min-w-0 flex-1">
+            <p className="text-body-medium-strong text-foreground-neutral-default truncate">
+              Lauren
+            </p>
+            <p className="text-body-small-default text-foreground-neutral-default truncate">
+              Physical therapist
+            </p>
           </div>
-        ) : null}
-        {sent ? <Sent text={REPLY} /> : null}
-        {typing ? <Typing /> : null}
-        {closed ? (
-          <Received name avatar text={CLOSING} />
-        ) : null}
-      </div>
-      <form
-        className="relative z-1 flex items-center gap-2 px-3 pt-1 pb-3"
-        onSubmit={(event) => event.preventDefault()}
-      >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white">
-          <img alt="" src={assetSrc(icAttach)} draggable={false} />
-        </span>
-        <div className="flex min-h-11 min-w-0 flex-1 items-center gap-1 rounded-3xl border border-white bg-white py-1 pr-1 pl-3">
-          <p
-            className={cn(
-              'min-w-0 flex-1 text-[14px] leading-5 font-medium',
-              draft ? 'text-[#0d0d0d]' : 'text-[#808080]',
-            )}
-          >
-            {draft || 'Type to reply'}
-            {draft && draft.length < REPLY.length ? <Caret /> : null}
-          </p>
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#e8e8e8]">
-            <img alt="" src={assetSrc(icSend)} draggable={false} />
-          </span>
+          <img alt="" src={assetSrc(icGear)} draggable={false} />
+        </header>
+        <div
+          ref={thread}
+          className="relative z-1 flex min-h-0 flex-1 flex-col justify-end gap-3 overflow-y-auto px-0 py-3"
+        >
+          {opening.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              {opening.map((message, index) => (
+                <Received
+                  key={message.id}
+                  name={message.name}
+                  avatar={index === opening.length - 1}
+                  text={message.text}
+                />
+              ))}
+            </div>
+          ) : null}
+          {sent ? <Sent text={REPLY} /> : null}
+          {typing ? <Typing /> : null}
+          {closed ? <Received name avatar text={CLOSING} /> : null}
         </div>
-      </form>
+        <form
+          className="relative z-1 flex items-center gap-2 px-3 pt-1 pb-3"
+          onSubmit={(event) => event.preventDefault()}
+        >
+          <span className="bg-background-neutral-default flex size-9 shrink-0 items-center justify-center rounded-full">
+            <img alt="" src={assetSrc(icAttach)} draggable={false} />
+          </span>
+          <div className="border-border-overlay-default bg-background-neutral-default flex min-h-11 min-w-0 flex-1 items-center gap-1 rounded-3xl border py-1 pr-1 pl-3">
+            <p
+              className={cn(
+                'text-body-medium-subtle min-w-0 flex-1',
+                draft ? 'text-foreground-neutral-default' : 'text-[#808080]',
+              )}
+            >
+              {draft || 'Type to reply'}
+              {draft && draft.length < REPLY.length ? <Caret /> : null}
+            </p>
+            <span className="bg-background-neutral-subtle flex size-9 shrink-0 items-center justify-center rounded-full">
+              <img alt="" src={assetSrc(icSend)} draggable={false} />
+            </span>
+          </div>
+        </form>
       </div>
     </div>
   );
@@ -203,7 +200,7 @@ function LaurenMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'block shrink-0 overflow-hidden rounded-full bg-[#c7ddfb]',
+        'bg-background-brand-faded block shrink-0 overflow-hidden rounded-full',
         className,
       )}
     >
@@ -244,16 +241,16 @@ function Received({
       )}
       <div
         className={cn(
-          'relative min-w-16 rounded-xl bg-white px-1 pt-1',
+          'bg-background-neutral-default relative min-w-16 rounded-xl px-1 pt-1',
           meta ? 'pb-5' : 'pb-1',
         )}
       >
         {name ? (
-          <p className="px-1 text-[12px] leading-4 font-bold text-[#0d0d0d]">
+          <p className="text-body-small-strong text-foreground-neutral-default px-1">
             Lauren
           </p>
         ) : null}
-        <div className="px-1 text-[13px] leading-[18px] font-medium text-pretty text-[#0d0d0d]">
+        <div className="text-body-medium-subtle text-foreground-neutral-default px-1 text-pretty">
           {children ?? text}
         </div>
         {meta ? <Stamp /> : null}
@@ -271,7 +268,7 @@ function Sent({ text }: { text: string }) {
       className="flex justify-end pr-3 pl-10"
     >
       <div className="relative max-w-full min-w-16 rounded-xl bg-[rgba(166,201,248,0.6)] px-1 pt-1 pb-5">
-        <p className="px-1 text-[13px] leading-[18px] font-medium text-pretty text-[#0d0d0d]">
+        <p className="text-body-medium-subtle text-foreground-neutral-default px-1 text-pretty">
           {text}
         </p>
         <Stamp />
@@ -283,7 +280,7 @@ function Sent({ text }: { text: string }) {
 function Typing() {
   return (
     <Received avatar meta={false}>
-      <span className="flex h-[18px] items-center gap-1">
+      <span className="flex h-4.5 items-center gap-1">
         {[0, 1, 2].map((index) => (
           <motion.span
             key={index}
@@ -304,7 +301,7 @@ function Typing() {
 
 function Stamp() {
   return (
-    <span className="absolute right-2 bottom-0.5 flex gap-1 text-[11px] leading-4 text-[#2e2e2e]">
+    <span className="text-body-small-default text-foreground-neutral-strong absolute right-2 bottom-0.5 flex gap-1">
       <span>{TIME[0]}</span>
       <span>{TIME[1]}</span>
     </span>
@@ -315,7 +312,7 @@ function Caret() {
   return (
     <motion.span
       aria-hidden
-      className="ml-px inline-block h-3.5 w-px translate-y-0.5 bg-[#0d0d0d]"
+      className="bg-background-neutral-inverse ml-px inline-block h-3.5 w-px translate-y-0.5"
       animate={{ opacity: [1, 1, 0, 0] }}
       transition={{ duration: 1, repeat: Infinity, times: [0, 0.45, 0.5, 1] }}
     />

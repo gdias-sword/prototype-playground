@@ -50,13 +50,19 @@ export function AssessmentScene({
       );
       return () => window.clearTimeout(id);
     }
-    const id = window.setTimeout(() => onAdvanceRef.current(), timing(fastDemo, 1800));
+    const id = window.setTimeout(
+      () => onAdvanceRef.current(),
+      timing(fastDemo, 1800),
+    );
     return () => window.clearTimeout(id);
   }, [beat, placementPhase, fastDemo]);
 
   useEffect(() => {
     if (beat !== 'exercise') return;
-    const id = window.setTimeout(() => onAdvanceRef.current(), timing(fastDemo, 1800));
+    const id = window.setTimeout(
+      () => onAdvanceRef.current(),
+      timing(fastDemo, 1800),
+    );
     return () => window.clearTimeout(id);
   }, [beat, fastDemo]);
 
@@ -82,7 +88,7 @@ export function AssessmentScene({
     <button
       type="button"
       onClick={handleSkip}
-      className="absolute inset-0 cursor-pointer overflow-hidden bg-black text-left"
+      className="bg-background-overlay-default absolute inset-0 cursor-pointer overflow-hidden text-left"
       aria-label={
         beat === 'exercise'
           ? 'Continue after movement check'
@@ -97,15 +103,15 @@ export function AssessmentScene({
           beat === 'placement' && 'scale-110 blur-md',
         )}
       />
-      <div className="absolute inset-0 bg-black/35" />
+      <div className="bg-background-overlay-default/35 absolute inset-0" />
 
       {beat === 'placement' && !showStepBack ? (
         <PlacementDial confirmed={placementPhase === 'confirmed'} />
       ) : null}
 
       {showStepBack ? (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/55 px-8">
-          <p className="text-display-small-strong text-center font-serif font-medium tracking-[-0.02em] text-white">
+        <div className="bg-background-overlay-default/55 absolute inset-0 flex items-center justify-center px-8">
+          <p className="text-display-small-strong text-foreground-neutral-inverse text-center font-serif font-medium">
             Now take a step back so we can see your entire body within the
             circle.
           </p>
@@ -118,11 +124,11 @@ export function AssessmentScene({
 function PlacementDial({ confirmed }: { confirmed: boolean }) {
   return (
     <div className="absolute inset-0">
-      <div className="absolute top-[88px] left-1/2 size-[512px] -translate-x-1/2">
+      <div className="absolute top-22 left-1/2 size-128 -translate-x-1/2">
         {[176, 288, 400, 512].map((size) => (
           <div
             key={size}
-            className="absolute top-1/2 left-1/2 rounded-full border border-white/35"
+            className="border-border-overlay-default/35 absolute top-1/2 left-1/2 rounded-full border"
             style={{
               width: size,
               height: size,
@@ -133,20 +139,23 @@ function PlacementDial({ confirmed }: { confirmed: boolean }) {
         ))}
         <div
           className={cn(
-            'absolute left-1/2 flex size-[118px] -translate-x-1/2 items-center justify-center rounded-full border-[3px] border-dashed border-white/70 transition-[top,background-color,border-color] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]',
+            'border-border-overlay-default/70 absolute left-1/2 flex size-29.5 -translate-x-1/2 items-center justify-center rounded-full border-[3px] border-dashed transition-[top,background-color,border-color] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]',
             confirmed
               ? 'top-1/2 -translate-y-1/2 border-solid border-[#16a34a] bg-[#16a34a]'
-              : 'top-[32px] bg-white/90',
+              : 'bg-background-neutral-default/90 top-8',
           )}
         >
           {confirmed ? (
-            <Check className="size-10 text-white" strokeWidth={3} />
+            <Check
+              className="text-foreground-neutral-inverse size-10"
+              strokeWidth={3}
+            />
           ) : (
             <ArrowDown className="text-foreground-neutral-default size-10" />
           )}
         </div>
       </div>
-      <p className="absolute inset-x-6 bottom-16 text-center font-serif text-[28px] leading-8 font-medium tracking-[-0.03em] text-white">
+      <p className="text-title-xlarge-strong text-foreground-neutral-inverse absolute inset-x-6 bottom-16 text-center font-serif font-medium">
         Place your device on the floor and tilt it toward you
       </p>
     </div>

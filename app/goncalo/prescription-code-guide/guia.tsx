@@ -237,7 +237,7 @@ export function GuiaCrop({ id, className }: GuiaCropProps) {
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-2xl border border-[#c2c2c2] bg-white',
+        'border-border-neutral-default bg-background-neutral-default overflow-hidden rounded-2xl border',
         className,
       )}
     >
@@ -269,7 +269,7 @@ export function GuiaFigure({ active, mode, onSelect }: GuiaFigureProps) {
 
   return (
     <figure className="flex flex-col gap-3">
-      <div className="relative overflow-hidden rounded-2xl border border-[#e8e8e8] bg-white">
+      <div className="border-border-neutral-subtle bg-background-neutral-default relative overflow-hidden rounded-2xl border">
         <img
           src={guiaSrc}
           alt="Exemplo de uma guia de prestação SNS, com o número da requisição, o código de acesso e o código de prestação assinalados."
@@ -279,7 +279,7 @@ export function GuiaFigure({ active, mode, onSelect }: GuiaFigureProps) {
           <Spot
             frame={spot}
             shade="rgba(13, 13, 13, 0.55)"
-            className="ring-2 ring-[#4a89e8]"
+            className="ring-background-brand-default ring-2"
           />
         ) : null}
         {mode === 'marks'
@@ -293,10 +293,10 @@ export function GuiaFigure({ active, mode, onSelect }: GuiaFigureProps) {
                   aria-pressed={isActive}
                   onClick={() => onSelect?.(code.id)}
                   className={cn(
-                    'absolute rounded-md ring-2 transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]',
+                    'focus-visible:outline-foreground-neutral-default absolute rounded-md ring-2 transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2',
                     isActive
-                      ? 'z-10 shadow-[0_0_0_4px_rgba(74,137,232,0.28)] ring-[#4a89e8]'
-                      : 'ring-transparent hover:ring-[#4a89e8]/70',
+                      ? 'ring-background-brand-default z-10 shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-background-brand-default)_28%,transparent)]'
+                      : 'hover:ring-background-brand-default/70 ring-transparent',
                   )}
                   style={frameStyle(zoomFrames[code.id])}
                 />
@@ -304,7 +304,7 @@ export function GuiaFigure({ active, mode, onSelect }: GuiaFigureProps) {
             })
           : null}
       </div>
-      <figcaption className="text-[13px] leading-5 text-[#5e5e5e]">
+      <figcaption className="text-body-medium-default text-foreground-neutral-faded">
         Exemplo de guia. Não use estes números.
       </figcaption>
     </figure>
@@ -357,7 +357,7 @@ export function GuiaSheetZoom({ id, className }: GuiaSheetZoomProps) {
     <div
       ref={frameRef}
       className={cn(
-        'relative w-full overflow-hidden rounded-lg border border-[#d8d8d8] bg-white',
+        'border-border-neutral-default bg-background-neutral-default relative w-full overflow-hidden rounded-lg border',
         className,
       )}
       style={{ aspectRatio: `${source.width} / ${source.height}` }}
@@ -394,7 +394,7 @@ export function GuiaSheetPreview({ active }: GuiaSheetPreviewProps) {
   return (
     <div
       ref={frameRef}
-      className="relative h-40 w-full overflow-hidden rounded-xl bg-white"
+      className="bg-background-neutral-default relative h-40 w-full overflow-hidden rounded-xl"
     >
       <Sheet
         camera={shot}
@@ -439,7 +439,7 @@ export function GuiaZoom({
     <figure className={cn('flex h-full min-h-0 flex-col', className)}>
       <div
         ref={frameRef}
-        className="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-[#e8e8e8] bg-white"
+        className="border-border-neutral-subtle bg-background-neutral-default relative min-h-0 flex-1 overflow-hidden rounded-2xl border"
       >
         <Sheet
           camera={shot}
@@ -461,7 +461,7 @@ export function GuiaZoom({
                   aria-label={`${code.label}. ${code.cue}`}
                   aria-pressed={isActive}
                   onClick={() => onSelect(code.id)}
-                  className="absolute z-10 cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]"
+                  className="focus-visible:outline-foreground-neutral-default absolute z-10 cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{
                     ...frameStyle(zoomFrames[code.id]),
                     boxShadow: isActive ? `0 0 0 9999px ${dim}` : undefined,

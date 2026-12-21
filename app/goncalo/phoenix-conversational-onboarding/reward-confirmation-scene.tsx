@@ -10,9 +10,9 @@ export function RewardConfirmationScene({
 }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col px-4 pt-5">
-      <div className="flex max-w-[343px] flex-col gap-4 text-center">
+      <div className="flex max-w-85.75 flex-col gap-4 text-center">
         <h1
-          className="reward-headline-enter text-foreground-neutral-default font-sans text-[32px] leading-[40px] font-medium tracking-[-0.01em]"
+          className="reward-headline-enter text-foreground-neutral-default text-display-small-strong font-sans font-medium"
           style={{ animationDelay: '80ms' }}
         >
           {kitOnTheWayLine()}

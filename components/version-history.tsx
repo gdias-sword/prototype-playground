@@ -74,7 +74,7 @@ export function VersionHistory({
           <Popover.Popup
             data-prototype-chrome
             data-comment-ui
-            className="border-border-neutral-subtle bg-background-neutral-default max-h-80 w-52 overflow-y-auto rounded-2xl border p-1 shadow-[0_8px_16px_rgba(0,0,0,0.14)] outline-none"
+            className="border-border-neutral-subtle bg-background-neutral-default shadow-medium max-h-80 w-52 overflow-y-auto rounded-2xl border p-1 outline-none"
           >
             {error ? (
               <p className="text-body-small-default text-foreground-neutral-subtle px-2 py-2">
