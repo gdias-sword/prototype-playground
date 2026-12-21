@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
-import { readPlaygroundUsername } from '@/playground/identity';
 import { prototypeRef } from '@/playground/prototypes';
 
 const exec = promisify(execFile);
@@ -16,10 +15,6 @@ const POLL_MS = 10_000;
 export async function publishPrototype(pathname: string): Promise<void> {
   const ref = prototypeRef(pathname);
   if (!ref) throw new PublishError('Prototype not found.');
-  const username = readPlaygroundUsername();
-  if (!username || username !== ref.username) {
-    throw new PublishError('Publish is only available on your prototypes.');
-  }
 
   const title = readTitle(ref.username, ref.slug);
   const branch = await run('git', ['branch', '--show-current']);
