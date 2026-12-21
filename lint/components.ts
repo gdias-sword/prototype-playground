@@ -27,6 +27,12 @@ export const styledComponents = new Map<string, Component>(
   }),
 );
 
+export function describeVariants({ variants }: Component) {
+  return Object.entries(variants)
+    .map(([name, options]) => `${name} (${options.join(', ')})`)
+    .join(' or ');
+}
+
 function hasLook(body: string) {
   return (
     body.includes('className') &&

@@ -1,7 +1,12 @@
-import type { Context, ESTree, Rule } from '@oxlint/plugins';
+import type { ESTree, Rule } from '@oxlint/plugins';
 
-import { changesLook, type ClassName, readClassList } from '../classes.ts';
-import { type Component, styledComponents } from '../components.ts';
+import { changesLook, type ClassName } from '../classes.ts';
+import { collectClasses } from '../collect.ts';
+import {
+  type Component,
+  describeVariants,
+  styledComponents,
+} from '../components.ts';
 
 export const noRestyle: Rule = {
   meta: { type: 'problem' },
@@ -45,69 +50,7 @@ function setsHeight({ root }: ClassName) {
   return /^(h|size)$/.test(root);
 }
 
-function explain({ file, variants }: Component) {
-  const props = Object.entries(variants)
-    .map(([name, options]) => `${name} (${options.join(', ')})`)
-    .join(' or ');
-  return `${props ? `Use its ${props}.` : 'It owns its color, type, padding and shape.'} If the design needs something new, add it in ${file}.`;
-}
-
-function collectClasses(node: ESTree.Node, context: Context): ClassName[] {
-  switch (node.type) {
-    case 'Literal':
-      return typeof node.value === 'string'
-        ? readClassList(node, context.sourceCode.text).classes
-        : [];
-    case 'TemplateLiteral':
-      return [
-        ...readClassList(node, context.sourceCode.text).classes,
-        ...node.expressions.flatMap((child) => collectClasses(child, context)),
-      ];
-    case 'JSXExpressionContainer':
-      return collectClasses(node.expression, context);
-    case 'CallExpression':
-      return node.arguments.flatMap((child) => collectClasses(child, context));
-    case 'ConditionalExpression':
-      return [node.consequent, node.alternate].flatMap((child) =>
-        collectClasses(child, context),
-      );
-    case 'LogicalExpression':
-      return [node.left, node.right].flatMap((child) =>
-        collectClasses(child, context),
-      );
-    case 'ArrayExpression':
-      return node.elements.flatMap((child) =>
-        child ? collectClasses(child, context) : [],
-      );
-    case 'ObjectExpression':
-      return node.properties.flatMap((property) =>
-        property.type === 'Property' && property.key.type === 'Literal'
-          ? collectClasses(property.key, context)
-          : [],
-      );
-    case 'Identifier':
-      return collectConstant(node, context);
-    default:
-      return [];
-  }
-}
-
-function collectConstant(
-  node: Extract<ESTree.Node, { type: 'Identifier' }>,
-  context: Context,
-) {
-  for (
-    let scope: ReturnType<typeof context.sourceCode.getScope> | null =
-      context.sourceCode.getScope(node as ESTree.Node);
-    scope;
-    scope = scope.upper
-  ) {
-    const definition = scope.set.get(node.name)?.defs[0]?.node;
-    if (definition) {
-      return definition.type === 'VariableDeclarator' && definition.init
-        ? collectClasses(definition.init, context)
-        : [];
-    }
-  }
-  return [];
+function explain(component: Component) {
+  const props = describeVariants(component);
+  return `${props ? `Use its ${props}.` : 'It owns its color, type, padding and shape.'} If the design needs something new, add it in ${component.file}.`;
 }
