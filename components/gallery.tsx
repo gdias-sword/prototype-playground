@@ -70,17 +70,13 @@ export function Gallery({ prototypes, author }: GalleryProps) {
             </button>
           ))}
         </div>
-        <div className="relative w-full lg:max-w-sm">
-          <Search
-            className="text-foreground-neutral-faded pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2"
-            aria-hidden
-          />
+        <div className="w-full lg:max-w-sm">
           <Input
+            icon={<Search aria-hidden />}
             aria-label="Search prototypes"
             placeholder="Search prototypes..."
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="py-2.5 pl-10"
           />
         </div>
       </div>

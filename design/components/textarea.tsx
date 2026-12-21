@@ -2,14 +2,38 @@
 
 import { cn } from '@/design/utils';
 import { Field } from '@base-ui/react/field';
-import { cva } from 'class-variance-authority';
+import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps, ReactNode } from 'react';
 
-type TextareaProps = ComponentProps<'textarea'> & {
-  label?: ReactNode;
-};
+const textareaVariants = cva(
+  'border-border-neutral-default bg-background-neutral-default text-body-medium-default text-foreground-neutral-default placeholder:text-foreground-neutral-faded focus-visible:ring-background-brand-default block w-full resize-y rounded-2xl border px-4 focus-visible:ring-2 focus-visible:outline-none',
+  {
+    variants: {
+      size: {
+        small: 'py-2',
+        medium: 'py-3',
+      },
+    },
+    defaultVariants: {
+      size: 'medium',
+    },
+  },
+);
 
-export function Textarea({ label, className, ref, ...props }: TextareaProps) {
+type TextareaProps = ComponentProps<'textarea'> &
+  VariantProps<typeof textareaVariants> & {
+    label?: ReactNode;
+    action?: ReactNode;
+  };
+
+export function Textarea({
+  label,
+  action,
+  size,
+  className,
+  ref,
+  ...props
+}: TextareaProps) {
   return (
     <Field.Root
       data-slot={label != null ? 'textarea-field' : undefined}
@@ -20,18 +44,21 @@ export function Textarea({ label, className, ref, ...props }: TextareaProps) {
           {label}
         </Field.Label>
       ) : null}
-      <textarea
-        ref={ref}
-        data-slot="textarea"
-        className={cn(
-          cva(
-            'border-border-neutral-default bg-background-neutral-default text-body-medium-default text-foreground-neutral-default placeholder:text-foreground-neutral-faded focus-visible:ring-background-brand-default w-full rounded-xl border px-4 py-3 focus-visible:ring-2 focus-visible:outline-none',
-          )(),
-          'resize-y',
-          className,
-        )}
-        {...props}
-      />
+      <div className="relative">
+        <textarea
+          ref={ref}
+          data-slot="textarea"
+          className={cn(
+            textareaVariants({ size }),
+            action && 'pr-11',
+            className,
+          )}
+          {...props}
+        />
+        {action ? (
+          <span className="absolute right-1.5 bottom-1.5">{action}</span>
+        ) : null}
+      </div>
     </Field.Root>
   );
 }

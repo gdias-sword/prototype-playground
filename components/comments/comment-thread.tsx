@@ -60,7 +60,7 @@ export function CommentThread({
                   >
                     <span
                       className={cn(
-                        'flex size-4 items-center justify-center rounded-[4px] border',
+                        'flex size-4 items-center justify-center rounded-sm border',
                         thread.resolved
                           ? 'border-background-brand-default bg-background-brand-default text-foreground-neutral-inverse'
                           : 'border-border-neutral-strong',
@@ -154,12 +154,12 @@ export function CommentComposer({
           placeholder="Your name"
           maxLength={40}
           value={authorName}
-          className="py-2"
+          size="small"
           onChange={(event) => onAuthorNameChange(event.target.value)}
         />
       ) : null}
       <div className="flex items-end gap-1">
-        <div className="relative min-w-0 flex-1">
+        <div className="min-w-0 flex-1">
           <Textarea
             ref={fieldRef}
             aria-label={submitLabel}
@@ -167,7 +167,8 @@ export function CommentComposer({
             rows={1}
             maxLength={2000}
             value={body}
-            className="block max-h-24 min-h-10 resize-none py-2 pr-11"
+            size="small"
+            className="max-h-24 min-h-10 resize-none"
             onChange={(event) => {
               setBody(event.target.value);
               const field = event.currentTarget;
@@ -179,20 +180,22 @@ export function CommentComposer({
               event.preventDefault();
               event.currentTarget.form?.requestSubmit();
             }}
+            action={
+              <button
+                type="submit"
+                aria-label={submitLabel}
+                disabled={!canSubmit}
+                className={cn(
+                  'flex size-7 items-center justify-center rounded-full',
+                  canSubmit
+                    ? 'bg-background-brand-default text-foreground-neutral-inverse cursor-pointer'
+                    : 'bg-background-neutral-subtle text-foreground-neutral-faded cursor-not-allowed',
+                )}
+              >
+                <ArrowUp className="size-4" />
+              </button>
+            }
           />
-          <button
-            type="submit"
-            aria-label={submitLabel}
-            disabled={!canSubmit}
-            className={cn(
-              'absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-full',
-              canSubmit
-                ? 'bg-background-brand-default text-foreground-neutral-inverse cursor-pointer'
-                : 'bg-background-neutral-subtle text-foreground-neutral-faded cursor-not-allowed',
-            )}
-          >
-            <ArrowUp className="size-4" />
-          </button>
         </div>
         {onCancel ? (
           <button
@@ -206,7 +209,9 @@ export function CommentComposer({
         ) : null}
       </div>
       {error ? (
-        <p className="text-body-small-default text-foreground-negative-default">{error}</p>
+        <p className="text-body-small-default text-foreground-negative-default">
+          {error}
+        </p>
       ) : null}
     </form>
   );
