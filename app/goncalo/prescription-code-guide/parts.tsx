@@ -1,6 +1,7 @@
 'use client';
 
 import { SwordLogo } from '@/design/assets/logos/sword';
+import { Button } from '@/design/components/button';
 import { cn } from '@/design/utils';
 import {
   Accessibility,
@@ -156,28 +157,25 @@ export function Actions({
       )}
     >
       <div className="flex w-full max-w-100 items-center gap-4 lg:w-auto">
-        <button
-          type="button"
+        <Button
+          variant="ghost"
           onClick={onBack}
-          className="bg-background-neutral-subtle text-body-medium-strong text-foreground-neutral-default focus-visible:outline-foreground-neutral-default hidden h-12 min-w-45 cursor-pointer items-center justify-center rounded-2xl px-8 focus-visible:outline-2 focus-visible:outline-offset-2 lg:inline-flex"
+          className="min-w-45 max-lg:hidden"
         >
           Anterior
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
           aria-label="Anterior"
           onClick={onBack}
-          className="bg-background-neutral-subtle focus-visible:outline-foreground-neutral-default grid size-12 shrink-0 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden"
+          className="lg:hidden"
         >
           <ArrowLeft className="size-5" strokeWidth={1.75} aria-hidden />
-        </button>
-        <button
-          type="button"
-          onClick={onContinue}
-          className="bg-background-brand-default text-body-medium-strong text-foreground-neutral-inverse focus-visible:outline-foreground-neutral-default inline-flex h-12 min-w-45 flex-1 cursor-pointer items-center justify-center rounded-2xl px-8 focus-visible:outline-2 focus-visible:outline-offset-2 lg:flex-none"
-        >
+        </Button>
+        <Button onClick={onContinue} className="min-w-45 flex-1 lg:flex-none">
           {continueLabel}
-        </button>
+        </Button>
       </div>
     </div>
   );

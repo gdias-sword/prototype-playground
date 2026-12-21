@@ -1,6 +1,7 @@
 'use client';
 
 import { SwordLogo } from '@/design/assets/logos/sword';
+import { Button } from '@/design/components/button';
 import { cn } from '@/design/utils';
 import { Select } from '@base-ui/react/select';
 import {
@@ -608,19 +609,17 @@ export function Scheduler() {
               className="text-foreground-neutral-default text-center md:hidden"
             />
             <div className="flex items-center justify-center gap-4">
-              <button
-                type="button"
-                className="bg-background-neutral-subtle text-body-medium-strong text-foreground-neutral-default hidden h-12 min-w-45 cursor-pointer items-center justify-center rounded-2xl px-8 md:inline-flex"
-              >
+              <Button variant="ghost" className="min-w-45 max-md:hidden">
                 Previous
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
                 aria-label="Previous"
-                className="bg-background-neutral-subtle text-foreground-neutral-default grid size-12 shrink-0 cursor-pointer place-items-center rounded-full md:hidden"
+                className="md:hidden"
               >
                 <ChevronLeft className="size-5" aria-hidden />
-              </button>
+              </Button>
               <button
                 type="button"
                 disabled={!selection}
