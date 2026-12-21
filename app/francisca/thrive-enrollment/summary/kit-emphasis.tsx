@@ -11,7 +11,7 @@ const SWORD_GRADIENT =
 const FOIL =
   'linear-gradient(115deg, rgba(255,255,255,0) 16%, rgba(74,137,232,0.42) 34%, rgba(190,149,229,0.48) 46%, rgba(255,126,126,0.36) 56%, rgba(255,232,214,0.55) 66%, rgba(181,216,255,0.42) 76%, rgba(255,255,255,0) 88%)';
 
-const ringMask = {
+export const ringMask = {
   mask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
   WebkitMask:
     'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
@@ -31,7 +31,7 @@ function assetSrc(asset: string | { src: string }) {
   return typeof asset === 'string' ? asset : asset.src;
 }
 
-const drift = {
+export const drift = {
   backgroundPosition: ['0% 42%', '100% 58%', '0% 42%'],
 };
 

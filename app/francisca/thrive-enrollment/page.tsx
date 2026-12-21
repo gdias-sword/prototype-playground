@@ -2,6 +2,7 @@
 
 import { CelebrationMark } from './summary/celebration';
 import { ResultsFigma } from './results';
+import { VariantSidebar } from '@/components/variant-sidebar';
 import { simpleTake, takeArea } from './take';
 import { TriedHero } from './tried-heroes';
 import { IconChevronRight } from '@/design/icons/chevron-right';
@@ -57,7 +58,15 @@ import { IconVideoCall } from '@/design/icons/video-call';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useSearchParams } from 'next/navigation';
 import { RangeQuestion } from './range';
-import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
+import {
+  IntroBanner,
+  IntroCard,
+  IntroPanel,
+  PlanHighlight,
+  type IntroReward,
+  type PlanReward,
+} from './reward';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import {
   ALSO,
   STRUGGLES,
@@ -443,13 +452,73 @@ function screenStatus(id: string): ScreenStatus | undefined {
 
 export default function ThriveEnrollment() {
   return (
-    <Suspense fallback={null}>
-      <Enrollment />
-    </Suspense>
+    <VariantSidebar
+      title="Thrive Enrollment"
+      author="Francisca"
+      groups={[
+        {
+          param: 'member',
+          title: 'Member',
+          options: [
+            { id: 'fitbit', label: 'Gets a Fitbit' },
+            { id: 'standard', label: 'No Fitbit', hint: 'Welcome kit only' },
+          ],
+        },
+        {
+          param: 'color',
+          title: 'Fitbit color',
+          options: [
+            { id: 'gradient', label: 'Blue to peach' },
+            { id: 'orange', label: 'Campaign orange', hint: 'From the “is waiting” email' },
+          ],
+        },
+        {
+          param: 'intro',
+          title: 'Intro',
+          options: [
+            { id: 'split', label: 'Side by side', hint: 'Banner on phones' },
+            { id: 'banner', label: 'Top banner', hint: 'One line above the header' },
+            { id: 'solid', label: 'Top banner, solid', hint: 'Always brand blue' },
+            { id: 'card', label: 'Fitbit card', hint: 'Below the gender choices' },
+            { id: 'kit', label: 'Kit and Fitbit card', hint: 'Kit alone without a Fitbit' },
+          ],
+        },
+        {
+          param: 'plan',
+          title: 'Plan page',
+          options: [
+            { id: 'gift', label: 'Gift step', hint: 'Like the welcome journey' },
+            { id: 'image', label: 'Gift step, image first', hint: 'Image replaces the checkmark' },
+            { id: 'card', label: 'Large card', hint: 'Closes the checklist' },
+            { id: 'row', label: 'Slim card', hint: 'Closes the checklist' },
+            { id: 'stack', label: 'All cards', hint: 'Like the steps on the end screen' },
+          ],
+        },
+      ]}
+    >
+      {({ member, color, intro, plan }) => (
+        <Enrollment
+          hasFitbit={member === 'fitbit'}
+          isOrange={member === 'fitbit' && color === 'orange'}
+          introReward={intro as IntroReward}
+          planReward={plan as PlanReward}
+        />
+      )}
+    </VariantSidebar>
   );
 }
 
-function Enrollment() {
+function Enrollment({
+  hasFitbit,
+  isOrange,
+  introReward,
+  planReward,
+}: {
+  hasFitbit: boolean;
+  isOrange: boolean;
+  introReward: IntroReward;
+  planReward: PlanReward;
+}) {
   const requested = useSearchParams().get('step') ?? '';
   const current = JUMP_ORDER.includes(requested) ? requested : JUMP_ORDER[0];
   const [givenAnswers, setAnswers] = useState<Answers>({});
@@ -492,7 +561,12 @@ function Enrollment() {
   const [callDay, setCallDay] = useState(0);
   const [bother, setBother] = useState<Record<string, number>>({});
 
-  const { flow, sections } = buildFlow(answers, pain, surgeryChance, flags);
+  const { flow, sections } = buildFlow(
+    answers,
+    pain,
+    surgeryChance,
+    flags,
+  );
   // The jump menu assumes the back (v1), like withSamples does.
   const menuFlow = buildFlow(
     { area: 'back', ...answers },
@@ -548,7 +622,12 @@ function Enrollment() {
     nextChance = surgeryChance,
     nextFlags = flags,
   ) {
-    const nextFlow = buildFlow(nextAnswers, pain, nextChance, nextFlags).flow;
+    const nextFlow = buildFlow(
+      nextAnswers,
+      pain,
+      nextChance,
+      nextFlags,
+    ).flow;
     const target = JUMP_ORDER.slice(JUMP_ORDER.indexOf(current) + 1).find(
       (id) => nextFlow.includes(id),
     );
@@ -897,11 +976,23 @@ function Enrollment() {
     }
     case 'gender': {
       // Figma "Intro": centered title, two photo cards, a text link and legal copy.
+      const isSplit = introReward === 'split';
       screen = (
-        <div className="mx-auto flex w-full max-w-(--breakpoint-md) flex-col items-center gap-10 px-6 pt-6 pb-28 lg:px-0 lg:py-8">
+        <div
+          className={cn(
+            'relative isolate mx-auto flex w-full flex-1 flex-col items-center gap-10 px-6 py-6 lg:py-8',
+            isSplit
+              ? 'max-lg:max-w-(--breakpoint-md) lg:mx-0 lg:w-3/5 lg:justify-center lg:px-16'
+              : 'max-w-(--breakpoint-md) lg:px-0',
+          )}
+        >
+          {isSplit && <IntroPanel hasFitbit={hasFitbit} isOrange={isOrange} />}
           <motion.div
             {...rise(0)}
-            className="text-foreground-neutral-default flex flex-col items-center gap-4 text-center"
+            className={cn(
+              'text-foreground-neutral-default flex flex-col items-center gap-4 text-center',
+              isSplit && 'lg:max-w-xl lg:w-full lg:items-start lg:text-left',
+            )}
           >
             <h1 className="font-serif text-[28px] leading-9 tracking-[-0.4px] lg:text-[42px] lg:leading-[50px]">
               Physical therapy from home
@@ -913,7 +1004,7 @@ function Enrollment() {
           <motion.div
             {...rise(0.15)}
             role="radiogroup"
-            className="flex w-full gap-4"
+            className={cn('flex w-full gap-4', isSplit && 'lg:max-w-xl')}
           >
             {GENDERS.map((item) => (
               <GenderCard
@@ -926,7 +1017,7 @@ function Enrollment() {
           </motion.div>
           <motion.div
             {...rise(0.3)}
-            className="-mt-4 flex flex-col items-center gap-6"
+            className={cn('-mt-4 flex w-full flex-col items-center gap-6', isSplit && 'lg:max-w-xl')}
           >
             <button
               type="button"
@@ -936,6 +1027,14 @@ function Enrollment() {
               Other or prefer not to say
               <IconChevronRight className="size-5 transition-transform group-hover:translate-x-0.5" />
             </button>
+            {(introReward === 'kit' ||
+              (introReward === 'card' && hasFitbit)) && (
+              <IntroCard
+                hasFitbit={hasFitbit}
+                hasKit={introReward === 'kit'}
+                isOrange={isOrange}
+              />
+            )}
             <p className="text-body-small-default text-foreground-neutral-faded max-w-[400px] text-center leading-[18px]">
               By selecting a gender and starting, I agree to Sword Health’s{' '}
               <a
@@ -966,13 +1065,14 @@ function Enrollment() {
               </a>
               .
             </p>
+            {hasFitbit && (
+              <p className="text-body-small-default text-foreground-neutral-faded -mt-2">
+                *Restrictions apply
+              </p>
+            )}
           </motion.div>
-        </div>
-      );
-      // Mobile only: on desktop the header has the Log in button.
-      footer = (
-        <div className="absolute inset-x-0 bottom-0 px-6 py-6 lg:hidden">
-          <p className="text-body-medium-default text-foreground-neutral-default text-center">
+          {/* Mobile only: on desktop the header has the Log in button. */}
+          <p className="text-body-medium-default text-foreground-neutral-default mt-auto text-center lg:hidden">
             Already have an account?{' '}
             <a
               href="#login"
@@ -983,6 +1083,7 @@ function Enrollment() {
           </p>
         </div>
       );
+      footer = null;
       break;
     }
     case 'socialProof': {
@@ -1894,18 +1995,11 @@ function Enrollment() {
           </div>
           <div className="flex flex-col gap-4">
             <h2 className="text-title-medium-strong">What’s included</h2>
-            <ul className="flex flex-col gap-3">
-              {[
-                'Your own licensed physical therapist',
-                'Unlimited sessions, anytime, from home',
-                'A free welcome kit, shipped once you start',
-              ].map((item) => (
-                <li key={item} className="text-body-large-default flex gap-3">
-                  <IconCheck className="text-foreground-brand-default mt-1 size-4 shrink-0" />
-                  {item}
-                </li>
-              ))}
-            </ul>
+            <PlanHighlight
+              variant={planReward}
+              hasFitbit={hasFitbit}
+              isOrange={isOrange}
+            />
           </div>
           <div className="flex flex-col gap-4">
             <h2 className="text-title-medium-strong">What members say</h2>
@@ -2508,6 +2602,15 @@ function Enrollment() {
       {/* Phones: no double-tap zoom, and 16px fields so iOS doesn't zoom in on focus. */}
       <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh touch-manipulation flex-col overflow-hidden max-md:[&_input]:text-[16px] max-md:[&_select]:text-[16px] max-md:[&_textarea]:text-[16px]">
         <GradientBackground />
+        {current === 'gender' &&
+          hasFitbit &&
+          ['split', 'banner', 'solid'].includes(introReward) && (
+            <IntroBanner
+              isSolid={introReward === 'solid'}
+              isOrange={isOrange}
+              className={cn(introReward === 'split' && 'lg:hidden')}
+            />
+          )}
         {/* Figma web-header: back + logo left, progress centered, actions right. */}
         {/* Desktop: clicking the navbar (outside its buttons) opens the page list. */}
         <header
