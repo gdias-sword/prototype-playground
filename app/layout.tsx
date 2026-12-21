@@ -5,7 +5,6 @@ import { headers } from 'next/headers';
 import Scootch from 'scootch';
 
 import { CommentLayer } from '@/components/comments/comment-layer';
-import { readPlaygroundUsername } from '@/playground/identity';
 import { readPrototypeProduct } from '@/playground/product-theme';
 
 const sans = Figtree({ subsets: ['latin'], variable: '--font-figtree' });
@@ -35,7 +34,7 @@ export default async function RootLayout({
         className="bg-background-neutral-default text-foreground-neutral-default relative min-h-dvh font-sans antialiased"
       >
         {children}
-        <CommentLayer username={readPlaygroundUsername()} />
+        <CommentLayer />
         <Scootch />
       </body>
     </html>

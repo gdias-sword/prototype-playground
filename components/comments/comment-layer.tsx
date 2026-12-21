@@ -37,7 +37,7 @@ interface PinPlacement {
   visible: boolean;
 }
 
-export function CommentLayer({ username }: { username: string | null }) {
+export function CommentLayer() {
   const pathname = usePathname();
   const prototypePath = prototypePathname(pathname);
   const [availability, setAvailability] = useState<Availability>('loading');
@@ -467,10 +467,7 @@ export function CommentLayer({ username }: { username: string | null }) {
       <PrototypeToolbar
         path={prototypePath ?? ''}
         canPublish={
-          process.env.NODE_ENV === 'development' &&
-          username != null &&
-          prototypePath != null &&
-          prototypePath.startsWith(`/${username}/`)
+          process.env.NODE_ENV === 'development' && prototypePath != null
         }
         comments={{
           availability,
