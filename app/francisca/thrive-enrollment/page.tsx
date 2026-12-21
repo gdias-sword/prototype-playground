@@ -2,6 +2,7 @@
 
 import { CelebrationMark } from './summary/celebration';
 import { ResultsFigma } from './results';
+import { ControlsSidebar } from '@/components/controls-sidebar';
 import { VariantSidebar } from '@/components/variant-sidebar';
 import { simpleTake, takeArea } from './take';
 import { TriedHero } from './tried-heroes';
@@ -58,10 +59,11 @@ import { IconVideoCall } from '@/design/icons/video-call';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useSearchParams } from 'next/navigation';
 import { RangeQuestion } from './range';
+import { planCardControls } from './plan-card-controls';
 import {
+  FitbitDisclaimer,
   IntroBanner,
   PlanHighlight,
-  type PlanImage,
 } from './reward';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import {
@@ -460,33 +462,14 @@ export default function ThriveEnrollment() {
             { id: 'standard', label: 'No Fitbit', hint: 'Welcome kit only' },
           ],
         },
-        {
-          param: 'plan',
-          title: 'Plan page image',
-          options: [
-            { id: 'start', label: 'Start' },
-            { id: 'end', label: 'End' },
-          ],
-        },
       ]}
     >
-      {({ member, plan }) => (
-        <Enrollment
-          hasFitbit={member === 'fitbit'}
-          planImage={plan as PlanImage}
-        />
-      )}
+      {({ member }) => <Enrollment hasFitbit={member === 'fitbit'} />}
     </VariantSidebar>
   );
 }
 
-function Enrollment({
-  hasFitbit,
-  planImage,
-}: {
-  hasFitbit: boolean;
-  planImage: PlanImage;
-}) {
+function Enrollment({ hasFitbit }: { hasFitbit: boolean }) {
   const requested = useSearchParams().get('step') ?? '';
   const current = JUMP_ORDER.includes(requested) ? requested : JUMP_ORDER[0];
   const [givenAnswers, setAnswers] = useState<Answers>({});
@@ -1014,9 +997,7 @@ function Enrollment({
               .
             </p>
             {hasFitbit && (
-              <p className="text-body-small-default text-foreground-neutral-faded -mt-2">
-                *Restrictions apply
-              </p>
+              <FitbitDisclaimer className="-mt-2 max-w-[400px] text-center leading-[18px]" />
             )}
           </motion.div>
           {/* Mobile only: on desktop the header has the Log in button. */}
@@ -1943,7 +1924,15 @@ function Enrollment({
           </div>
           <div className="flex flex-col gap-4">
             <h2 className="text-title-medium-strong">What’s included</h2>
-            <PlanHighlight image={planImage} hasFitbit={hasFitbit} />
+            {/* Wired here, not at the route, so the controls only show on this screen. */}
+            <ControlsSidebar title="Plan card" controls={planCardControls}>
+              {(tuning) => (
+                <PlanHighlight
+                  hasFitbit={hasFitbit}
+                  tuning={tuning}
+                />
+              )}
+            </ControlsSidebar>
           </div>
           <div className="flex flex-col gap-4">
             <h2 className="text-title-medium-strong">What members say</h2>

@@ -2,10 +2,10 @@ import fitbitPhoto from '@/design/assets/devices/fitbit-front-right.webp';
 import { assetSrc } from '@/design/blueprints/enrollment/shell';
 import { IconCheck } from '@/design/icons/check';
 import { cn } from '@/design/utils';
-import { useId } from 'react';
+import { useId, type CSSProperties } from 'react';
+import giftIcon from './assets/gift.svg';
+import type { PlanCardTuning } from './plan-card-controls';
 import welcomeKit from './summary/assets/welcome-kit-card.webp';
-
-export type PlanImage = 'start' | 'end';
 
 /** Picks up the story members clicked on in the email. The page overlaps its bottom 24px, like a card on top. */
 export function IntroBanner() {
@@ -28,15 +28,27 @@ export function IntroBanner() {
   );
 }
 
-/** What's included. Everything that ships to the member is one step: kit and Fitbit, or the kit alone. */
+/** What's included, on the same icon column as the milestones above. Everything that ships to the member is one step: kit and Fitbit, or the kit alone. */
 export function PlanHighlight({
-  image,
   hasFitbit,
+  tuning,
 }: {
-  image: PlanImage;
   hasFitbit: boolean;
+  tuning: PlanCardTuning;
 }) {
-  const isStart = image === 'start';
+  // Positive X moves towards the text, on the left.
+  const place = (x: number, y: number, scale: number) =>
+    `translate(${-x}px, ${y}px) scale(${scale / 100})`;
+  const placement = {
+    '--kit': place(tuning.kitXMobile, tuning.kitYMobile, tuning.kitScaleMobile),
+    '--kit-lg': place(tuning.kitX, tuning.kitY, tuning.kitScale),
+    '--fitbit': place(
+      tuning.fitbitXMobile,
+      tuning.fitbitYMobile,
+      tuning.fitbitScaleMobile,
+    ),
+    '--fitbit-lg': place(tuning.fitbitX, tuning.fitbitY, tuning.fitbitScale),
+  } as CSSProperties;
 
   return (
     <>
@@ -45,83 +57,125 @@ export function PlanHighlight({
           'Your own licensed physical therapist',
           'Unlimited sessions, anytime, from home',
         ].map((item) => (
-          <li key={item} className="text-body-large-default flex gap-3">
-            <IconCheck className="text-foreground-brand-default mt-1 size-4 shrink-0" />
-            {item}
+          <li key={item} className="flex gap-4">
+            <span className="bg-background-brand-default/10 text-foreground-brand-default flex size-8 shrink-0 items-center justify-center rounded-full">
+              <IconCheck className="size-4" />
+            </span>
+            <span className="text-body-large-default py-1 text-balance">
+              {item}
+            </span>
           </li>
         ))}
-        <li
-          className={cn(
-            'relative isolate mt-1 flex min-h-28 items-center overflow-hidden rounded-3xl',
-            isStart && 'flex-row-reverse',
-          )}
-        >
-          <Gradient className={cn(isStart && '-scale-x-100')} />
-          <div
-            className={cn(
-              'flex min-w-0 flex-1 flex-col gap-1 py-4',
-              isStart ? 'pr-5' : 'pl-5 lg:pl-6',
-            )}
-          >
-            <h3 className="text-title-small-strong">
-              {hasFitbit
-                ? 'Your welcome kit and free Fitbit®*'
-                : 'Your free welcome kit'}
-            </h3>
-            <p className="text-body-medium-default">
-              {hasFitbit
-                ? 'Exercise from home and track your progress.'
-                : 'Shipped to your door once you start.'}
-            </p>
-          </div>
-          <div
-            aria-hidden
-            className={cn(
-              'relative shrink-0 self-stretch',
-              hasFitbit ? 'w-36 lg:w-56' : 'w-32 lg:w-48',
-            )}
-          >
-            <img
-              alt=""
-              src={assetSrc(welcomeKit)}
-              className={cn(
-                'absolute top-1/2 h-32 w-auto max-w-none -translate-y-1/2 lg:h-36',
-                isStart ? '-left-16 lg:-left-6' : '-right-16 lg:-right-6',
-              )}
+        <li className="mt-1 flex gap-4">
+          {/* The entry journey's gift step (Figma 20683:9730). */}
+          <span className="via-lilac-400/20 mt-2 flex size-8 shrink-0 items-center justify-center rounded-full bg-linear-120 from-red-400/20 to-blue-500/20">
+            <img alt="" src={assetSrc(giftIcon)} className="size-5" />
+          </span>
+          <div className="relative isolate flex min-h-28 min-w-0 flex-1 items-center overflow-hidden rounded-3xl">
+            <Gradient
+              blend={{
+                position: 100 - tuning.blendPosition,
+                width: tuning.blendWidth,
+                opacity: tuning.blendOpacity,
+              }}
+              blue={{
+                x: GRADIENT_WIDTH - tuning.blueX,
+                y: tuning.blueY,
+                size: tuning.blueSize,
+                opacity: tuning.blueOpacity,
+              }}
+              peach={{
+                x: GRADIENT_WIDTH - tuning.peachX,
+                y: tuning.peachY,
+                size: tuning.peachSize,
+                opacity: tuning.peachOpacity,
+              }}
             />
-            {hasFitbit && (
+            <div className="flex min-w-0 flex-1 flex-col gap-1 py-4 pl-5 lg:pl-6">
+              <h3 className="text-title-small-strong">
+                {hasFitbit
+                  ? 'Your welcome kit and free Fitbit®*'
+                  : 'Your free welcome kit'}
+              </h3>
+              <p className="text-body-medium-default">
+                {hasFitbit
+                  ? 'Exercise from home and track your progress.'
+                  : 'Shipped to your door once you start.'}
+              </p>
+            </div>
+            <div
+              aria-hidden
+              style={placement}
+              className={cn(
+                'relative shrink-0 self-stretch',
+                hasFitbit ? 'w-28 lg:w-56' : 'w-24 lg:w-48',
+              )}
+            >
               <img
                 alt=""
-                src={assetSrc(fitbitPhoto)}
-                className={cn(
-                  'absolute top-1/2 h-32 w-auto max-w-none -translate-y-2/5',
-                  isStart ? 'right-1 lg:right-2' : 'left-1 lg:left-2',
-                )}
+                src={assetSrc(welcomeKit)}
+                className="absolute top-1/2 -right-16 h-32 w-auto max-w-none -translate-y-1/2 transform-(--kit) lg:-right-6 lg:h-36 lg:transform-(--kit-lg)"
               />
-            )}
+              {hasFitbit && (
+                <img
+                  alt=""
+                  src={assetSrc(fitbitPhoto)}
+                  className="absolute top-1/2 left-1 h-32 w-auto max-w-none -translate-y-2/5 transform-(--fitbit) lg:left-2 lg:transform-(--fitbit-lg)"
+                />
+              )}
+            </div>
           </div>
         </li>
       </ul>
-      {hasFitbit && (
-        <p className="text-body-small-default text-foreground-neutral-faded">
-          *Restrictions apply
-        </p>
-      )}
+      {hasFitbit && <FitbitDisclaimer className="pl-12" />}
     </>
   );
 }
 
-// The emails' blue merging into orange, shared so the banner and plan card match.
-function Gradient({ className }: { className?: string }) {
+/** The same terms as the emails. Sits below a Fitbit photo, which "shown above" refers to. */
+export function FitbitDisclaimer({ className }: { className?: string }) {
+  return (
+    <p
+      className={cn(
+        'text-body-small-default text-foreground-neutral-faded',
+        className,
+      )}
+    >
+      *Available for enrollments through December 31, 2026. Subject to stock
+      availability. Fitbit® is received after completing 5 sessions. Fitbit
+      model may be the one shown above or a newer model.
+    </p>
+  );
+}
+
+const GRADIENT_WIDTH = 700;
+
+interface Glow {
+  x: number;
+  y: number;
+  size: number;
+  opacity: number;
+}
+
+// The emails' blue merging into orange, shared by the banner and plan card.
+// The defaults are the banner's; the plan card passes its tuned values.
+function Gradient({
+  blend = { position: 50, width: 25, opacity: 100 },
+  blue = { x: 130, y: 210, size: 100, opacity: 80 },
+  peach = { x: 590, y: -10, size: 100, opacity: 80 },
+}: {
+  blend?: { position: number; width: number; opacity: number };
+  blue?: Glow;
+  peach?: Glow;
+}) {
   const id = useId();
+  const blendStart = Math.max(0, blend.position - blend.width / 2);
+  const blendEnd = Math.min(100, blend.position + blend.width / 2);
 
   return (
     <div
       aria-hidden
-      className={cn(
-        'bg-background-neutral-default pointer-events-none absolute inset-0 -z-10 overflow-hidden',
-        className,
-      )}
+      className="bg-background-neutral-default pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
       <svg
         viewBox="0 0 700 200"
@@ -131,8 +185,8 @@ function Gradient({ className }: { className?: string }) {
         <defs>
           <linearGradient id={`${id}-base`}>
             <stop stopColor="#A4C5F6" />
-            <stop offset="37.5%" stopColor="#C7DDFB" />
-            <stop offset="62.5%" stopColor="#F6E3E0" />
+            <stop offset={`${blendStart}%`} stopColor="#C7DDFB" />
+            <stop offset={`${blendEnd}%`} stopColor="#F6E3E0" />
             <stop offset="1" stopColor="#FBC3A4" />
           </linearGradient>
           <radialGradient
@@ -141,9 +195,9 @@ function Gradient({ className }: { className?: string }) {
             cx="0"
             cy="0"
             r="1"
-            gradientTransform="translate(130 210) scale(230 200)"
+            gradientTransform={`translate(${blue.x} ${blue.y}) scale(${2.3 * blue.size} ${2 * blue.size})`}
           >
-            <stop stopColor="#7AA8EE" stopOpacity="0.8" />
+            <stop stopColor="#7AA8EE" stopOpacity={blue.opacity / 100} />
             <stop offset="1" stopColor="#7AA8EE" stopOpacity="0" />
           </radialGradient>
           <radialGradient
@@ -152,14 +206,19 @@ function Gradient({ className }: { className?: string }) {
             cx="0"
             cy="0"
             r="1"
-            gradientTransform="translate(590 -10) scale(230 210)"
+            gradientTransform={`translate(${peach.x} ${peach.y}) scale(${2.3 * peach.size} ${2.1 * peach.size})`}
           >
-            <stop stopColor="#F9A27A" stopOpacity="0.8" />
+            <stop stopColor="#F9A27A" stopOpacity={peach.opacity / 100} />
             <stop offset="1" stopColor="#F9A27A" stopOpacity="0" />
           </radialGradient>
         </defs>
         {['base', 'blue', 'peach'].map((layer) => (
-          <path key={layer} fill={`url(#${id}-${layer})`} d="M0 0h700v200H0z" />
+          <path
+            key={layer}
+            fill={`url(#${id}-${layer})`}
+            fillOpacity={layer === 'base' ? blend.opacity / 100 : undefined}
+            d="M0 0h700v200H0z"
+          />
         ))}
       </svg>
     </div>
