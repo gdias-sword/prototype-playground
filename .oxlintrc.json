@@ -8,7 +8,14 @@
     "sword/no-raw-colors": "error",
     "sword/no-unknown-tokens": "error",
     "sword/no-restyle": "error",
+    "sword/no-rebuilt-primitives": "error",
     "sword/no-arbitrary-values": "error",
     "sword/no-inline-styles": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["design/components/**"],
+      "rules": { "sword/no-rebuilt-primitives": "off" }
+    }
+  ]
 }
