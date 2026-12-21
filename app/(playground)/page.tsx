@@ -1,14 +1,14 @@
 import { CreatePrototypeDialog } from '@/components/create-prototype-dialog';
 import { Gallery } from '@/components/gallery';
+import { getActivePrototypes } from '@/playground/activity';
 import { readPlaygroundUsername } from '@/playground/identity';
-import { getPrototypes } from '@/playground/prototypes';
 
 export default async function Playground({
   searchParams,
 }: {
   searchParams: Promise<{ author?: string | string[] }>;
 }) {
-  const prototypes = getPrototypes();
+  const prototypes = await getActivePrototypes();
   const playgroundUsername = readPlaygroundUsername();
   const { author } = await searchParams;
 
@@ -20,7 +20,7 @@ export default async function Playground({
             Prototypes
           </h1>
           <p className="text-body-large-default text-foreground-neutral-faded">
-            Every prototype in the gallery, newest first.
+            Every prototype in the gallery, most recently updated first.
           </p>
         </div>
         {playgroundUsername ? (

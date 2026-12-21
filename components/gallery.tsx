@@ -2,14 +2,14 @@
 
 import { PlaygroundItem } from '@/components/playground-item';
 import { Input } from '@/design/components/input';
-import type { Prototype } from '@/playground/prototypes';
+import type { ActivePrototype } from '@/playground/activity';
 import { teams } from '@/playground/teams';
 import { Search } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 
 interface GalleryProps {
-  prototypes: Prototype[];
+  prototypes: ActivePrototype[];
   author?: string;
 }
 
@@ -25,7 +25,10 @@ export function Gallery({ prototypes, author }: GalleryProps) {
     const normalizedQuery = query.trim().toLowerCase();
 
     return prototypes.filter((prototype) => {
-      const matchesAuthor = !author || prototype.username === author;
+      const matchesAuthor =
+        !author ||
+        prototype.username === author ||
+        prototype.collaborators.some(({ username }) => username === author);
       const matchesCategory =
         category === 'All' || prototype.author.team === category;
       const matchesQuery =
@@ -35,6 +38,7 @@ export function Gallery({ prototypes, author }: GalleryProps) {
           prototype.description,
           prototype.author.name,
           prototype.username,
+          ...prototype.collaborators.map(({ name }) => name),
         ]
           .filter(Boolean)
           .some((value) => value!.toLowerCase().includes(normalizedQuery));
