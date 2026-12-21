@@ -60,11 +60,9 @@ import { useSearchParams } from 'next/navigation';
 import { RangeQuestion } from './range';
 import {
   IntroBanner,
-  IntroCard,
-  IntroPanel,
   PlanHighlight,
-  type IntroReward,
-  type PlanReward,
+  type BannerCopy,
+  type PlanImage,
 } from './reward';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import {
@@ -465,43 +463,31 @@ export default function ThriveEnrollment() {
           ],
         },
         {
-          param: 'color',
-          title: 'Fitbit color',
+          param: 'banner',
+          title: 'Banner copy',
           options: [
-            { id: 'gradient', label: 'Blue to peach' },
-            { id: 'orange', label: 'Campaign orange', hint: 'From the “is waiting” email' },
-          ],
-        },
-        {
-          param: 'intro',
-          title: 'Intro',
-          options: [
-            { id: 'split', label: 'Side by side', hint: 'Banner on phones' },
-            { id: 'banner', label: 'Top banner', hint: 'One line above the header' },
-            { id: 'solid', label: 'Top banner, solid', hint: 'Always brand blue' },
-            { id: 'card', label: 'Fitbit card', hint: 'Below the gender choices' },
-            { id: 'kit', label: 'Kit and Fitbit card', hint: 'Kit alone without a Fitbit' },
+            { id: 'way', label: 'You’re on your way' },
+            { id: 'waiting', label: 'Is waiting', hint: 'Same line as the email' },
+            { id: 'starts', label: 'Starts here' },
+            { id: 'included', label: 'Thrive comes with' },
+            { id: 'progress', label: 'Track your progress' },
           ],
         },
         {
           param: 'plan',
-          title: 'Plan page',
+          title: 'Plan page image',
           options: [
-            { id: 'gift', label: 'Gift step', hint: 'Like the welcome journey' },
-            { id: 'image', label: 'Gift step, image first', hint: 'Image replaces the checkmark' },
-            { id: 'card', label: 'Large card', hint: 'Closes the checklist' },
-            { id: 'row', label: 'Slim card', hint: 'Closes the checklist' },
-            { id: 'stack', label: 'All cards', hint: 'Like the steps on the end screen' },
+            { id: 'start', label: 'Start' },
+            { id: 'end', label: 'End' },
           ],
         },
       ]}
     >
-      {({ member, color, intro, plan }) => (
+      {({ member, banner, plan }) => (
         <Enrollment
           hasFitbit={member === 'fitbit'}
-          isOrange={member === 'fitbit' && color === 'orange'}
-          introReward={intro as IntroReward}
-          planReward={plan as PlanReward}
+          bannerCopy={banner as BannerCopy}
+          planImage={plan as PlanImage}
         />
       )}
     </VariantSidebar>
@@ -510,14 +496,12 @@ export default function ThriveEnrollment() {
 
 function Enrollment({
   hasFitbit,
-  isOrange,
-  introReward,
-  planReward,
+  bannerCopy,
+  planImage,
 }: {
   hasFitbit: boolean;
-  isOrange: boolean;
-  introReward: IntroReward;
-  planReward: PlanReward;
+  bannerCopy: BannerCopy;
+  planImage: PlanImage;
 }) {
   const requested = useSearchParams().get('step') ?? '';
   const current = JUMP_ORDER.includes(requested) ? requested : JUMP_ORDER[0];
@@ -976,23 +960,11 @@ function Enrollment({
     }
     case 'gender': {
       // Figma "Intro": centered title, two photo cards, a text link and legal copy.
-      const isSplit = introReward === 'split';
       screen = (
-        <div
-          className={cn(
-            'relative isolate mx-auto flex w-full flex-1 flex-col items-center gap-10 px-6 py-6 lg:py-8',
-            isSplit
-              ? 'max-lg:max-w-(--breakpoint-md) lg:mx-0 lg:w-3/5 lg:justify-center lg:px-16'
-              : 'max-w-(--breakpoint-md) lg:px-0',
-          )}
-        >
-          {isSplit && <IntroPanel hasFitbit={hasFitbit} isOrange={isOrange} />}
+        <div className="mx-auto flex w-full max-w-(--breakpoint-md) flex-1 flex-col items-center gap-10 px-6 py-6 lg:px-0 lg:py-8">
           <motion.div
             {...rise(0)}
-            className={cn(
-              'text-foreground-neutral-default flex flex-col items-center gap-4 text-center',
-              isSplit && 'lg:max-w-xl lg:w-full lg:items-start lg:text-left',
-            )}
+            className="text-foreground-neutral-default flex flex-col items-center gap-4 text-center"
           >
             <h1 className="font-serif text-[28px] leading-9 tracking-[-0.4px] lg:text-[42px] lg:leading-[50px]">
               Physical therapy from home
@@ -1004,7 +976,7 @@ function Enrollment({
           <motion.div
             {...rise(0.15)}
             role="radiogroup"
-            className={cn('flex w-full gap-4', isSplit && 'lg:max-w-xl')}
+            className="flex w-full gap-4"
           >
             {GENDERS.map((item) => (
               <GenderCard
@@ -1017,7 +989,7 @@ function Enrollment({
           </motion.div>
           <motion.div
             {...rise(0.3)}
-            className={cn('-mt-4 flex w-full flex-col items-center gap-6', isSplit && 'lg:max-w-xl')}
+            className="-mt-4 flex w-full flex-col items-center gap-6"
           >
             <button
               type="button"
@@ -1027,14 +999,6 @@ function Enrollment({
               Other or prefer not to say
               <IconChevronRight className="size-5 transition-transform group-hover:translate-x-0.5" />
             </button>
-            {(introReward === 'kit' ||
-              (introReward === 'card' && hasFitbit)) && (
-              <IntroCard
-                hasFitbit={hasFitbit}
-                hasKit={introReward === 'kit'}
-                isOrange={isOrange}
-              />
-            )}
             <p className="text-body-small-default text-foreground-neutral-faded max-w-[400px] text-center leading-[18px]">
               By selecting a gender and starting, I agree to Sword Health’s{' '}
               <a
@@ -1995,11 +1959,7 @@ function Enrollment({
           </div>
           <div className="flex flex-col gap-4">
             <h2 className="text-title-medium-strong">What’s included</h2>
-            <PlanHighlight
-              variant={planReward}
-              hasFitbit={hasFitbit}
-              isOrange={isOrange}
-            />
+            <PlanHighlight image={planImage} hasFitbit={hasFitbit} />
           </div>
           <div className="flex flex-col gap-4">
             <h2 className="text-title-medium-strong">What members say</h2>
@@ -2602,15 +2562,7 @@ function Enrollment({
       {/* Phones: no double-tap zoom, and 16px fields so iOS doesn't zoom in on focus. */}
       <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh touch-manipulation flex-col overflow-hidden max-md:[&_input]:text-[16px] max-md:[&_select]:text-[16px] max-md:[&_textarea]:text-[16px]">
         <GradientBackground />
-        {current === 'gender' &&
-          hasFitbit &&
-          ['split', 'banner', 'solid'].includes(introReward) && (
-            <IntroBanner
-              isSolid={introReward === 'solid'}
-              isOrange={isOrange}
-              className={cn(introReward === 'split' && 'lg:hidden')}
-            />
-          )}
+        {current === 'gender' && hasFitbit && <IntroBanner copy={bannerCopy} />}
         {/* Figma web-header: back + logo left, progress centered, actions right. */}
         {/* Desktop: clicking the navbar (outside its buttons) opens the page list. */}
         <header
