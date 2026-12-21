@@ -1,6 +1,7 @@
 'use client';
 
 import { SwordLogo } from '@/design/assets/logos/sword';
+import { Button } from '@/design/components/button';
 import { Accessibility, ChevronDown, Globe } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
@@ -92,12 +93,9 @@ export default function Eligibility() {
             className="text-foreground-neutral-default size-5"
             strokeWidth={1.5}
           />
-          <button
-            type="button"
-            className="border-border-neutral-inverse text-body-medium-strong text-foreground-neutral-default hover:bg-background-neutral-subtle h-10 cursor-pointer rounded-xl border px-6 transition-colors"
-          >
+          <Button variant="outline" size="small">
             Log in
-          </button>
+          </Button>
         </div>
       </header>
 

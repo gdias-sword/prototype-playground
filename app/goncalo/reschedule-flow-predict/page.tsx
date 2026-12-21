@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/design/components/button';
 import { useMemo, useState } from 'react';
 
 function getDaysInMonth(year: number, month: number) {
@@ -418,12 +419,7 @@ export default function RescheduleFlowPredict() {
             {selectedSlot?.range}
           </strong>
         </p>
-        <button
-          onClick={handleConfirm}
-          className="bg-background-brand-default hover:bg-background-brand-strong text-body-medium-strong text-foreground-neutral-inverse shrink-0 rounded-2xl px-8 py-3 transition-colors duration-[0.12s]"
-        >
-          Reschedule call
-        </button>
+        <Button onClick={handleConfirm}>Reschedule call</Button>
       </div>
     </div>
   );
@@ -446,16 +442,16 @@ export default function RescheduleFlowPredict() {
             </strong>
             .
           </p>
-          <button
+          <Button
             onClick={() => {
               setConfirmed(false);
               setSelectedDay(null);
               setSelectedSlot(null);
             }}
-            className="bg-background-brand-default hover:bg-background-brand-strong text-body-large-strong text-foreground-neutral-inverse mt-2 rounded-xl px-6 py-3 transition-colors duration-[0.12s]"
+            className="mt-2"
           >
             Start over
-          </button>
+          </Button>
         </div>
       </div>
     );
