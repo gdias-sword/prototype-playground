@@ -118,3 +118,11 @@ import { Button } from '@/phoenix/components/button';
 ```bash
 npm run format
 ```
+
+## Linting
+
+```bash
+npm run lint
+```
+
+Finds colors, sizes and styles that bypass the design system, and names the closest token. Run `npx oxlint --fix` to replace exact matches. The rules live in `lint/`, and `npm test` runs their tests.
