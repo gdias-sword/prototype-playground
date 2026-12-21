@@ -114,6 +114,7 @@ export function CodeInput({
         </label>
         {labelAction}
       </div>
+      {/* oxlint-disable-next-line sword/no-rebuilt-primitives -- 64px field, no matching size */}
       <input
         id={inputId}
         ref={inputRef}

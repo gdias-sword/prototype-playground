@@ -13,6 +13,7 @@ const TOTAL_REPS = 3;
 
 function PauseButton({ onClick }: { onClick: () => void }) {
   return (
+    // oxlint-disable-next-line sword/no-rebuilt-primitives -- white icon button, no matching variant
     <button
       type="button"
       aria-label="Pause"

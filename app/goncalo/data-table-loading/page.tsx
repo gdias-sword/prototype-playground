@@ -345,6 +345,7 @@ function PatientRow({ patient }: { patient: Patient }) {
       </Cell>
       <Cell>
         {invited ? (
+          // oxlint-disable-next-line sword/no-rebuilt-primitives -- 32px table action, no matching size
           <button
             type="button"
             className="bg-background-neutral-subtle text-body-small-strong h-8 rounded-lg px-4 whitespace-nowrap"

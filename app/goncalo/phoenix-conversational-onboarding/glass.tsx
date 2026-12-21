@@ -118,6 +118,7 @@ export function GlassField({
   ...props
 }: InputHTMLAttributes<HTMLInputElement>) {
   return (
+    // oxlint-disable-next-line sword/no-rebuilt-primitives -- translucent glass field
     <input
       className={cn(
         'text-body-large-default text-foreground-neutral-strong placeholder:text-foreground-neutral-faded border-border-overlay-default/70 bg-background-neutral-default/55 shadow-large w-full rounded-full border px-5 py-3.5 backdrop-blur-xl outline-none',
