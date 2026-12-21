@@ -1,26 +1,22 @@
-import type { Prototype } from '@/playground/prototypes';
-import { Avatar, AvatarFallback } from '@/design/components/avatar';
+import { PersonAvatar } from '@/components/person-avatar';
+import type { ActivePrototype } from '@/playground/activity';
 import Link from 'next/link';
 
 interface PlaygroundItemProps {
-  prototype: Prototype;
+  prototype: ActivePrototype;
 }
 
-function formatCreatedDate(created: string) {
+function formatDate(date: string) {
   return new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
-  }).format(new Date(`${created}T00:00:00`));
+    timeZone: 'UTC',
+  }).format(new Date(date));
 }
 
 export function PlaygroundItem({ prototype }: PlaygroundItemProps) {
-  const initials = prototype.author.name
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const people = [prototype.author, ...prototype.collaborators];
 
   return (
     <li>
@@ -30,11 +26,17 @@ export function PlaygroundItem({ prototype }: PlaygroundItemProps) {
       >
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Avatar>
-              <AvatarFallback>{initials}</AvatarFallback>
-            </Avatar>
+            <div className="flex shrink-0 -space-x-2">
+              {people.map(({ name }) => (
+                <PersonAvatar
+                  key={name}
+                  name={name}
+                  className="ring-background-neutral-default ring-2"
+                />
+              ))}
+            </div>
             <span className="text-body-medium-subtle text-foreground-neutral-faded truncate">
-              {prototype.author.name}
+              {people.map(({ name }) => name.split(' ')[0]).join(', ')}
             </span>
           </div>
         </div>
@@ -47,7 +49,9 @@ export function PlaygroundItem({ prototype }: PlaygroundItemProps) {
           </p>
         </div>
         <div className="text-body-small-default text-foreground-neutral-faded">
-          {formatCreatedDate(prototype.created)}
+          {prototype.updated
+            ? `Updated ${formatDate(prototype.updated)}`
+            : `Created ${formatDate(prototype.created)}`}
         </div>
       </Link>
     </li>
