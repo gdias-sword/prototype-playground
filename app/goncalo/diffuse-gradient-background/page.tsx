@@ -34,12 +34,12 @@ function Field({
   type: string;
 }) {
   return (
-    <label className="flex w-full flex-col gap-4 text-[14px] leading-5 font-semibold tracking-[0.2px] text-[#2e2e2e]">
+    <label className="flex w-full flex-col gap-4 text-[14px] leading-5 font-semibold text-[#2e2e2e]">
       {label}
       <input
         type={type}
         placeholder={placeholder}
-        className="h-16 w-full rounded-2xl border border-[#c2c2c2] bg-white px-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#2e2e2e] transition-[border-color,box-shadow] outline-none placeholder:text-[#5e5e5e] focus:border-[var(--accent)] focus:ring-3 focus:ring-[var(--accent)]/20"
+        className="h-16 w-full rounded-2xl border border-[#c2c2c2] bg-white px-4 text-[14px] leading-5 font-medium text-[#2e2e2e] transition-[border-color,box-shadow] outline-none placeholder:text-[#5e5e5e] focus:border-[var(--accent)] focus:ring-3 focus:ring-[var(--accent)]/20"
       />
     </label>
   );
@@ -47,7 +47,7 @@ function Field({
 
 function Agreement({ children }: { children: ReactNode }) {
   return (
-    <label className="flex cursor-pointer items-start gap-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#0d0d0d]">
+    <label className="flex cursor-pointer items-start gap-4 text-[14px] leading-5 font-medium text-[#0d0d0d]">
       <input
         type="checkbox"
         className="mt-0 size-8 shrink-0 appearance-none rounded border border-[#c2c2c2] bg-white checked:border-[var(--accent)] checked:bg-[var(--accent)]"
@@ -83,7 +83,7 @@ export default function Eligibility() {
             className="flex cursor-pointer items-center gap-2 text-[#0d0d0d]"
           >
             <Globe className="size-5" strokeWidth={1.5} />
-            <span className="text-[14px] leading-5 font-semibold tracking-[0.2px]">
+            <span className="text-[14px] leading-5 font-semibold">
               US <span className="font-normal">(EN)</span>
             </span>
             <ChevronDown className="size-3" strokeWidth={1.5} />
@@ -91,7 +91,7 @@ export default function Eligibility() {
           <Accessibility className="size-5 text-[#0d0d0d]" strokeWidth={1.5} />
           <button
             type="button"
-            className="h-10 cursor-pointer rounded-xl border border-[#0d0d0d] px-6 text-[14px] leading-5 font-semibold tracking-[0.2px] text-[#0d0d0d] transition-colors hover:bg-[#f2f2f2]"
+            className="h-10 cursor-pointer rounded-xl border border-[#0d0d0d] px-6 text-[14px] leading-5 font-semibold text-[#0d0d0d] transition-colors hover:bg-[#f2f2f2]"
           >
             Log in
           </button>
@@ -113,12 +113,12 @@ export default function Eligibility() {
             <Field key={field.label} {...field} />
           ))}
 
-          <label className="flex w-full flex-col gap-4 text-[14px] leading-5 font-semibold tracking-[0.2px] text-[#2e2e2e]">
+          <label className="flex w-full flex-col gap-4 text-[14px] leading-5 font-semibold text-[#2e2e2e]">
             State
             <span className="relative">
               <select
                 defaultValue=""
-                className="h-16 w-full appearance-none rounded-2xl border border-[#c2c2c2] bg-white px-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#5e5e5e] transition-[border-color,box-shadow] outline-none focus:border-[var(--accent)] focus:ring-3 focus:ring-[var(--accent)]/20"
+                className="h-16 w-full appearance-none rounded-2xl border border-[#c2c2c2] bg-white px-4 text-[14px] leading-5 font-medium text-[#5e5e5e] transition-[border-color,box-shadow] outline-none focus:border-[var(--accent)] focus:ring-3 focus:ring-[var(--accent)]/20"
               >
                 <option value="" disabled>
                   Choose
@@ -163,7 +163,7 @@ export default function Eligibility() {
           <div className="flex justify-center pb-0">
             <button
               type="submit"
-              className="h-12 min-w-[180px] cursor-pointer rounded-2xl bg-[var(--accent)] px-8 text-[14px] leading-5 font-semibold tracking-[0.2px] transition-colors hover:bg-[var(--accent-hover)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              className="h-12 min-w-[180px] cursor-pointer rounded-2xl bg-[var(--accent)] px-8 text-[14px] leading-5 font-semibold transition-colors hover:bg-[var(--accent-hover)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               style={{ color: accentForeground(stops.stop3) }}
             >
               Continue

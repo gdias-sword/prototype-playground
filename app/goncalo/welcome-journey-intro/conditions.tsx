@@ -53,7 +53,7 @@ export function ConditionSelection({
               aria-checked={isSelected}
               onClick={() => onConditionChange(item.label)}
               className={cn(
-                'flex cursor-pointer items-center gap-4 rounded-2xl border bg-white p-4 text-left text-[16px] leading-[22px] font-medium tracking-[0.2px] transition-[border-color,box-shadow]',
+                'flex cursor-pointer items-center gap-4 rounded-2xl border bg-white p-4 text-left text-[16px] leading-[22px] font-medium transition-[border-color,box-shadow]',
                 isSelected
                   ? 'border-[#4a89e8] shadow-[inset_0_0_0_1px_#4a89e8]'
                   : 'border-[#c2c2c2] hover:border-[#8f8f8f]',
@@ -127,7 +127,7 @@ export function ConditionQuestion({ condition }: { condition: string }) {
               aria-checked={isSelected}
               onClick={() => setAnswer(option)}
               className={cn(
-                'flex h-[62px] cursor-pointer items-center rounded-2xl border bg-white px-4 text-left text-[14px] leading-5 font-medium tracking-[0.2px] transition-[border-color,box-shadow]',
+                'flex h-[62px] cursor-pointer items-center rounded-2xl border bg-white px-4 text-left text-[14px] leading-5 font-medium transition-[border-color,box-shadow]',
                 isSelected
                   ? 'border-[#4a89e8] shadow-[inset_0_0_0_1px_#4a89e8]'
                   : 'border-[#c2c2c2] hover:border-[#8f8f8f]',

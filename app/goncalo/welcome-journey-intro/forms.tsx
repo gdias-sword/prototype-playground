@@ -10,7 +10,7 @@ const FIELD = 'h-[52px] rounded-2xl border-[#c2c2c2] px-3 text-[14px]';
 function Checkbox({ children }: { children: ReactNode }) {
   const [isChecked, setIsChecked] = useState(false);
   return (
-    <label className="flex cursor-pointer items-start gap-4 text-[14px] leading-5 tracking-[0.2px]">
+    <label className="flex cursor-pointer items-start gap-4 text-[14px] leading-5">
       <span
         className={`flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${isChecked ? 'border-[#4a89e8] bg-[#4a89e8]' : 'border-[#c2c2c2] bg-white'}`}
       >
@@ -130,7 +130,7 @@ export function AccountSetup() {
           </div>
         </div>
       </div>
-      <p className="flex items-center gap-2 text-[14px] leading-5 tracking-[0.2px]">
+      <p className="flex items-center gap-2 text-[14px] leading-5">
         Why do we need your phone number?
         <Info className="size-5" strokeWidth={1.5} />
       </p>

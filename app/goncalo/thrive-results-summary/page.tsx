@@ -122,7 +122,7 @@ function Header() {
       <div className="flex items-center gap-6 max-lg:hidden">
         <button
           type="button"
-          className="text-body-medium-strong flex cursor-pointer items-center gap-2 tracking-[0.2px]"
+          className="text-body-medium-strong flex cursor-pointer items-center gap-2"
         >
           <IconWorld className="size-6" />
           <span className="flex items-center gap-1">
@@ -141,7 +141,7 @@ function Header() {
         </button>
         <button
           type="button"
-          className="text-body-medium-strong border-foreground-neutral-default flex h-10 cursor-pointer items-center rounded-xl border px-6 tracking-[0.2px]"
+          className="text-body-medium-strong border-foreground-neutral-default flex h-10 cursor-pointer items-center rounded-xl border px-6"
         >
           Log in
         </button>

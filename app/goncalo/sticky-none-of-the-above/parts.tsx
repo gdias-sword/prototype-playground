@@ -167,7 +167,7 @@ function Header() {
     <header className="relative z-4 flex h-16 shrink-0 items-center gap-6 px-4 lg:h-20 lg:gap-12 lg:px-16">
       <SwordLogo className="h-6 w-[97px] shrink-0" />
       <div className="flex-1" />
-      <div className="flex items-center gap-4 text-[14px] leading-5 font-semibold tracking-[0.2px] lg:gap-6">
+      <div className="flex items-center gap-4 text-[14px] leading-5 font-semibold lg:gap-6">
         <button
           type="button"
           className="flex cursor-pointer items-center gap-2"

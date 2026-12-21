@@ -182,7 +182,7 @@ export function FollowUp({
         </svg>
         <div className="flex min-w-0 flex-1 flex-col gap-4 pt-5">
           {label && (
-            <p className="text-body-medium-strong text-foreground-neutral-default tracking-[0.2px]">
+            <p className="text-body-medium-strong text-foreground-neutral-default">
               {label}
             </p>
           )}
@@ -546,7 +546,7 @@ export function SectionProgress({
     <div className="flex flex-col items-center gap-2 lg:gap-3">
       <span
         aria-current="step"
-        className="text-body-medium-strong lg:text-body-large-strong text-foreground-neutral-default tracking-[0.2px]"
+        className="text-body-medium-strong lg:text-body-large-strong text-foreground-neutral-default"
       >
         {names[section]}
       </span>

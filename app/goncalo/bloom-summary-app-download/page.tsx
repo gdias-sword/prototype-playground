@@ -65,7 +65,7 @@ function Header() {
       >
         <img alt="" src={assetSrc(icMenu)} />
       </button>
-      <div className="hidden items-center gap-6 text-[14px] leading-5 font-semibold tracking-[0.2px] lg:flex">
+      <div className="hidden items-center gap-6 text-[14px] leading-5 font-semibold lg:flex">
         <button
           type="button"
           className="flex cursor-pointer items-center gap-2"
@@ -105,7 +105,7 @@ function Content() {
         <div className="relative z-1 flex flex-col">
           <CelebrationMark celebration="confetti" />
           <Rise delay={0.4} className="pt-4 lg:pt-6">
-            <p className="text-[16px] leading-6 tracking-[0.2px] text-foreground-neutral-faded">
+            <p className="text-[16px] leading-6 text-foreground-neutral-faded">
               You’re all set, {MEMBER_FIRST_NAME}
             </p>
           </Rise>
@@ -173,7 +173,7 @@ function AppRating({ className }: { className?: string }) {
             </span>
           </span>
         </span>
-        <span className="text-[14px] leading-5 font-semibold tracking-[0.2px]">
+        <span className="text-[14px] leading-5 font-semibold">
           4.8/5
         </span>
       </span>

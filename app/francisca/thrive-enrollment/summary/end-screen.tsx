@@ -36,7 +36,7 @@ export function EndScreen({ name, area }: { name: string; area: string }) {
             <div className="relative z-1 flex flex-col">
               <CelebrationMark celebration="confetti" />
               <Rise delay={0.4} className="pt-4 lg:pt-6">
-                <p className="text-foreground-neutral-faded text-[16px] leading-6 tracking-[0.2px]">
+                <p className="text-foreground-neutral-faded text-[16px] leading-6">
                   You’re all set{name ? `, ${name}` : ''}
                 </p>
               </Rise>
@@ -96,9 +96,7 @@ function AppRating() {
             </span>
           </span>
         </span>
-        <span className="text-[14px] leading-5 font-semibold tracking-[0.2px]">
-          4.8/5
-        </span>
+        <span className="text-[14px] leading-5 font-semibold">4.8/5</span>
       </span>
     </div>
   );

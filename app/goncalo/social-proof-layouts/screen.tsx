@@ -110,7 +110,7 @@ export function SocialProofScreen() {
           </h1>
         </div>
         <div className="flex w-full flex-col items-center gap-6">
-          <p className="text-[16px] leading-[22px] tracking-[0.2px]">
+          <p className="text-[16px] leading-[22px]">
             People just like you are getting back to the things they love
           </p>
           <figure
@@ -118,17 +118,17 @@ export function SocialProofScreen() {
           >
             <div className="flex flex-col gap-2">
               <IconQuote className="size-8" />
-              <blockquote className="text-[16px] leading-[22px] tracking-[0.2px]">
+              <blockquote className="text-[16px] leading-[22px]">
                 {MARCELO.quote}
               </blockquote>
             </div>
             <figcaption className="flex items-center gap-3">
               <Avatar member={MARCELO} />
               <div className="flex flex-col gap-0.5">
-                <span className="text-[16px] leading-[22px] font-semibold tracking-[0.2px]">
+                <span className="text-[16px] leading-[22px] font-semibold">
                   {MARCELO.name}
                 </span>
-                <span className="text-foreground-neutral-faded text-[14px] leading-5 tracking-[0.2px]">
+                <span className="text-foreground-neutral-faded text-[14px] leading-5">
                   {MARCELO.role}
                 </span>
               </div>

@@ -35,7 +35,7 @@ export function Header() {
     <header className="relative z-20 flex h-16 shrink-0 items-center gap-12 px-6 lg:h-20 lg:px-16">
       <SwordLogo className="h-6 w-[97px]" />
       <div className="flex-1" />
-      <div className="hidden items-center gap-6 text-[14px] leading-5 font-semibold tracking-[0.2px] lg:flex">
+      <div className="hidden items-center gap-6 text-[14px] leading-5 font-semibold lg:flex">
         <button
           type="button"
           className="flex cursor-pointer items-center gap-2"
@@ -103,7 +103,7 @@ export function Footer({
             type="button"
             onClick={onPrevious}
             aria-label="Previous"
-            className="flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-[#e8e8e8] text-[14px] leading-5 font-semibold tracking-[0.2px] transition-colors hover:bg-[#dedede] max-lg:w-12 lg:w-[180px]"
+            className="flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-[#e8e8e8] text-[14px] leading-5 font-semibold transition-colors hover:bg-[#dedede] max-lg:w-12 lg:w-[180px]"
           >
             <ArrowLeft className="size-5 lg:hidden" strokeWidth={1.75} />
             <span className="max-lg:hidden">Previous</span>
@@ -112,7 +112,7 @@ export function Footer({
         <button
           type="button"
           onClick={onContinue}
-          className="flex h-12 cursor-pointer items-center justify-center rounded-2xl bg-[#4a89e8] px-8 text-[14px] leading-5 font-semibold tracking-[0.2px] text-white transition-colors hover:bg-[#3f7bd6] max-lg:flex-1 lg:min-w-[180px]"
+          className="flex h-12 cursor-pointer items-center justify-center rounded-2xl bg-[#4a89e8] px-8 text-[14px] leading-5 font-semibold text-white transition-colors hover:bg-[#3f7bd6] max-lg:flex-1 lg:min-w-[180px]"
         >
           {label}
         </button>
@@ -183,9 +183,7 @@ export function SubHeader({
         {title}
       </h1>
       {description && (
-        <p className="text-[16px] leading-[22px] tracking-[0.2px]">
-          {description}
-        </p>
+        <p className="text-[16px] leading-[22px]">{description}</p>
       )}
     </div>
   );
