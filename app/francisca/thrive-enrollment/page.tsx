@@ -951,7 +951,7 @@ function Enrollment({
             <h1 className="font-serif text-[28px] leading-9 tracking-[-0.4px] lg:text-[42px] lg:leading-[50px]">
               Physical therapy from home
             </h1>
-            <p className="text-body-large-default max-w-[320px] tracking-[0.2px] lg:max-w-none">
+            <p className="text-body-large-default max-w-[320px] lg:max-w-none">
               Choose your gender to start building your personalized plan
             </p>
           </motion.div>
@@ -976,7 +976,7 @@ function Enrollment({
             <button
               type="button"
               onClick={() => answer('gender', 'other')}
-              className="text-body-medium-strong text-foreground-neutral-default group flex h-12 cursor-pointer items-center justify-center gap-2 px-4 tracking-[0.2px]"
+              className="text-body-medium-strong text-foreground-neutral-default group flex h-12 cursor-pointer items-center justify-center gap-2 px-4"
             >
               Other or prefer not to say
               <IconChevronRight className="size-5 transition-transform group-hover:translate-x-0.5" />
@@ -1017,7 +1017,7 @@ function Enrollment({
       // Mobile only: on desktop the header has the Log in button.
       footer = (
         <div className="absolute inset-x-0 bottom-0 px-6 py-6 lg:hidden">
-          <p className="text-body-medium-default text-foreground-neutral-default text-center tracking-[0.2px]">
+          <p className="text-body-medium-default text-foreground-neutral-default text-center">
             Already have an account?{' '}
             <a
               href="#login"
@@ -2596,7 +2596,7 @@ function Enrollment({
             <button
               type="button"
               className={cn(
-                'text-body-medium-strong flex cursor-pointer items-center gap-2 tracking-[0.2px]',
+                'text-body-medium-strong flex cursor-pointer items-center gap-2',
                 canGoBack && 'max-lg:hidden',
               )}
             >
@@ -2620,7 +2620,7 @@ function Enrollment({
             </button>
             <a
               href="#login"
-              className="text-body-medium-strong border-foreground-neutral-default flex h-10 items-center rounded-xl border px-6 tracking-[0.2px] max-lg:hidden"
+              className="text-body-medium-strong border-foreground-neutral-default flex h-10 items-center rounded-xl border px-6 max-lg:hidden"
             >
               Log in
             </a>

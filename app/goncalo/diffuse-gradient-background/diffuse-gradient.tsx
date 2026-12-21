@@ -151,7 +151,7 @@ export function DiffuseGradient({
             onChange={(event) =>
               onThemeChange(event.target.value as GradientTheme)
             }
-            className="h-11 cursor-pointer appearance-none rounded-2xl border border-[#e2e2e2] bg-white/90 py-0 pr-10 pl-4 text-[14px] leading-5 font-semibold tracking-[0.2px] text-[#0d0d0d] shadow-[0_8px_24px_rgba(13,13,13,0.08)] backdrop-blur-md transition-[border-color,box-shadow] outline-none focus:border-[#0d0d0d] focus:ring-3 focus:ring-[#0d0d0d]/10"
+            className="h-11 cursor-pointer appearance-none rounded-2xl border border-[#e2e2e2] bg-white/90 py-0 pr-10 pl-4 text-[14px] leading-5 font-semibold text-[#0d0d0d] shadow-[0_8px_24px_rgba(13,13,13,0.08)] backdrop-blur-md transition-[border-color,box-shadow] outline-none focus:border-[#0d0d0d] focus:ring-3 focus:ring-[#0d0d0d]/10"
           >
             {(Object.keys(gradientThemes) as GradientTheme[]).map((name) => (
               <option key={name} value={name}>
@@ -177,7 +177,7 @@ export function DiffuseGradient({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setConfiguration(name)}
-                  className={`h-9 cursor-pointer rounded-xl px-4 text-[14px] leading-5 font-semibold tracking-[0.2px] transition-colors ${
+                  className={`h-9 cursor-pointer rounded-xl px-4 text-[14px] leading-5 font-semibold transition-colors ${
                     selected
                       ? 'bg-[#0d0d0d] text-white'
                       : 'text-[#2e2e2e] hover:bg-[#f2f2f2]'

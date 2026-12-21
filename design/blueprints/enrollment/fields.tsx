@@ -24,7 +24,7 @@ export function TextField({
 export function Checkbox({ children }: { children: ReactNode }) {
   const [isChecked, setIsChecked] = useState(false);
   return (
-    <label className="text-body-medium-default flex cursor-pointer items-start gap-4 tracking-[0.2px]">
+    <label className="text-body-medium-default flex cursor-pointer items-start gap-4">
       <span
         className={cn(
           'flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors',
@@ -69,7 +69,7 @@ export function Options({ options, value, onChange }: OptionsProps) {
             aria-checked={isSelected}
             onClick={() => onChange(option.label)}
             className={cn(
-              'flex cursor-pointer items-center gap-4 rounded-2xl border bg-background-neutral-default text-left tracking-[0.2px] transition-[border-color,box-shadow]',
+              'flex cursor-pointer items-center gap-4 rounded-2xl border bg-background-neutral-default text-left transition-[border-color,box-shadow]',
               option.image
                 ? 'p-4 text-[16px] leading-[22px] font-medium'
                 : 'text-body-medium-subtle h-[62px] px-4',

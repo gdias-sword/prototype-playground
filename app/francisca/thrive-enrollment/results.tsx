@@ -754,7 +754,7 @@ function IntensityBar({ pain }: { pain: number }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <span className="text-body-medium-default text-foreground-neutral-faded tracking-[0.2px]">
+        <span className="text-body-medium-default text-foreground-neutral-faded">
           Pain intensity
         </span>
         <span className="text-body-medium-default">
@@ -799,7 +799,7 @@ function DurationScale({ when }: { when: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <span className="text-body-medium-default text-foreground-neutral-faded tracking-[0.2px]">
+        <span className="text-body-medium-default text-foreground-neutral-faded">
           {isSurgery ? 'Time since surgery' : 'Pain duration'}
         </span>
         <span className="text-body-medium-strong">
@@ -867,7 +867,7 @@ export function ResultsFigma({
             className="size-16 shrink-0 rounded-2xl object-cover"
           />
           <div className="flex flex-col gap-0.5">
-            <span className="text-body-medium-default text-foreground-neutral-faded text-sm tracking-[0.2px]">
+            <span className="text-body-medium-default text-foreground-neutral-faded text-sm">
               Your focus area
             </span>
             <span className="text-title-large-subtle font-serif font-normal">
@@ -904,7 +904,7 @@ export function ResultsFigma({
                         <span className="text-body-medium-strong">
                           {item.label}
                         </span>
-                        <span className="text-body-medium-default tracking-[0.2px]">
+                        <span className="text-body-medium-default">
                           {botherWord(item.value)}
                           <span className="text-foreground-neutral-faded">
                             {' '}
@@ -939,7 +939,7 @@ export function ResultsFigma({
           <p className="text-title-medium-strong sm:text-title-large-subtle font-serif font-normal sm:font-normal">
             {take.headline}
           </p>
-          <p className="text-body-medium-default sm:text-body-large-default tracking-[0.2px] sm:leading-[22px]">
+          <p className="text-body-medium-default sm:text-body-large-default sm:leading-[22px]">
             {take.body}
           </p>
         </div>

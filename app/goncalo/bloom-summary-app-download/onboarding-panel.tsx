@@ -121,7 +121,7 @@ function Steps({ layout }: { layout: 'compact' | 'large' }) {
     <div className="@container mx-auto flex w-full max-w-[480px] flex-col gap-6">
       {layout === 'compact' ? (
         <Rise delay={1}>
-          <p className="text-[16px] leading-6 tracking-[0.2px] text-pretty text-foreground-neutral-faded">
+          <p className="text-[16px] leading-6 text-pretty text-foreground-neutral-faded">
             Here's what comes next
           </p>
         </Rise>
