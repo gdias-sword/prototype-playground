@@ -2,11 +2,21 @@
 
 // Playground sidebar for switching variants or steps of a prototype: one floating panel that holds every switcher for the
 // prototype, so nothing sits on top of the phone frame.
-// Key: S shows or hides the sidebar. Neutral on purpose, so it never picks up a
+// The canvas view shows every variant of every group at once.
+// Key: S shows or hides the sidebar, F fits the canvas on screen. Neutral on purpose, so it never picks up a
 // product theme.
 
+import { isEditableTarget } from '@/components/controls-sidebar';
+import {
+  CANVAS_ID,
+  fitCamera,
+  frameId,
+  useCamera,
+  VariantCanvas,
+} from '@/components/variant-canvas';
 import { IconChevronRight } from '@/design/icons/chevron-right';
 import { cn } from '@/design/utils';
+import { LayoutGrid } from 'lucide-react';
 import { LayoutGroup, motion } from 'motion/react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
@@ -21,6 +31,8 @@ export interface SidebarGroup {
   param: string;
   title: string;
   options: SidebarOption[];
+  /** Query params the group's canvas frames open with, such as the step. */
+  start?: Record<string, string>;
 }
 
 interface VariantSidebarProps {
@@ -32,13 +44,8 @@ interface VariantSidebarProps {
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const TOGGLE_KEY = 's';
-
-function isEditableTarget(target: EventTarget | null) {
-  return (
-    target instanceof HTMLElement &&
-    Boolean(target.closest('input, textarea, select, [contenteditable="true"]'))
-  );
-}
+const FIT_KEY = 'f';
+const INSET = 296;
 
 function Kbd({ children }: { children: ReactNode }) {
   return (
@@ -58,6 +65,9 @@ function VariantSidebarInner({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(true);
+  const camera = useCamera();
+  const isCanvas = searchParams.get('view') === 'canvas';
+  const inset = open ? INSET : 0;
 
   const values: Record<string, string> = {};
   for (const group of groups) {
@@ -68,48 +78,99 @@ function VariantSidebarInner({
   }
 
   function select(group: SidebarGroup, id: string) {
+    if (isCanvas) fitCamera(camera, frameId(group, id), inset);
     if (values[group.param] === id) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set(group.param, id);
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   }
 
+  function handleOpen(group: SidebarGroup, id: string) {
+    const params = new URLSearchParams({
+      ...Object.fromEntries(searchParams),
+      ...group.start,
+      [group.param]: id,
+    });
+    params.delete('view');
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  }
+
+  function handleViewToggle() {
+    const params = new URLSearchParams(searchParams.toString());
+    if (isCanvas) params.delete('view');
+    else params.set('view', 'canvas');
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  }
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (isEditableTarget(event.target)) return;
-      if (event.key.toLowerCase() !== TOGGLE_KEY) return;
-      event.preventDefault();
-      setOpen((value) => !value);
+      const key = event.key.toLowerCase();
+      if (key === TOGGLE_KEY) {
+        event.preventDefault();
+        setOpen((value) => !value);
+      }
+      if (key === FIT_KEY && isCanvas) {
+        event.preventDefault();
+        fitCamera(camera, CANVAS_ID, inset);
+      }
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [camera, inset, isCanvas]);
 
   return (
     <>
-      {children(values)}
+      {isCanvas ? (
+        <VariantCanvas
+          camera={camera}
+          groups={groups}
+          inset={inset}
+          values={values}
+          onOpen={handleOpen}
+        />
+      ) : (
+        children(values)
+      )}
 
       <motion.aside
         aria-label="Prototype variants"
         initial={false}
-        animate={{ x: open ? 0 : -296 }}
+        animate={{ x: open ? 0 : -INSET }}
         transition={{ duration: 0.45, ease }}
         className={cn(
-          'fixed top-4 bottom-4 left-4 z-50 flex w-70 flex-col',
+          'fixed top-4 bottom-4 left-4 z-50 flex w-70 flex-col in-data-framed:hidden',
           'bg-background-neutral-default/85 border-border-neutral-subtle rounded-3xl border',
           'shadow-[0_1px_2px_color-mix(in_oklab,var(--color-background-overlay-default)_4%,transparent),0_16px_48px_color-mix(in_oklab,var(--color-background-overlay-default)_10%,transparent)] backdrop-blur-2xl',
         )}
       >
-        <header className="px-5 pt-5 pb-4">
-          <h1 className="text-body-large-strong text-foreground-neutral-default truncate">
-            {title}
-          </h1>
-          {author ? (
-            <p className="text-body-small-default text-foreground-neutral-faded truncate">
-              {author}
-            </p>
-          ) : null}
+        <header className="flex items-start justify-between gap-2 pt-5 pr-3 pb-4 pl-5">
+          <div className="min-w-0">
+            <h1 className="text-body-large-strong text-foreground-neutral-default truncate">
+              {title}
+            </h1>
+            {author ? (
+              <p className="text-body-small-default text-foreground-neutral-faded truncate">
+                {author}
+              </p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            aria-label="Canvas view"
+            aria-pressed={isCanvas}
+            title={isCanvas ? 'Back to one variant' : 'See all on a canvas'}
+            onClick={handleViewToggle}
+            className={cn(
+              'hover:bg-background-neutral-subtle hover:text-foreground-neutral-default flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors',
+              isCanvas
+                ? 'bg-background-neutral-subtle text-foreground-neutral-default'
+                : 'text-foreground-neutral-faded',
+            )}
+          >
+            <LayoutGrid className="size-4" />
+          </button>
         </header>
 
         <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-3 pb-3">
@@ -184,6 +245,12 @@ function VariantSidebarInner({
         <footer className="border-border-neutral-subtle text-body-small-default text-foreground-neutral-faded flex items-center gap-1.5 border-t px-5 py-3.5">
           <Kbd>S</Kbd>
           Toggle sidebar
+          {isCanvas ? (
+            <span className="ml-auto flex items-center gap-1.5">
+              <Kbd>F</Kbd>
+              Fit
+            </span>
+          ) : null}
         </footer>
 
         <button

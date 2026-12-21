@@ -26,16 +26,23 @@ export default async function RootLayout({
 }>) {
   const headerStore = await headers();
   const product = readPrototypeProduct(headerStore.get('x-pathname') ?? '');
+  // The variant canvas frames prototypes without any playground tools on top.
+  const isFramed = headerStore.get('sec-fetch-dest') === 'iframe';
 
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body
         data-product={product}
+        data-framed={isFramed || undefined}
         className="bg-background-neutral-default text-foreground-neutral-default relative min-h-dvh font-sans antialiased"
       >
         {children}
-        <CommentLayer />
-        <Scootch />
+        {isFramed ? null : (
+          <>
+            <CommentLayer />
+            <Scootch />
+          </>
+        )}
       </body>
     </html>
   );
