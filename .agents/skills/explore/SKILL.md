@@ -1,18 +1,18 @@
 ---
 name: explore
-description: Explore multiple UI approaches on an existing prototype, switchable via a floating bottom bar. Use when the user asks to explore, diverge, or wants a design problem solved more than one way before committing.
+description: Explore multiple UI approaches on an existing prototype, switchable from the variant sidebar. Use when the user asks to explore, diverge, or wants a design problem solved more than one way before committing.
 disable-model-invocation: true
 ---
 
 # Explore
 
-Spin up N structurally-different takes on a design problem with a floating switcher to flip between them.
+Spin up N structurally-different takes on a design problem, and flip between them from the variant sidebar.
 
 ## Where this lives
 
 - **Work in the existing prototype** (`app/<username>/<prototype>/`). Do not scaffold a sibling prototype.
 - Do not add `/explore`, `/explorations/`, or `?explore=` routes or params. Those are redundant once the work is a preview deploy.
-- The only exploration-related query param is `?variant=`, for the switcher.
+- The only exploration-related query params are the sidebar group params, `?variant=` by default.
 
 ## When to use this
 
@@ -69,32 +69,40 @@ Variants can share trivial primitives (a `Button` component, an icon set) but sh
 
 Prefer extending the parent experience over copying it. Fork files only when the exploration truly needs a different structure; do not clone the whole orchestration layer as a new prototype.
 
-### 4. Wire the shared switcher
+### 4. Wire the variant sidebar
 
-Import `VariantSwitcher` from `@/components/variant-switcher`. Do not build a local bar, URL handler, or keyboard shortcut — the platform component should apply globally.
+Import `VariantSidebar` from `@/components/variant-sidebar`. Do not build a local panel, URL handler, or keyboard shortcut — the platform component should apply globally.
 
 Wire it at the route level so each variant is a clean component export:
 
 ```tsx
-import { VariantSwitcher } from '@/components/variant-switcher';
+import { VariantSidebar } from '@/components/variant-sidebar';
 
 export default function Page() {
   return (
-    <VariantSwitcher
-      variants={[
-        { id: 'A', label: 'Sidebar nav, dense table' },
-        { id: 'B', label: 'Top tabs, card grid' },
-        { id: 'C', label: 'Command palette' },
+    <VariantSidebar
+      title="Member dashboard"
+      author="Francisca"
+      groups={[
+        {
+          param: 'variant',
+          title: 'Dashboard layout',
+          options: [
+            { id: 'A', label: 'A · Sidebar nav, dense table' },
+            { id: 'B', label: 'B · Top tabs, card grid' },
+            { id: 'C', label: 'C · Command palette' },
+          ],
+        },
       ]}
     >
-      {(variant) => (
+      {({ variant }) => (
         <>
           {variant === 'A' && <VariantA {...data} />}
           {variant === 'B' && <VariantB {...data} />}
           {variant === 'C' && <VariantC {...data} />}
         </>
       )}
-    </VariantSwitcher>
+    </VariantSidebar>
   );
 }
 ```
@@ -109,7 +117,12 @@ The shareable link is:
 
 Not `...?explore=…&variant=C`. The preview host already denotes the exploration; `variant` only picks which option inside it.
 
-Labels in the `variants` array should match the short names written in step 2 so the bar reads e.g. `B — Top tabs, card grid`.
+Labels in the `options` array should match the short names written in step 2, e.g. `B · Top tabs, card grid`.
+
+The sidebar's **Canvas** view shows every variant of every group at once, laid out from the ids:
+
+- `A`, `B`, `C` sit side by side. Going deeper on `C` adds `C1`, `C2` in a new row under it, and going deeper on `C2` adds `C2a`, `C2b`. List a variant after the one it came from.
+- When the explored screen isn't the first one, set `start` on the group to the query params that open it, e.g. `start: { step: 'projection' }`. The prototype has to read them.
 
 ### 5. Share and hand off
 
@@ -119,15 +132,15 @@ Labels in the `variants` array should match the short names written in step 2 so
 
 Expect one of two follow-ups:
 
-- _"I want to keep iterating on B"_ — next turn drops the others and works on B.
+- _"I want to keep iterating on B"_ — next turn adds `B1`, `B2` and keeps the others, so the canvas shows the whole exploration.
 - _"Give me B's left rail with C's detail panel"_ — next turn synthesizes a new variant from named parts.
 
-When an approach wins, fold it into the parent experience. Do not leave a permanent sibling prototype behind.
+When an approach wins, fold it into the parent experience and remove the other variants together. Do not leave a permanent sibling prototype behind.
 
 ## Anti-patterns
 
 - **New gallery prototype per exploration.** Do not create `app/<user>/<parent>-<topic>/` (or `*-diverge`) to get a distinct URL. The preview deployment already has one.
-- **Reimplementing the switcher locally.** Always import `VariantSwitcher` from `@/components/variant-switcher`. Do not copy the floating bar, `?variant=` handling, or keyboard cycling into the prototype.
+- **Reimplementing the sidebar locally.** Always import `VariantSidebar` from `@/components/variant-sidebar`. Do not copy the panel, query param handling, or keyboard shortcut into the prototype.
 - `?explore=` **or** `/explorations/` **routes.** Unnecessary. The deployment hash identifies the exploration; `?variant=` identifies the option.
 - **Promoting the exploration to production.** Prod stays on the last promoted deployment until something is ready to keep.
 - **Recoloring as "variants."** Three takes that differ only in palette, spacing, or copy are not variants — they're a tweak. Real variants disagree about structure.
