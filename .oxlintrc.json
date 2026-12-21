@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [],
+  "jsPlugins": ["./lint/plugin.ts"],
+  "categories": { "correctness": "off" },
+  "ignorePatterns": [".agents/**", ".claude/**", "lint/**"],
+  "rules": {
+    "sword/no-raw-colors": "error",
+    "sword/no-unknown-tokens": "error",
+    "sword/no-restyle": "error",
+    "sword/no-arbitrary-values": "error",
+    "sword/no-inline-styles": "error"
+  }
+}
