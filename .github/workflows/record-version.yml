@@ -1,0 +1,19 @@
+name: Record version
+on: deployment_status
+
+permissions: {}
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    if: |
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production'
+    steps:
+      - name: Record the deployed iteration
+        run: |
+          curl --silent --show-error --fail-with-body \
+            --retry 5 --retry-delay 30 \
+            --request POST "$DEPLOYMENT_URL/api/versions"
+        env:
+          DEPLOYMENT_URL: ${{ github.event.deployment_status.environment_url }}

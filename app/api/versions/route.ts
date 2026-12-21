@@ -5,7 +5,7 @@ import {
   VersionError,
   prototypeKey,
   readVersions,
-  recordVersion,
+  recordDeployment,
 } from '@/playground/versions';
 
 export const dynamic = 'force-dynamic';
@@ -25,24 +25,12 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
-  const payload: unknown = await request.json().catch(() => null);
-  const key = prototypeKey(
-    payload &&
-      typeof payload === 'object' &&
-      'path' in payload &&
-      typeof payload.path === 'string'
-      ? payload.path
-      : '',
-  );
-  if (!key) {
-    return json({ error: 'Prototype not found.' }, 404);
-  }
+export async function POST() {
   if (!redis) {
     return json({ error: 'Version storage is not configured.' }, 503);
   }
   try {
-    return json({ versions: await recordVersion(key) }, 200);
+    return json({ recorded: await recordDeployment() }, 200);
   } catch (error) {
     return failure(error, 'Could not save this version.');
   }

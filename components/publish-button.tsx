@@ -35,13 +35,10 @@ export function PublishButton({ path, onActiveChange }: PublishButtonProps) {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ path }),
       });
-      const payload = (await response.json()) as {
-        error?: string;
-        warning?: string;
-      };
+      const payload = (await response.json()) as { error?: string };
       setStatus({
         phase: 'done',
-        message: payload.error ?? payload.warning ?? 'Published',
+        message: payload.error ?? 'Published',
       });
     } catch {
       setStatus({
