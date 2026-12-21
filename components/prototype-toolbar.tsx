@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/design/utils';
-import { MessageSquare, Scan } from 'lucide-react';
+import { History, MessageSquare, Scan } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
 
@@ -120,6 +120,11 @@ export function PrototypeToolbar({
   return (
     <>
       <XrayLayer isArmed={isArmed} />
+      <VersionHistory
+        path={path}
+        open={isHistoryOpen}
+        onOpenChange={handleHistoryOpenChange}
+      />
       <div
         data-prototype-chrome
         data-comment-ui
@@ -185,11 +190,14 @@ export function PrototypeToolbar({
                       </span>
                     ) : null}
                   </ToolbarButton>
-                  <VersionHistory
-                    path={path}
-                    open={isHistoryOpen}
-                    onOpenChange={handleHistoryOpenChange}
-                  />
+                  <ToolbarButton
+                    label="Version history"
+                    shortcut="H"
+                    pressed={isHistoryOpen}
+                    onClick={() => handleHistoryOpenChange(!isHistoryOpen)}
+                  >
+                    <History className="size-4" />
+                  </ToolbarButton>
                   {canPublish ? (
                     <PublishButton
                       path={path}
