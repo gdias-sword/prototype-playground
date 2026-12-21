@@ -17,10 +17,13 @@ export const cn = createCn({
         'title-medium-strong',
         'title-large-subtle',
         'title-large-strong',
+        'title-xlarge-strong',
         'display-small-strong',
         'display-medium-strong',
         'display-large-strong',
       ],
+      radius: ['device'],
+      shadow: ['small', 'medium', 'large'],
     },
   },
 });
