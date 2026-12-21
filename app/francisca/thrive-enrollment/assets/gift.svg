@@ -7,14 +7,14 @@
 </g>
 <defs>
 <linearGradient id="paint0_linear_0_969" x1="2" y1="2" x2="20.9034" y2="13.0181" gradientUnits="userSpaceOnUse">
-<stop stop-color="#FF7E7E"/>
-<stop offset="0.5" stop-color="#BE95E5"/>
-<stop offset="1" stop-color="#4A89E8"/>
+<stop stop-color="#4A89E8"/>
+<stop offset="0.5" stop-color="#B79CC0"/>
+<stop offset="1" stop-color="#F0834F"/>
 </linearGradient>
 <linearGradient id="paint1_linear_0_969" x1="2" y1="2" x2="20.9034" y2="13.0181" gradientUnits="userSpaceOnUse">
-<stop stop-color="#FF7E7E"/>
-<stop offset="0.5" stop-color="#BE95E5"/>
-<stop offset="1" stop-color="#4A89E8"/>
+<stop stop-color="#4A89E8"/>
+<stop offset="0.5" stop-color="#B79CC0"/>
+<stop offset="1" stop-color="#F0834F"/>
 </linearGradient>
 </defs>
 </svg>

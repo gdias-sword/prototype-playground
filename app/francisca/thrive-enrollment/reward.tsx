@@ -67,8 +67,14 @@ export function PlanHighlight({
           </li>
         ))}
         <li className="mt-1 flex gap-4">
-          {/* The entry journey's gift step (Figma 20683:9730). */}
-          <span className="via-lilac-400/20 mt-2 flex size-8 shrink-0 items-center justify-center rounded-full bg-linear-120 from-red-400/20 to-blue-500/20">
+          {/* The entry journey's gift step (Figma 20683:9730), in the card's blue to peach. */}
+          <span
+            className="mt-2 flex size-8 shrink-0 items-center justify-center rounded-full"
+            style={{
+              backgroundImage:
+                'linear-gradient(120deg, #C8DCFA, #DDEBFD 37.5%, #FAEEEC 62.5%, #FDDBC8)',
+            }}
+          >
             <img alt="" src={assetSrc(giftIcon)} className="size-5" />
           </span>
           <div className="relative isolate flex min-h-28 min-w-0 flex-1 items-center overflow-hidden rounded-3xl">
@@ -92,7 +98,7 @@ export function PlanHighlight({
               }}
             />
             <div className="flex min-w-0 flex-1 flex-col gap-1 py-4 pl-5 lg:pl-6">
-              <h3 className="text-title-small-strong">
+              <h3 className="text-title-small-strong text-balance">
                 {hasFitbit
                   ? 'Your welcome kit and free Fitbit®*'
                   : 'Your free welcome kit'}
