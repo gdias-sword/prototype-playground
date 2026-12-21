@@ -49,9 +49,10 @@ export function PlaygroundItem({ prototype }: PlaygroundItemProps) {
           </p>
         </div>
         <div className="text-body-small-default text-foreground-neutral-faded">
-          {prototype.updated
-            ? `Updated ${formatDate(prototype.updated)}`
-            : `Created ${formatDate(prototype.created)}`}
+          {prototype.updated ? 'Updated' : 'Created'}{' '}
+          <span className="text-body-small-subtle text-foreground-neutral-strong">
+            {formatDate(prototype.updated ?? prototype.created)}
+          </span>
         </div>
       </Link>
     </li>
