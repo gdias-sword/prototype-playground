@@ -37,6 +37,7 @@ function Field({
   return (
     <label className="text-body-medium-strong text-foreground-neutral-strong flex w-full flex-col gap-4">
       {label}
+      {/* oxlint-disable-next-line sword/no-rebuilt-primitives -- 64px field with the theme accent, no matching size */}
       <input
         type={type}
         placeholder={placeholder}
@@ -162,6 +163,7 @@ export default function Eligibility() {
           </div>
 
           <div className="flex justify-center pb-0">
+            {/* oxlint-disable-next-line sword/no-rebuilt-primitives -- follows the theme accent */}
             <button
               type="submit"
               className="text-body-medium-strong h-12 min-w-45 cursor-pointer rounded-2xl bg-[var(--accent)] px-8 transition-colors hover:bg-[var(--accent-hover)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"

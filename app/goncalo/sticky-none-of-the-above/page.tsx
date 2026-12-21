@@ -41,6 +41,7 @@ export default function StickyNoneOfTheAbove() {
           <FadeSurface
             height={`calc(var(--footer-h) - var(--footer-pad) + ${FADE}px)`}
           />
+          {/* oxlint-disable-next-line sword/no-rebuilt-primitives -- white floating icon button, no matching variant */}
           <button
             type="button"
             aria-label="Scroll to the end of the list"

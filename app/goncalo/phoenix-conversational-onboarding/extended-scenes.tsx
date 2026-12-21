@@ -133,6 +133,7 @@ export function PrimaryAction({
   }
 
   return (
+    // oxlint-disable-next-line sword/no-rebuilt-primitives -- dark button, no matching variant
     <button
       type="button"
       disabled={disabled}
@@ -398,6 +399,7 @@ export function CameraBlockedPanel({
         </p>
       </div>
       <FooterActions>
+        {/* oxlint-disable-next-line sword/no-rebuilt-primitives -- dark button, no matching variant */}
         <button
           type="button"
           onClick={onOpenSettings}
@@ -916,6 +918,7 @@ function AddressField({
   type?: string;
 }) {
   return (
+    // oxlint-disable-next-line sword/no-rebuilt-primitives -- 64px field, no matching size
     <input
       type={type}
       placeholder={placeholder}

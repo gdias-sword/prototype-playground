@@ -56,6 +56,7 @@ export function PublishButton({ path, onActiveChange }: PublishButtonProps) {
         : 'Publish';
 
   return (
+    // oxlint-disable-next-line sword/no-rebuilt-primitives -- compact dark toolbar button, no matching variant
     <button
       type="button"
       className="text-body-medium-strong bg-background-neutral-inverse text-foreground-neutral-inverse hover:bg-background-neutral-inverse/90 flex h-9 max-w-72 cursor-pointer items-center rounded-xl px-3 transition-colors disabled:cursor-default"

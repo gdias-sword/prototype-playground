@@ -108,6 +108,7 @@ export function OsPermissionDialog({
           >
             Don&apos;t allow
           </button>
+          {/* oxlint-disable-next-line sword/no-rebuilt-primitives -- imitates an iOS alert button */}
           <button
             type="button"
             onClick={onAllow}
