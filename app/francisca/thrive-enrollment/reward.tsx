@@ -2,28 +2,17 @@ import fitbitPhoto from '@/design/assets/devices/fitbit-front-right.webp';
 import { assetSrc } from '@/design/blueprints/enrollment/shell';
 import { IconCheck } from '@/design/icons/check';
 import { cn } from '@/design/utils';
-import gradient from './assets/reward/gradient.svg';
+import { useId } from 'react';
 import welcomeKit from './summary/assets/welcome-kit-card.webp';
 
-const FITBIT = <strong className="font-semibold">free Fitbit®</strong>;
-
-const BANNER_COPY = {
-  way: <>You’re on your way to a {FITBIT}*</>,
-  waiting: <>Your {FITBIT} is waiting*</>,
-  starts: <>Your {FITBIT} starts here*</>,
-  included: <>Thrive comes with a {FITBIT}*</>,
-  progress: <>A {FITBIT} to track your progress*</>,
-};
-
-export type BannerCopy = keyof typeof BANNER_COPY;
 export type PlanImage = 'start' | 'end';
 
-/** Picks up the story members clicked on in the email, without competing with the first question. */
-export function IntroBanner({ copy }: { copy: BannerCopy }) {
+/** Picks up the story members clicked on in the email. The page overlaps its bottom 24px, like a card on top. */
+export function IntroBanner() {
   return (
     <aside
       aria-label="Your reward"
-      className="relative isolate flex h-14 shrink-0 items-center justify-center gap-3 overflow-hidden px-4"
+      className="relative isolate flex h-20 shrink-0 items-center justify-center gap-3 overflow-hidden px-4 pb-6"
     >
       <Gradient />
       <img
@@ -32,7 +21,8 @@ export function IntroBanner({ copy }: { copy: BannerCopy }) {
         className="h-20 w-auto max-w-none shrink-0 self-start"
       />
       <p className="text-body-medium-default lg:text-body-large-default">
-        {BANNER_COPY[copy]}
+        You’re on your way to a{' '}
+        <strong className="font-semibold">free Fitbit®</strong>*
       </p>
     </aside>
   );
@@ -123,14 +113,55 @@ export function PlanHighlight({
 
 // The emails' blue merging into orange, shared so the banner and plan card match.
 function Gradient({ className }: { className?: string }) {
+  const id = useId();
+
   return (
-    <img
-      alt=""
-      src={assetSrc(gradient)}
+    <div
+      aria-hidden
       className={cn(
-        'pointer-events-none absolute inset-0 -z-10 size-full',
+        'bg-background-neutral-default pointer-events-none absolute inset-0 -z-10 overflow-hidden',
         className,
       )}
-    />
+    >
+      <svg
+        viewBox="0 0 700 200"
+        preserveAspectRatio="none"
+        className="size-full"
+      >
+        <defs>
+          <linearGradient id={`${id}-base`}>
+            <stop stopColor="#A4C5F6" />
+            <stop offset="37.5%" stopColor="#C7DDFB" />
+            <stop offset="62.5%" stopColor="#F6E3E0" />
+            <stop offset="1" stopColor="#FBC3A4" />
+          </linearGradient>
+          <radialGradient
+            id={`${id}-blue`}
+            gradientUnits="userSpaceOnUse"
+            cx="0"
+            cy="0"
+            r="1"
+            gradientTransform="translate(130 210) scale(230 200)"
+          >
+            <stop stopColor="#7AA8EE" stopOpacity="0.8" />
+            <stop offset="1" stopColor="#7AA8EE" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient
+            id={`${id}-peach`}
+            gradientUnits="userSpaceOnUse"
+            cx="0"
+            cy="0"
+            r="1"
+            gradientTransform="translate(590 -10) scale(230 210)"
+          >
+            <stop stopColor="#F9A27A" stopOpacity="0.8" />
+            <stop offset="1" stopColor="#F9A27A" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        {['base', 'blue', 'peach'].map((layer) => (
+          <path key={layer} fill={`url(#${id}-${layer})`} d="M0 0h700v200H0z" />
+        ))}
+      </svg>
+    </div>
   );
 }

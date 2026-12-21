@@ -61,7 +61,6 @@ import { RangeQuestion } from './range';
 import {
   IntroBanner,
   PlanHighlight,
-  type BannerCopy,
   type PlanImage,
 } from './reward';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
@@ -306,7 +305,6 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
       ['plannedSurgery', 'Which surgery (planned)'],
       ['plannedWhen', 'When is the surgery (planned)'],
       ['tried', 'What have you tried?'],
-      ['triedInfo', 'What you tried: reassurance'],
     ],
   ],
   [
@@ -463,17 +461,6 @@ export default function ThriveEnrollment() {
           ],
         },
         {
-          param: 'banner',
-          title: 'Banner copy',
-          options: [
-            { id: 'way', label: 'You’re on your way' },
-            { id: 'waiting', label: 'Is waiting', hint: 'Same line as the email' },
-            { id: 'starts', label: 'Starts here' },
-            { id: 'included', label: 'Thrive comes with' },
-            { id: 'progress', label: 'Track your progress' },
-          ],
-        },
-        {
           param: 'plan',
           title: 'Plan page image',
           options: [
@@ -483,10 +470,9 @@ export default function ThriveEnrollment() {
         },
       ]}
     >
-      {({ member, banner, plan }) => (
+      {({ member, plan }) => (
         <Enrollment
           hasFitbit={member === 'fitbit'}
-          bannerCopy={banner as BannerCopy}
           planImage={plan as PlanImage}
         />
       )}
@@ -496,11 +482,9 @@ export default function ThriveEnrollment() {
 
 function Enrollment({
   hasFitbit,
-  bannerCopy,
   planImage,
 }: {
   hasFitbit: boolean;
-  bannerCopy: BannerCopy;
   planImage: PlanImage;
 }) {
   const requested = useSearchParams().get('step') ?? '';
@@ -1585,7 +1569,7 @@ function Enrollment({
                         stiffness: 400,
                         damping: 20,
                       }}
-                      className="bg-background-brand-default text-foreground-neutral-inverse flex size-8 items-center justify-center rounded-full lg:size-9"
+                      className="bg-background-brand-default text-foreground-neutral-inverse relative flex size-8 items-center justify-center rounded-full lg:size-9"
                     >
                       <IconCheck className="size-4" />
                     </motion.span>
@@ -2557,12 +2541,14 @@ function Enrollment({
       break;
   }
 
+  const hasBanner = current === 'gender' && hasFitbit;
+
   return (
     <MotionConfig reducedMotion="user">
       {/* Phones: no double-tap zoom, and 16px fields so iOS doesn't zoom in on focus. */}
       <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh touch-manipulation flex-col overflow-hidden max-md:[&_input]:text-[16px] max-md:[&_select]:text-[16px] max-md:[&_textarea]:text-[16px]">
         <GradientBackground />
-        {current === 'gender' && hasFitbit && <IntroBanner copy={bannerCopy} />}
+        {hasBanner && <IntroBanner />}
         {/* Figma web-header: back + logo left, progress centered, actions right. */}
         {/* Desktop: clicking the navbar (outside its buttons) opens the page list. */}
         <header
@@ -2571,7 +2557,10 @@ function Enrollment({
             if (window.matchMedia('(min-width: 960px)').matches)
               setIsMenuOpen(true);
           }}
-          className="relative z-20 flex w-full shrink-0 items-center justify-between gap-4 px-6 py-3 lg:cursor-pointer lg:px-16 lg:py-5"
+          className={cn(
+            'relative z-20 flex w-full shrink-0 items-center justify-between gap-4 px-6 py-3 lg:cursor-pointer lg:px-16 lg:py-5',
+            hasBanner && 'bg-background-neutral-default -mt-6 rounded-t-3xl',
+          )}
         >
           <div className="flex items-center gap-2">
             {canGoBack && <BackButton onClick={back} />}
