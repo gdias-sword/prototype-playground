@@ -130,19 +130,14 @@ export default function DataTableLoading() {
       </div>
 
       <div className="mx-auto flex w-full max-w-[1152px] flex-col gap-6">
-        <div className="relative">
-          <Search
-            className="text-foreground-neutral-faded pointer-events-none absolute top-1/2 left-4 size-6 -translate-y-1/2"
-            strokeWidth={1.5}
-          />
-          <Input
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Search by patient name"
-            aria-label="Search by patient name"
-            className="rounded-2xl py-4 pr-4 pl-12"
-          />
-        </div>
+        <Input
+          size="large"
+          icon={<Search strokeWidth={1.5} />}
+          value={searchInput}
+          onChange={(event) => setSearchInput(event.target.value)}
+          placeholder="Search by patient name"
+          aria-label="Search by patient name"
+        />
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-4">
@@ -173,9 +168,7 @@ export default function DataTableLoading() {
 
             <ProgramSelect
               value={query.program}
-              onValueChange={(program) =>
-                updateQuery({ program, page: 1 })
-              }
+              onValueChange={(program) => updateQuery({ program, page: 1 })}
             />
           </div>
           <div className="bg-border-neutral-subtle h-px w-full" />
@@ -278,9 +271,7 @@ export default function DataTableLoading() {
               <span className="text-body-medium-subtle">Show</span>
               <PageSizeSelect
                 value={query.pageSize}
-                onValueChange={(pageSize) =>
-                  updateQuery({ pageSize, page: 1 })
-                }
+                onValueChange={(pageSize) => updateQuery({ pageSize, page: 1 })}
               />
             </div>
           </div>
@@ -300,7 +291,8 @@ function PatientRow({ patient }: { patient: Patient }) {
           <Avatar
             className={cn(
               'size-8',
-              invited && 'bg-[linear-gradient(to_right,#fff2f3,#eaf2fe)] text-[#4a89e8]',
+              invited &&
+                'bg-[linear-gradient(to_right,#fff2f3,#eaf2fe)] text-[#4a89e8]',
             )}
           >
             <AvatarFallback className="text-body-small-strong">
@@ -329,7 +321,10 @@ function PatientRow({ patient }: { patient: Patient }) {
         {patient.pgic == null ? (
           '–'
         ) : (
-          <ScorePill value={patient.pgic} tone={patient.pgic >= 5 ? 'positive' : 'negative'} />
+          <ScorePill
+            value={patient.pgic}
+            tone={patient.pgic >= 5 ? 'positive' : 'negative'}
+          />
         )}
       </Cell>
       <Cell>

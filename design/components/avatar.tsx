@@ -3,15 +3,33 @@
 import { Avatar as AvatarPrimitive } from '@base-ui/react/avatar';
 
 import { cn } from '@/design/utils';
+import { cva, type VariantProps } from 'class-variance-authority';
 
-function Avatar({ className, ...props }: AvatarPrimitive.Root.Props) {
+const avatarVariants = cva(
+  'relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full',
+  {
+    variants: {
+      variant: {
+        neutral: 'bg-background-neutral-subtle',
+        gradient:
+          'text-foreground-brand-default from-background-gradient-default-end/50 to-background-gradient-default-start/50 bg-linear-to-r',
+      },
+    },
+    defaultVariants: {
+      variant: 'neutral',
+    },
+  },
+);
+
+function Avatar({
+  className,
+  variant,
+  ...props
+}: AvatarPrimitive.Root.Props & VariantProps<typeof avatarVariants>) {
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
-      className={cn(
-        'bg-background-neutral-subtle relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full',
-        className,
-      )}
+      className={cn(avatarVariants({ variant }), className)}
       {...props}
     />
   );

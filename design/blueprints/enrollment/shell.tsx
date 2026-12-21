@@ -27,19 +27,19 @@ export function assetSrc(asset: string | { src: string }) {
 export function Header() {
   return (
     <header className="relative z-20 flex h-16 shrink-0 items-center gap-12 px-6 lg:h-20 lg:px-16">
-      <SwordLogo className="h-6 w-[97px]" />
+      <SwordLogo className="h-6 w-24.25" />
       <div className="flex-1" />
       <div className="text-body-medium-strong hidden items-center gap-6 lg:flex">
         <button
           type="button"
           className="flex cursor-pointer items-center gap-2"
         >
-          <IconWorld className="text-[#0d0d0d]" />
+          <IconWorld className="text-foreground-neutral-default" />
           <span className="flex items-center gap-1">
             <span>
               US <span className="font-normal">(EN)</span>
             </span>
-            <IconChevronDownSmall className="text-[#0d0d0d]" />
+            <IconChevronDownSmall className="text-foreground-neutral-default" />
           </span>
         </button>
         <button
@@ -47,14 +47,14 @@ export function Header() {
           aria-label="Accessibility"
           className="flex size-6 cursor-pointer items-center justify-center"
         >
-          <IconAccessibility className="text-[#0d0d0d]" />
+          <IconAccessibility className="text-foreground-neutral-default" />
         </button>
         <button
           type="button"
-          className="flex h-10 cursor-pointer items-center gap-2 rounded-xl text-[#1f222c]"
+          className="text-foreground-neutral-strong flex h-10 cursor-pointer items-center gap-2 rounded-xl"
         >
           Member Name
-          <IconChevronDown className="text-[#0d0d0d]" />
+          <IconChevronDown className="text-foreground-neutral-default" />
         </button>
       </div>
       <button type="button" aria-label="Menu" className="p-2 lg:hidden">
@@ -97,7 +97,7 @@ export function Footer({
             type="button"
             onClick={onPrevious}
             aria-label="Previous"
-            className="text-body-medium-strong flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#e8e8e8] transition-colors hover:bg-[#dedede] max-lg:w-12 lg:w-[180px] lg:rounded-2xl"
+            className="text-body-medium-strong bg-background-neutral-subtle hover:bg-background-neutral-strong flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors max-lg:w-12 lg:w-45 lg:rounded-2xl"
           >
             <ArrowLeft className="size-5 lg:hidden" strokeWidth={1.75} />
             <span className="max-lg:hidden">Previous</span>
@@ -106,7 +106,7 @@ export function Footer({
         <button
           type="button"
           onClick={onContinue}
-          className="text-body-medium-strong flex h-12 cursor-pointer items-center justify-center rounded-2xl bg-[#4a89e8] px-8 text-white transition-colors hover:bg-[#3f7bd6] max-lg:flex-1 lg:min-w-[180px]"
+          className="text-body-medium-strong bg-background-brand-default text-foreground-neutral-inverse hover:bg-background-brand-strong flex h-12 cursor-pointer items-center justify-center rounded-2xl px-8 transition-colors max-lg:flex-1 lg:min-w-45"
         >
           {label}
         </button>
@@ -164,10 +164,10 @@ export function ProgressBar({
         return (
           <span
             key={index}
-            className="relative h-1 flex-1 overflow-hidden rounded-full bg-[#c2c2c2]"
+            className="bg-background-neutral-strong relative h-1 flex-1 overflow-hidden rounded-full"
           >
             <motion.span
-              className="absolute inset-y-0 left-0 rounded-full bg-[#4a89e8]"
+              className="bg-background-brand-default absolute inset-y-0 left-0 rounded-full"
               initial={false}
               animate={{ width: `${fill * 100}%` }}
               transition={{ duration: 0.8, ease: [0.4, 0.8, 0.2, 1] as const }}
@@ -188,12 +188,10 @@ export function SubHeader({
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-serif text-[28px] leading-9 tracking-[-0.4px]">
+      <h1 className="text-title-xlarge-strong font-serif font-normal">
         {title}
       </h1>
-      {description && (
-        <p className="text-[16px] leading-[22px]">{description}</p>
-      )}
+      {description && <p className="text-body-large-default">{description}</p>}
     </div>
   );
 }

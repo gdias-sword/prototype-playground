@@ -50,7 +50,7 @@ const SCREENS = [
           type="password"
           placeholder="Create a password"
         />
-        <p className="px-2 text-[12px] leading-4 text-[#595959]">
+        <p className="text-body-small-default text-foreground-neutral-faded px-2">
           Must be 8 characters long
         </p>
       </div>
@@ -128,7 +128,7 @@ export default function EnrollmentBlueprint() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="bg-background-neutral-default relative isolate flex h-dvh flex-col overflow-hidden text-[#0d0d0d]">
+      <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh flex-col overflow-hidden">
         <Header />
         <div className="mx-auto w-full max-w-(--breakpoint-md) shrink-0 px-6 pt-6 lg:pt-8">
           <ProgressBar sections={SECTIONS} section={section} step={step} />

@@ -131,7 +131,7 @@ export default function ImageTickerQuizHero() {
                   <Button
                     variant="solid"
                     disabled
-                    className="pointer-events-none h-12 rounded-2xl px-8 disabled:opacity-50"
+                    className="pointer-events-none h-12 rounded-2xl px-8"
                   >
                     Continue
                     <ArrowRight className="size-5" strokeWidth={1.5} />

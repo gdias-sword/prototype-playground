@@ -6,19 +6,8 @@ import { Check } from 'lucide-react';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { assetSrc } from './shell';
 
-export function TextField({
-  className,
-  ...props
-}: ComponentProps<typeof Input>) {
-  return (
-    <Input
-      className={cn(
-        'text-body-medium-default h-[52px] rounded-2xl border-[#c2c2c2] px-4 py-4',
-        className,
-      )}
-      {...props}
-    />
-  );
+export function TextField(props: ComponentProps<typeof Input>) {
+  return <Input size="large" {...props} />;
 }
 
 export function Checkbox({ children }: { children: ReactNode }) {
@@ -29,11 +18,16 @@ export function Checkbox({ children }: { children: ReactNode }) {
         className={cn(
           'flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors',
           isChecked
-            ? 'border-[#4a89e8] bg-[#4a89e8]'
-            : 'border-[#c2c2c2] bg-background-neutral-default',
+            ? 'border-border-brand-default bg-background-brand-default'
+            : 'border-border-neutral-default bg-background-neutral-default',
         )}
       >
-        {isChecked && <Check className="size-4 text-white" strokeWidth={2.5} />}
+        {isChecked && (
+          <Check
+            className="text-foreground-neutral-inverse size-4"
+            strokeWidth={2.5}
+          />
+        )}
       </span>
       <input
         type="checkbox"
@@ -69,20 +63,20 @@ export function Options({ options, value, onChange }: OptionsProps) {
             aria-checked={isSelected}
             onClick={() => onChange(option.label)}
             className={cn(
-              'flex cursor-pointer items-center gap-4 rounded-2xl border bg-background-neutral-default text-left transition-[border-color,box-shadow]',
+              'bg-background-neutral-default flex cursor-pointer items-center gap-4 rounded-2xl border text-left transition-[border-color,box-shadow]',
               option.image
-                ? 'p-4 text-[16px] leading-[22px] font-medium'
-                : 'text-body-medium-subtle h-[62px] px-4',
+                ? 'text-body-large-subtle p-4'
+                : 'text-body-medium-subtle h-15.5 px-4',
               isSelected
-                ? 'border-[#4a89e8] shadow-[inset_0_0_0_1px_#4a89e8]'
-                : 'border-[#c2c2c2] hover:border-[#8f8f8f]',
+                ? 'border-border-brand-default inset-ring-border-brand-default inset-ring'
+                : 'border-border-neutral-default hover:border-border-neutral-strong',
             )}
           >
             {option.image && (
               <img
                 alt=""
                 src={assetSrc(option.image)}
-                className="size-[72px] shrink-0 rounded-2xl bg-[#fafafa] object-cover"
+                className="bg-background-neutral-faded size-18 shrink-0 rounded-2xl object-cover"
               />
             )}
             {option.label}

@@ -59,9 +59,9 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            'text-body-medium-default pointer-events-none z-50 max-w-[260px] min-w-[80px] rounded-lg px-2 py-1.5 text-center leading-[18px] font-medium select-none',
+            'text-body-medium-default pointer-events-none z-50 max-w-65 min-w-20 rounded-lg px-2 py-1.5 text-center font-medium select-none',
             'bg-background-neutral-inverse text-foreground-neutral-inverse',
-            'shadow-[0_6px_17px_rgba(31,34,44,0.07)]',
+            'shadow-medium',
             'transition-[opacity,translate] duration-200 ease-out',
             'data-ending-style:opacity-0 data-starting-style:opacity-0',
             'data-[side=top]:data-ending-style:translate-y-1 data-[side=top]:data-starting-style:translate-y-1',

@@ -10,13 +10,13 @@ const pressable =
 const buttonVariants = cva(
   cn(
     pressable,
-    'inline-flex shrink-0 cursor-pointer items-center justify-center text-body-medium-strong whitespace-nowrap transition-all',
+    'inline-flex shrink-0 cursor-pointer items-center justify-center text-body-medium-strong whitespace-nowrap transition-all disabled:cursor-not-allowed',
   ),
   {
     variants: {
       variant: {
         solid:
-          'bg-background-brand-default text-foreground-neutral-inverse hover:bg-background-brand-strong',
+          'bg-background-brand-default text-foreground-neutral-inverse hover:bg-background-brand-strong disabled:bg-background-brand-subtle',
         outline:
           'border border-border-neutral-inverse hover:bg-background-neutral-inverse hover:text-foreground-neutral-inverse',
         ghost:
@@ -27,6 +27,7 @@ const buttonVariants = cva(
         small: 'py-2.5 gap-2 px-4 rounded-xl',
         medium: 'py-3 gap-2 px-5 rounded-2xl',
         large: 'py-3.5 gap-2 px-6 rounded-2xl',
+        icon: 'size-12 rounded-full',
       },
     },
     defaultVariants: {

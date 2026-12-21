@@ -5,8 +5,6 @@ import { Check, ChevronDown, Eye, EyeOff, Info } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Container, ProgressBar, SubHeader } from './shell';
 
-const FIELD = 'h-[52px] rounded-2xl border-[#c2c2c2] px-3 text-[14px]';
-
 function Checkbox({ children }: { children: ReactNode }) {
   const [isChecked, setIsChecked] = useState(false);
   return (
@@ -49,25 +47,21 @@ export function Eligibility({
           placeholder="Your first name"
           value={firstName}
           onChange={(event) => onFirstNameChange(event.target.value)}
-          className={FIELD}
+          size="large"
         />
-        <Input
-          label="Last name"
-          placeholder="Your last name"
-          className={FIELD}
-        />
+        <Input label="Last name" placeholder="Your last name" size="large" />
         <Input
           label="Email"
           type="email"
           placeholder="youremail@email.com"
-          className={FIELD}
+          size="large"
         />
         <Input
           label="Date of birth"
           placeholder="MM / DD / YYYY"
-          className={FIELD}
+          size="large"
         />
-        <Input label="ZIP code" placeholder="00000" className={FIELD} />
+        <Input label="ZIP code" placeholder="00000" size="large" />
       </div>
       <div className="flex flex-col gap-4">
         <Checkbox>
@@ -93,25 +87,25 @@ export function AccountSetup() {
     >
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1.5">
-          <div className="relative">
-            <Input
-              label="Password"
-              type={isVisible ? 'text' : 'password'}
-              className={`${FIELD} pr-12`}
-            />
-            <button
-              type="button"
-              aria-label={isVisible ? 'Hide password' : 'Show password'}
-              onClick={() => setIsVisible((value) => !value)}
-              className="absolute right-4 bottom-4 cursor-pointer"
-            >
-              {isVisible ? (
-                <EyeOff className="size-5" strokeWidth={1.5} />
-              ) : (
-                <Eye className="size-5" strokeWidth={1.5} />
-              )}
-            </button>
-          </div>
+          <Input
+            label="Password"
+            type={isVisible ? 'text' : 'password'}
+            size="large"
+            action={
+              <button
+                type="button"
+                aria-label={isVisible ? 'Hide password' : 'Show password'}
+                onClick={() => setIsVisible((value) => !value)}
+                className="cursor-pointer"
+              >
+                {isVisible ? (
+                  <EyeOff className="size-5" strokeWidth={1.5} />
+                ) : (
+                  <Eye className="size-5" strokeWidth={1.5} />
+                )}
+              </button>
+            }
+          />
           <p className="px-2 text-[12px] leading-4 text-[#595959]">
             Must be 8 characters long
           </p>
@@ -163,20 +157,20 @@ export function Address() {
             label="Address line 1"
             placeholder="Street address"
             autoComplete="address-line1"
-            className={FIELD}
+            size="large"
           />
         </div>
         <Input
           label="Apartment, suite, etc."
           placeholder="Optional"
           autoComplete="address-line2"
-          className={FIELD}
+          size="large"
         />
         <Input
           label="City"
           placeholder="City"
           autoComplete="address-level2"
-          className={FIELD}
+          size="large"
         />
         <label className="flex flex-col gap-3">
           <span className="text-body-medium-strong">Country</span>
@@ -185,7 +179,7 @@ export function Address() {
               value={country}
               onChange={(event) => setCountry(event.target.value)}
               autoComplete="country"
-              className={`${FIELD} w-full cursor-pointer appearance-none border border-[#c2c2c2] bg-white pr-10 outline-none focus:ring-2 focus:ring-[#4a89e8] ${country ? 'text-foreground-neutral-default' : 'text-foreground-neutral-faded'}`}
+              className={`h-[52px] w-full cursor-pointer appearance-none rounded-2xl border border-[#c2c2c2] bg-white px-3 pr-10 text-[14px] outline-none focus:ring-2 focus:ring-[#4a89e8] ${country ? 'text-foreground-neutral-default' : 'text-foreground-neutral-faded'}`}
             >
               <option value="" disabled>
                 Choose
@@ -203,7 +197,7 @@ export function Address() {
           label="Postal code"
           placeholder="ZIP / postal code"
           autoComplete="postal-code"
-          className={FIELD}
+          size="large"
         />
       </div>
     </Container>
