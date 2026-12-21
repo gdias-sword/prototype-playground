@@ -1,4 +1,3 @@
-import fitbitFace from '@/design/assets/devices/fitbit-front.webp';
 import fitbitPhoto from '@/design/assets/devices/fitbit-front-right.webp';
 import { assetSrc } from '@/design/blueprints/enrollment/shell';
 import { IconCheck } from '@/design/icons/check';
@@ -24,16 +23,14 @@ export function IntroBanner({ copy }: { copy: BannerCopy }) {
   return (
     <aside
       aria-label="Your reward"
-      className="relative isolate flex shrink-0 items-center justify-center gap-3 overflow-hidden px-4 py-2"
+      className="relative isolate flex h-14 shrink-0 items-center justify-center gap-3 overflow-hidden px-4"
     >
       <Gradient />
-      <span className="bg-background-neutral-default flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full">
-        <img
-          alt=""
-          src={assetSrc(fitbitFace)}
-          className="h-12 w-auto max-w-none"
-        />
-      </span>
+      <img
+        alt=""
+        src={assetSrc(fitbitPhoto)}
+        className="h-20 w-auto max-w-none shrink-0 self-start"
+      />
       <p className="text-body-medium-default lg:text-body-large-default">
         {BANNER_COPY[copy]}
       </p>
