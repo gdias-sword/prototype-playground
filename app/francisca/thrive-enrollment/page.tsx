@@ -2,7 +2,6 @@
 
 import { CelebrationMark } from './summary/celebration';
 import { ResultsFigma } from './results';
-import { VariantSidebar } from '@/components/variant-sidebar';
 import { simpleTake, takeArea } from './take';
 import { TriedHero } from './tried-heroes';
 import { IconChevronRight } from '@/design/icons/chevron-right';
@@ -58,7 +57,7 @@ import { IconVideoCall } from '@/design/icons/video-call';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useSearchParams } from 'next/navigation';
 import { RangeQuestion } from './range';
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react';
 import {
   ALSO,
   STRUGGLES,
@@ -444,57 +443,13 @@ function screenStatus(id: string): ScreenStatus | undefined {
 
 export default function ThriveEnrollment() {
   return (
-    <VariantSidebar
-      title="Thrive Enrollment"
-      author="Francisca"
-      groups={[
-        {
-          param: 'referral',
-          title: 'Member’s state',
-          options: [
-            {
-              id: 'needed',
-              label: 'Needs a referral',
-              hint: 'Adds the Wheel or OpenLoop checkbox to the care card',
-            },
-            { id: 'none', label: 'No referral needed' },
-          ],
-        },
-        {
-          param: 'tried',
-          title: 'What you tried: reassurance',
-          options: [
-            {
-              id: 'answers',
-              label: 'From answers',
-              hint: 'Only changes the reassurance screen after “What have you tried?”',
-            },
-            { id: 'inperson', label: 'Physical therapy in person' },
-            { id: 'meds', label: 'Pain medication' },
-            { id: 'inject', label: 'Injections' },
-            { id: 'chiro', label: 'Chiropractor or massage' },
-            { id: 'nothing', label: 'Nothing yet' },
-          ],
-        },
-      ]}
-    >
-      {({ referral, tried }) => (
-        <Enrollment
-          referral={referral as 'needed' | 'none'}
-          triedPreview={tried}
-        />
-      )}
-    </VariantSidebar>
+    <Suspense fallback={null}>
+      <Enrollment />
+    </Suspense>
   );
 }
 
-function Enrollment({
-  referral,
-  triedPreview,
-}: {
-  referral: 'needed' | 'none';
-  triedPreview: string;
-}) {
+function Enrollment() {
   const requested = useSearchParams().get('step') ?? '';
   const current = JUMP_ORDER.includes(requested) ? requested : JUMP_ORDER[0];
   const [givenAnswers, setAnswers] = useState<Answers>({});
@@ -1465,11 +1420,9 @@ function Enrollment({
     case 'triedInfo': {
       const tried = (answers.tried as string[] | undefined) ?? [];
       const key =
-        triedPreview !== 'answers'
-          ? triedPreview
-          : (['inperson', 'meds', 'inject', 'chiro'].find((id) =>
-              tried.includes(id),
-            ) ?? 'nothing');
+        ['inperson', 'meds', 'inject', 'chiro'].find((id) =>
+          tried.includes(id),
+        ) ?? 'nothing';
       const [head, body] = TRIED_INFO[key];
       hero = <TriedHero key={key} kind={key} />;
       title = head;
@@ -2132,8 +2085,6 @@ function Enrollment({
       break;
     }
     case 'covered': {
-      // Some states need a medical referral first: that adds a checkbox to the care card.
-      const needsReferral = referral === 'needed';
       const consentCards: {
         head: string;
         tag: 'Required' | 'Optional';
@@ -2154,22 +2105,18 @@ function Enrollment({
                 .
               </>,
             ],
-            ...(needsReferral
-              ? ([
-                  [
-                    'referral',
-                    <>
-                      I agree to Wheel Provider Group’s{' '}
-                      <LegalLink href="#wheel-terms">Terms of Use</LegalLink>,{' '}
-                      <LegalLink href="#wheel-privacy">Notice of Privacy</LegalLink>{' '}
-                      and{' '}
-                      <LegalLink href="#wheel-consent">Informed Consent</LegalLink>
-                      , and to share my information with them to get the medical
-                      referral my state requires.
-                    </>,
-                  ],
-                ] as [string, ReactNode][])
-              : []),
+            [
+              'referral',
+              <>
+                I agree to Wheel Provider Group’s{' '}
+                <LegalLink href="#wheel-terms">Terms of Use</LegalLink>,{' '}
+                <LegalLink href="#wheel-privacy">Notice of Privacy</LegalLink>{' '}
+                and{' '}
+                <LegalLink href="#wheel-consent">Informed Consent</LegalLink>
+                , and to share my information with them to get the medical
+                referral my state requires.
+              </>,
+            ],
           ],
         },
         {
@@ -2293,8 +2240,7 @@ function Enrollment({
               ? 'Answer the workers’ compensation question to continue'
               : !consents.hipaa
                 ? 'Agree to the HIPAA notice to continue'
-                : needsReferral &&
-                  !consents.referral &&
+                : !consents.referral &&
                   'Agree to the referral to continue'
           }
           onContinue={() => (answers.wc === 'yes' ? goTo('stop') : next())}
