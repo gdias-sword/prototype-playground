@@ -190,3 +190,51 @@ test('no-restyle', {
     { code: `${drawer} <DrawerTitle className="font-serif" />`, errors: 1 },
   ],
 });
+
+test('no-rebuilt-primitives', {
+  valid: [
+    '<button className="flex size-6 items-center justify-center" />',
+    '<button className="bg-background-neutral-subtle size-8 rounded-full" />',
+    '<button className="text-body-medium-strong flex gap-2">Log in</button>',
+    '<button className="text-body-medium-strong hover:bg-background-neutral-subtle px-4" />',
+    '<button className="text-body-medium-strong rounded-2xl border p-4 text-left" />',
+    '<button className="text-body-medium-default rounded-2xl border p-4" />',
+    '<button className={cn("text-body-medium-strong px-4", isSelected ? "bg-background-brand-default" : "border")} />',
+    '<button aria-pressed={isSelected} className="text-body-medium-strong rounded-xl border" />',
+    '<input type="checkbox" className="rounded border" />',
+    '<input className="bg-transparent outline-none" />',
+    '<input {...props} />',
+    `${button} <Button size="large">Continue</Button>`,
+  ],
+  invalid: [
+    {
+      code: '<button className="bg-background-brand-default text-body-medium-strong h-12 rounded-2xl px-8" />',
+      errors: [
+        {
+          message:
+            /rebuilds <Button>.*design\/components\/button.*variant \(solid, outline.*size \(small, medium/,
+        },
+      ],
+    },
+    {
+      code: '<button className={cn("text-body-medium-strong border px-6", isWide && "w-full")} />',
+      errors: 1,
+    },
+    {
+      code: '<button className="bg-background-neutral-subtle size-12 rounded-full" />',
+      errors: [{ message: /rebuilds <Button>/ }],
+    },
+    {
+      code: 'const FIELD = "h-16 rounded-2xl border px-4"; <input type="tel" className={cn(FIELD, "flex-1")} />',
+      errors: [{ message: /rebuilds <Input>/ }],
+    },
+    {
+      code: '<input type={type} className="rounded-2xl border px-4" />',
+      errors: 1,
+    },
+    {
+      code: '<textarea className="bg-background-neutral-subtle p-4" />',
+      errors: [{ message: /rebuilds <Textarea>/ }],
+    },
+  ],
+});
