@@ -52,7 +52,7 @@ export function RewardsScreen({
       <div className="relative flex flex-1 items-center justify-center pb-12">
         <div className="flex gap-2">
           <div className="flex w-8 flex-col items-center gap-1 self-stretch">
-            <span className="from-border-accent-subtle to-background-brand-default text-foreground-neutral-inverse flex rounded-full bg-gradient-to-b p-1">
+            <span className="from-background-brand-subtle to-background-brand-default text-foreground-neutral-inverse flex rounded-full bg-gradient-to-b p-1">
               <Check className="size-4" strokeWidth={3} />
             </span>
             <span className="from-background-brand-default to-border-neutral-subtle w-px flex-1 bg-gradient-to-b" />
@@ -73,7 +73,7 @@ export function RewardsScreen({
             <div
               className={cn(
                 tile,
-                'bg-background-neutral-default w-74.25 border border-[#a6c9f8] shadow-[0_6px_8.5px_color-mix(in_oklab,var(--color-background-brand-default)_30%,transparent)]',
+                'bg-background-neutral-default border-background-brand-subtle w-74.25 border shadow-[0_6px_8.5px_color-mix(in_oklab,var(--color-background-brand-default)_30%,transparent)]',
               )}
             >
               <div className={cn(thumb, 'size-17')}>{t.fitbit}</div>

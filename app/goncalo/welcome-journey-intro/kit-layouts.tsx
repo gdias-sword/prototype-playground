@@ -92,7 +92,7 @@ function Marker({
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.35, delay: isReduced ? 0 : delay, ease: EASE }}
       className={cn(
-        'relative z-10 flex shrink-0 items-center justify-center rounded-full shadow-[0_0_0_2px_var(--color-white)]',
+        'ring-border-overlay-default relative z-10 flex shrink-0 items-center justify-center rounded-full ring-2',
         state === 'kit' && 'size-8',
         state === 'current' &&
           'bg-background-brand-default border-border-overlay-default size-4 border',
@@ -121,7 +121,7 @@ function TimeBadge({
       initial={isReduced ? false : { opacity: 0, scale: 0.92 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.35, delay: isReduced ? 0 : delay, ease: EASE }}
-      className="bg-background-neutral-subtle text-body-small-strong inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[#2f5aa3]"
+      className="bg-background-neutral-subtle text-body-small-strong text-foreground-neutral-strong inline-flex items-center gap-1.5 rounded-full px-2.5 py-1"
     >
       <Clock
         className="size-3 shrink-0"

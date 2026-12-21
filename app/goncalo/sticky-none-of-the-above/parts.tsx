@@ -252,7 +252,7 @@ export function OptionCard({
         'text-body-medium-subtle w-full rounded-2xl border px-4 py-5 text-left transition-colors duration-150 outline-none',
         'focus-visible:ring-background-brand-default focus-visible:ring-2 focus-visible:ring-offset-2',
         disabled
-          ? 'border-border-neutral-default bg-background-neutral-subtle cursor-not-allowed text-[#8f8f8f]'
+          ? 'border-border-neutral-default bg-background-neutral-subtle text-foreground-neutral-faded cursor-not-allowed'
           : cn(
               'text-foreground-neutral-default cursor-pointer',
               checked
@@ -326,16 +326,23 @@ export function Screen({
       >
         <Button
           aria-label="Previous"
-          className="bg-background-neutral-subtle text-foreground-neutral-default hover:bg-background-neutral-strong size-12 rounded-full p-0 lg:hidden"
+          variant="ghost"
+          size="icon"
+          className="lg:hidden"
         >
           <ArrowLeft className="size-5" strokeWidth={1.75} />
         </Button>
-        <Button className="bg-background-neutral-subtle text-body-medium-strong text-foreground-neutral-default hover:bg-background-neutral-strong hidden h-12 w-45 rounded-2xl px-8 lg:inline-flex">
+        <Button
+          variant="ghost"
+          size="large"
+          className="hidden w-45 lg:inline-flex"
+        >
           Previous
         </Button>
         <Button
+          size="large"
           disabled={!canContinue}
-          className="bg-background-brand-default text-body-medium-strong text-foreground-neutral-inverse hover:bg-background-brand-strong disabled:bg-background-brand-subtle h-12 flex-1 rounded-2xl px-8 disabled:cursor-not-allowed lg:w-45 lg:flex-none"
+          className="flex-1 lg:w-45 lg:flex-none"
         >
           Continue
         </Button>

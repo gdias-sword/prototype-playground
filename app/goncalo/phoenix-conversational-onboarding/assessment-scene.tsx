@@ -141,7 +141,7 @@ function PlacementDial({ confirmed }: { confirmed: boolean }) {
           className={cn(
             'border-border-overlay-default/70 absolute left-1/2 flex size-29.5 -translate-x-1/2 items-center justify-center rounded-full border-[3px] border-dashed transition-[top,background-color,border-color] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]',
             confirmed
-              ? 'top-1/2 -translate-y-1/2 border-solid border-[#16a34a] bg-[#16a34a]'
+              ? 'border-background-positive-default bg-background-positive-default top-1/2 -translate-y-1/2 border-solid'
               : 'bg-background-neutral-default/90 top-8',
           )}
         >

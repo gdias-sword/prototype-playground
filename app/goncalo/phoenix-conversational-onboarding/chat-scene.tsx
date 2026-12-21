@@ -84,7 +84,7 @@ function CareBubble({
       }
     >
       <SenderMark from={message.from} />
-      <div className="bg-background-neutral-default text-foreground-neutral-strong max-w-[82%] rounded-2xl px-3.5 py-2.5 shadow-[0_8px_24px_rgba(80,70,140,0.06)]">
+      <div className="bg-background-neutral-default text-foreground-neutral-strong shadow-medium max-w-[82%] rounded-2xl px-3.5 py-2.5">
         <p className="text-body-medium-strong">{message.from}</p>
         <p className="text-body-large-default mt-0.5">{message.text}</p>
         {message.card ? (
@@ -163,12 +163,15 @@ export function ChatScene({
             <p className="text-body-large-strong text-foreground-neutral-strong">
               Your Care Team
             </p>
-            <p className="text-body-medium-default text-[#6b7280]">
+            <p className="text-body-medium-default text-foreground-neutral-faded">
               {PT}, Phoenix, You
             </p>
           </div>
         </div>
-        <Settings className="size-5 text-[#6b7280]" aria-hidden />
+        <Settings
+          className="text-foreground-neutral-faded size-5"
+          aria-hidden
+        />
       </div>
       <div
         ref={scrollRef}
@@ -209,7 +212,7 @@ export function ChatScene({
         ))}
       </div>
       <div className="px-3 pt-2 pb-1">
-        <div className="bg-background-neutral-default flex h-12 items-center gap-2 rounded-full px-3 shadow-[0_8px_24px_rgba(80,70,140,0.08)]">
+        <div className="bg-background-neutral-default shadow-medium flex h-12 items-center gap-2 rounded-full px-3">
           <Plus className="text-foreground-neutral-strong size-5" aria-hidden />
           <span className="text-body-large-default text-foreground-neutral-faded flex-1">
             Talk with Phoenix

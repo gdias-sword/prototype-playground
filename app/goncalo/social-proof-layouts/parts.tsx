@@ -36,11 +36,7 @@ export function ProofScreen({
     <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh flex-col overflow-hidden">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          background:
-            'radial-gradient(ellipse 55% 38% at 0% 100%, var(--color-background-gradient-default-end) 0%, transparent 70%), radial-gradient(ellipse 55% 38% at 100% 100%, var(--color-background-gradient-default-start) 0%, transparent 70%), linear-gradient(to top, var(--color-background-gradient-default-center) 0%, transparent 38%)',
-        }}
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_55%_38%_at_0%_100%,var(--color-background-gradient-default-end)_0%,transparent_70%),radial-gradient(ellipse_55%_38%_at_100%_100%,var(--color-background-gradient-default-start)_0%,transparent_70%),linear-gradient(to_top,var(--color-background-gradient-default-center)_0%,transparent_38%)]"
       />
       <Header />
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">

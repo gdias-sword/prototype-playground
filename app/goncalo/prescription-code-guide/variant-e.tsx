@@ -88,16 +88,14 @@ export function VariantE() {
               </span>
             </p>
             <DrawerContent className="[--drawer-content-max-height:min(760px,calc(100dvh-4.5rem))]">
-              <DrawerHeader className="px-4 pt-4">
-                <DrawerTitle className="text-title-large-strong font-serif font-normal">
-                  Encontre os códigos da sua prescrição
-                </DrawerTitle>
+              <DrawerHeader>
+                <DrawerTitle>Encontre os códigos da sua prescrição</DrawerTitle>
                 <DrawerDescription className="sr-only">
                   Escolha um código para ver onde aparece no exemplo de guia. Os
                   números são ilustrativos.
                 </DrawerDescription>
               </DrawerHeader>
-              <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pt-6">
+              <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pt-6">
                 <GuiaSheetPreview active={sheetCode} />
                 <div
                   role="radiogroup"
@@ -130,7 +128,7 @@ export function VariantE() {
                   })}
                 </div>
               </div>
-              <DrawerFooter className="px-4">
+              <DrawerFooter>
                 <DrawerClose className="bg-background-brand-default text-body-medium-strong text-foreground-neutral-inverse focus-visible:outline-foreground-neutral-default inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-2xl px-8 focus-visible:outline-2 focus-visible:outline-offset-2">
                   Compreendi
                 </DrawerClose>

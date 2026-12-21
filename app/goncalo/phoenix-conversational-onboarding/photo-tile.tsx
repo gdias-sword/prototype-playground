@@ -43,7 +43,7 @@ export function PhotoTile({
         <span
           aria-hidden
           className={cn(
-            'absolute top-2.5 right-2.5 flex size-5 items-center justify-center rounded-[4px]',
+            'absolute top-2.5 right-2.5 flex size-5 items-center justify-center rounded-sm',
             selected
               ? 'bg-background-brand-default'
               : 'bg-background-neutral-default',

@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from '@/design/utils';
 import { useEffect, useRef } from 'react';
 
 export type PhoenixMood = 'breath' | 'speak' | 'listen' | 'think' | 'search';
@@ -282,14 +283,8 @@ export function PhoenixOrb({
   return (
     <canvas
       ref={canvasRef}
-      className={className}
+      className={cn(className, '-m-[20%] block size-[140%]')}
       aria-hidden
-      style={{
-        display: 'block',
-        height: '140%',
-        width: '140%',
-        margin: '-20%',
-      }}
     />
   );
 }

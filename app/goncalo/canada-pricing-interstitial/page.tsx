@@ -214,19 +214,10 @@ export default function CanadaPricingInterstitial() {
             usage.
           </p>
           <div className="flex justify-center gap-4">
-            <Button
-              variant="ghost"
-              size="large"
-              className="bg-background-neutral-subtle text-body-medium-strong text-foreground-neutral-default hover:bg-background-neutral-strong h-12 w-45 rounded-2xl"
-            >
+            <Button variant="ghost" size="large" className="w-45">
               Previous
             </Button>
-            <Button
-              size="large"
-              className="bg-background-brand-default text-body-medium-strong hover:bg-background-brand-strong h-12 rounded-2xl px-8"
-            >
-              Good, let&apos;s continue
-            </Button>
+            <Button size="large">Good, let&apos;s continue</Button>
           </div>
         </div>
       </main>

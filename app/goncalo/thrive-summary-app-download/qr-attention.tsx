@@ -29,15 +29,8 @@ function Shimmer({ src }: { src: string }) {
   return (
     <motion.span
       aria-hidden
-      className="pointer-events-none absolute inset-0"
-      style={{
-        maskImage: `url(${src})`,
-        maskSize: '100% 100%',
-        backgroundImage:
-          'linear-gradient(115deg, transparent 30%, rgba(74,137,232,0.25) 40%, rgba(158,195,247,0.6) 50%, rgba(74,137,232,0.25) 60%, transparent 70%)',
-        backgroundSize: '300% 100%',
-        backgroundRepeat: 'no-repeat',
-      }}
+      className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_30%,color-mix(in_oklab,var(--color-background-brand-default)_25%,transparent)_40%,color-mix(in_oklab,var(--color-background-brand-faded)_60%,transparent)_50%,color-mix(in_oklab,var(--color-background-brand-default)_25%,transparent)_60%,transparent_70%)] bg-size-[300%_100%] bg-no-repeat mask-size-[100%_100%]"
+      style={{ maskImage: `url(${src})` }}
       initial={{ backgroundPosition: '100% 0%' }}
       animate={{ backgroundPosition: '0% 0%' }}
       transition={{

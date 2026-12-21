@@ -25,11 +25,11 @@ export function glassSurfaceClasses({
   className?: string;
 } = {}) {
   return cn(
-    'border border-border-overlay-default/70 bg-background-neutral-default/55 shadow-[0_8px_32px_rgba(80,70,140,0.08)] backdrop-blur-xl transition-[transform,background-color,box-shadow,border-color] duration-300',
+    'border border-border-overlay-default/70 bg-background-neutral-default/55 shadow-large backdrop-blur-xl transition-[transform,background-color,box-shadow,border-color] duration-300',
     interactive && 'hover:bg-background-neutral-default/75 active:scale-[0.98]',
     selected &&
       !rewindSelected &&
-      'border-border-overlay-default bg-background-neutral-default/88 shadow-[0_10px_40px_rgba(90,80,180,0.14)]',
+      'border-border-overlay-default bg-background-neutral-default/88 shadow-large',
     rewindSelected &&
       'phoenix-rewind-selected border-background-brand-default/55 bg-background-brand-faded/35 shadow-[0_0_0_1px_color-mix(in_oklab,var(--color-background-brand-default)_18%,transparent),0_10px_36px_color-mix(in_oklab,var(--color-background-brand-default)_14%,transparent)]',
     className,
@@ -120,7 +120,7 @@ export function GlassField({
   return (
     <input
       className={cn(
-        'text-body-large-default text-foreground-neutral-strong placeholder:text-foreground-neutral-faded border-border-overlay-default/70 bg-background-neutral-default/55 w-full rounded-full border px-5 py-3.5 shadow-[0_8px_32px_rgba(80,70,140,0.08)] backdrop-blur-xl outline-none',
+        'text-body-large-default text-foreground-neutral-strong placeholder:text-foreground-neutral-faded border-border-overlay-default/70 bg-background-neutral-default/55 shadow-large w-full rounded-full border px-5 py-3.5 backdrop-blur-xl outline-none',
         'focus:border-border-overlay-default focus:bg-background-neutral-default/80',
         className,
       )}

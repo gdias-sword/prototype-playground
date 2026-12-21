@@ -41,10 +41,8 @@ export function TherapistChat({ className }: { className?: string }) {
       )}
     >
       <div
-        className="absolute top-0 left-0 origin-top-left drop-shadow-[0_22px_36px_color-mix(in_oklab,var(--color-background-overlay-default)_16%,transparent)]"
+        className="absolute top-0 left-0 h-136 w-70 origin-top-left drop-shadow-[0_22px_36px_color-mix(in_oklab,var(--color-background-overlay-default)_16%,transparent)]"
         style={{
-          width: 280,
-          height: 544,
           transform: 'scale(calc(100cqh / 544px))',
         }}
       >
@@ -69,7 +67,7 @@ function Phone() {
   }, [shown, draft, typing]);
 
   return (
-    <div className="bg-background-neutral-inverse flex h-full flex-col rounded-[44px] p-2 select-none">
+    <div className="bg-background-neutral-inverse rounded-device flex h-full flex-col p-2 select-none">
       <div className="bg-background-neutral-subtle relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-4xl">
         <img
           alt=""
@@ -120,7 +118,9 @@ function Phone() {
             <p
               className={cn(
                 'text-body-medium-subtle min-w-0 flex-1',
-                draft ? 'text-foreground-neutral-default' : 'text-[#808080]',
+                draft
+                  ? 'text-foreground-neutral-default'
+                  : 'text-foreground-neutral-faded',
               )}
             >
               {draft || 'Type to reply'}
@@ -267,7 +267,7 @@ function Sent({ text }: { text: string }) {
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="flex justify-end pr-3 pl-10"
     >
-      <div className="relative max-w-full min-w-16 rounded-xl bg-[rgba(166,201,248,0.6)] px-1 pt-1 pb-5">
+      <div className="bg-background-brand-subtle/60 relative max-w-full min-w-16 rounded-xl px-1 pt-1 pb-5">
         <p className="text-body-medium-subtle text-foreground-neutral-default px-1 text-pretty">
           {text}
         </p>
@@ -284,7 +284,7 @@ function Typing() {
         {[0, 1, 2].map((index) => (
           <motion.span
             key={index}
-            className="size-1.5 rounded-full bg-[#8a93a3]"
+            className="bg-foreground-neutral-faded size-1.5 rounded-full"
             animate={{ y: [0, -3, 0], opacity: [0.45, 1, 0.45] }}
             transition={{
               duration: 1.2,

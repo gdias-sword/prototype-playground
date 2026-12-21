@@ -113,7 +113,7 @@ export function HomeIndicatorSpace() {
 
 export function DeviceFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="border-background-neutral-inverse bg-background-neutral-default h-203 w-93.75 overflow-hidden rounded-[44px] border-[10px]">
+    <div className="border-background-neutral-inverse bg-background-neutral-default rounded-device h-203 w-93.75 overflow-hidden border-[10px]">
       <DeviceConfettiProvider>
         {children}
         <HomeIndicator />

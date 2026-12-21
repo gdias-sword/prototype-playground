@@ -54,11 +54,7 @@ export function CelebrationBloom() {
   return (
     <motion.div
       aria-hidden
-      className="pointer-events-none absolute -top-42.5 -left-37.5 size-130 rounded-full lg:-top-47.5 lg:-left-45 lg:size-160"
-      style={{
-        background:
-          'radial-gradient(closest-side, rgba(175,123,223,0.22), rgba(223,202,242,0.12) 45%, rgba(243,233,251,0) 72%)',
-      }}
+      className="pointer-events-none absolute -top-42.5 -left-37.5 size-130 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-background-brand-default)_22%,transparent),color-mix(in_oklab,var(--color-background-brand-faded)_12%,transparent)_45%,transparent_72%)] lg:-top-47.5 lg:-left-45 lg:size-160"
       initial={reduceMotion ? false : { opacity: 0, scale: 0.45 }}
       animate={
         reduceMotion
@@ -117,11 +113,7 @@ export function CelebrationHeadline({
   if (celebration === 'glint' && !reduceMotion) {
     return (
       <motion.h1
-        className={`${className} bg-clip-text text-transparent`}
-        style={{
-          backgroundImage: `linear-gradient(105deg, ${INK} 0%, ${INK} 40%, ${BLUE} 48%, #e4d4f7 50%, ${BLUE} 52%, ${INK} 60%, ${INK} 100%)`,
-          backgroundSize: '300% 100%',
-        }}
+        className={`${className} bg-[linear-gradient(105deg,var(--color-foreground-neutral-default)_40%,var(--color-foreground-brand-default)_48%,var(--color-foreground-brand-faded)_50%,var(--color-foreground-brand-default)_52%,var(--color-foreground-neutral-default)_60%)] bg-size-[300%_100%] bg-clip-text text-transparent`}
         initial={{ backgroundPosition: '100% 0%' }}
         animate={{ backgroundPosition: '0% 0%' }}
         transition={{ duration: 1.6, delay: 0.95, ease: SWEEP }}
@@ -252,11 +244,7 @@ function SealGlow() {
   return (
     <motion.div
       aria-hidden
-      className="pointer-events-none absolute top-1/2 left-1/2 size-11 -translate-1/2 rounded-full"
-      style={{
-        background:
-          'radial-gradient(closest-side, rgba(175,123,223,0.45), rgba(223,202,242,0.25) 55%, rgba(243,233,251,0))',
-      }}
+      className="pointer-events-none absolute top-1/2 left-1/2 size-11 -translate-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-background-brand-default)_45%,transparent),color-mix(in_oklab,var(--color-background-brand-faded)_25%,transparent)_55%,transparent)]"
       initial={{ opacity: 0, scale: 0.6, filter: 'blur(4px)' }}
       animate={{
         opacity: [0, 1, 0.4],

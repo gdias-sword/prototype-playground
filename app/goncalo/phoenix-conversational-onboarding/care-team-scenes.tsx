@@ -111,6 +111,7 @@ export function OsPermissionDialog({
           <button
             type="button"
             onClick={onAllow}
+            // oxlint-disable-next-line sword/no-raw-colors -- iOS system color
             className="text-body-large-strong text-foreground-neutral-inverse h-11 flex-1 cursor-pointer rounded-full bg-[#007aff]"
           >
             Allow
@@ -142,6 +143,7 @@ export function IosCameraSettings({
         <button
           type="button"
           onClick={onBack}
+          // oxlint-disable-next-line sword/no-raw-colors -- iOS system color
           className="text-body-large-default relative z-10 flex cursor-pointer items-center text-[#007aff]"
         >
           <ChevronLeft className="-mr-0.5 size-6" strokeWidth={2.25} />
@@ -191,6 +193,7 @@ function IosSwitch({
       onClick={() => onChange(!checked)}
       className={cn(
         'relative h-7.75 w-12.75 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-out',
+        // oxlint-disable-next-line sword/no-raw-colors -- iOS system color
         checked ? 'bg-[#34c759]' : 'bg-background-neutral-subtle',
       )}
     >
@@ -337,14 +340,12 @@ function DualAvatar({ size = 80 }: { size?: number }) {
       style={{ width: size + size * 0.75, height: size }}
     >
       <div
-        className="absolute top-0 left-0 overflow-hidden rounded-full"
+        className="absolute top-0 left-0 overflow-hidden rounded-full mask-no-repeat"
         style={{
           width: size,
           height: size,
           WebkitMaskImage: cutoutMask,
           maskImage: cutoutMask,
-          WebkitMaskRepeat: 'no-repeat',
-          maskRepeat: 'no-repeat',
         }}
       >
         <PhoenixOrb mood="breath" className="size-full" />
@@ -1072,13 +1073,7 @@ function IntroBubble({
   if (from === 'member') {
     return (
       <div className="chat-intro-bubble chat-intro-bubble-member flex justify-end">
-        <p
-          className="text-body-large-subtle text-foreground-neutral-default w-60 rounded-xl px-3 py-2 text-left"
-          style={{
-            backgroundImage:
-              'linear-gradient(90deg, rgba(166, 201, 248, 0.6), rgba(166, 201, 248, 0.6)), linear-gradient(90deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9))',
-          }}
-        >
+        <p className="text-body-large-subtle text-foreground-neutral-default bg-background-brand-subtle/60 w-60 rounded-xl px-3 py-2 text-left">
           {text}
         </p>
       </div>
@@ -1167,33 +1162,21 @@ function NotifyHomeIllustration({ animate }: { animate: boolean }) {
         className="absolute top-1/2 left-1/2 size-90"
         style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
       >
-        <div
-          className="absolute inset-0"
-          style={{
-            maskImage:
-              'linear-gradient(to bottom, #000 50.4808%, transparent 100%)',
-            WebkitMaskImage:
-              'linear-gradient(to bottom, #000 50.4808%, transparent 100%)',
-          }}
-        >
+        <div className="absolute inset-0 mask-[linear-gradient(to_bottom,black_50.4808%,transparent)]">
           <div className="border-border-neutral-strong absolute top-6 left-17 h-84 w-56 rounded-t-3xl border-[2.4px] opacity-20" />
-          <div className="absolute top-8.5 left-41.5 h-1 w-7 rounded-full bg-[#ababab] opacity-20" />
+          <div className="bg-border-neutral-strong absolute top-8.5 left-41.5 h-1 w-7 rounded-full opacity-20" />
           {NOTIFY_HOME_APPS.map(([left, top]) => (
             <div
               key={`${left}-${top}`}
-              className="absolute size-12 rounded-2xl bg-[#ababab] opacity-20"
+              className="bg-border-neutral-strong absolute size-12 rounded-2xl opacity-20"
               style={{ left, top }}
             />
           ))}
           <div
             className={cn(
-              'shadow-medium absolute top-59.25 left-55 size-12 overflow-hidden rounded-2xl border border-[rgba(153,153,153,0.2)]',
+              'shadow-medium from-background-neutral-faded to-background-neutral-default border-border-neutral-subtle absolute top-59.25 left-55 size-12 overflow-hidden rounded-2xl border bg-linear-to-t',
               animate && 'notify-home-logo',
             )}
-            style={{
-              backgroundImage:
-                'linear-gradient(0deg, rgba(255,255,255,0) 51.923%, #fff 100%), linear-gradient(90deg, #f7f4f2, #f7f4f2)',
-            }}
           >
             <div className="absolute inset-[calc(18.75%-0.63px)] overflow-hidden">
               <div className="absolute inset-y-0 right-[21.87%] left-[21.88%]">

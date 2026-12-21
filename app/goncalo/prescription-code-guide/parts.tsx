@@ -26,11 +26,7 @@ export function EnrollmentScreen({
       ) : null}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          background:
-            'radial-gradient(42% 36% at 8% 100%, rgba(255, 186, 198, 0.55), transparent 70%), radial-gradient(46% 40% at 92% 88%, rgba(168, 196, 255, 0.62), transparent 68%), radial-gradient(28% 24% at 62% 100%, rgba(214, 196, 255, 0.35), transparent 70%)',
-        }}
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(42%_36%_at_8%_100%,var(--color-background-gradient-default-end),transparent_70%),radial-gradient(46%_40%_at_92%_88%,color-mix(in_oklab,var(--color-background-gradient-default-start)_80%,transparent),transparent_68%),radial-gradient(28%_24%_at_62%_100%,color-mix(in_oklab,var(--color-background-gradient-default-center)_40%,transparent),transparent_70%)]"
       />
       <header className="bg-background-neutral-default flex items-center justify-between px-6 py-3 lg:px-16 lg:py-5">
         <SwordLogo className="h-6 w-auto" />

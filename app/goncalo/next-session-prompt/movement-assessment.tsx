@@ -43,7 +43,7 @@ export function ExerciseIntro({
     <div className="bg-background-neutral-inverse relative -mt-12 flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="bg-background-brand-default/40 pointer-events-none absolute -bottom-45 left-1/2 size-100.25 -translate-x-1/2 rounded-full blur-[90px]" />
       <div className="bg-background-brand-default/50 pointer-events-none absolute -right-15 -bottom-15 size-57.75 rounded-full blur-[70px]" />
-      <div className="pointer-events-none absolute bottom-15.75 -left-35 h-57.75 w-57.5 rounded-full bg-[#e8574a]/40 blur-[70px]" />
+      <div className="bg-foreground-gradient-default-start/40 pointer-events-none absolute bottom-15.75 -left-35 h-57.75 w-57.5 rounded-full blur-[70px]" />
       <PauseButton onClick={onPause} />
       <div className="relative flex flex-1 flex-col justify-center gap-8 px-6 pt-18 pb-12">
         <motion.div
@@ -113,6 +113,7 @@ export function RepTracker({
               initial={{ scale: 1.25, opacity: 0.6 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.3, ease }}
+              // oxlint-disable-next-line sword/no-arbitrary-values -- the rep count is meant to be read from across the room
               className="text-[64px] leading-[70px] font-semibold"
             >
               {reps}
