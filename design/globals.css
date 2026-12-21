@@ -165,7 +165,10 @@
   }
 
   @media (prefers-color-scheme: light) {
-    :root {
+    :root,
+    [data-product='thrive'],
+    [data-product='bloom'],
+    [data-product='pulse'] {
       color-scheme: light;
 
       --color-background-neutral-default: var(--color-white);
