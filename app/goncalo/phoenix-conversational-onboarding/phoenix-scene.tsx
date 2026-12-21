@@ -269,7 +269,7 @@ function AreaTool({
         data-fade-bottom={fadeBottom || undefined}
         onScroll={onScroll}
       >
-        <div className="grid grid-cols-2 gap-2 [&>*]:h-[120px]">
+        <div className="grid grid-cols-2 gap-2 [&>*]:h-30">
           {areas.map((area) => (
             <div key={area} data-value={area}>
               <PhotoTile
@@ -306,7 +306,9 @@ function RegionTool({
   onCommit: (regions: string[]) => void;
 }) {
   const options = regionsFor(area);
-  const [selected, setSelected] = useState<string[]>(() => initialSelected ?? []);
+  const [selected, setSelected] = useState<string[]>(
+    () => initialSelected ?? [],
+  );
 
   useEffect(() => {
     setSelected(initialSelected ?? []);
@@ -326,7 +328,7 @@ function RegionTool({
   }
 
   const photoGrid = (
-    <div className="grid shrink-0 grid-cols-2 gap-2 [&>*]:h-[120px]">
+    <div className="grid shrink-0 grid-cols-2 gap-2 [&>*]:h-30">
       {options.map((option) => (
         <PhotoTile
           key={option}

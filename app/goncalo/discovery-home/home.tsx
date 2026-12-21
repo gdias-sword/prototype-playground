@@ -90,7 +90,7 @@ export function DiscoveryHomeScreen({
               <p className="text-title-small-strong">While you get started</p>
               <StartedCard
                 image={
-                  <span className="relative size-full bg-linear-to-b from-[#e0ecfd] to-white">
+                  <span className="from-border-neutral-subtle to-background-neutral-default relative size-full bg-linear-to-b">
                     <img
                       src={natalieAceves.src}
                       alt=""
@@ -110,7 +110,7 @@ export function DiscoveryHomeScreen({
                       alt=""
                       className="size-full object-cover object-top"
                     />
-                    <span className="absolute inset-0 m-auto flex size-8 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur">
+                    <span className="bg-background-overlay-default/40 text-foreground-neutral-inverse absolute inset-0 m-auto flex size-8 items-center justify-center rounded-full backdrop-blur">
                       <IconPlay className="size-3.5" />
                     </span>
                   </span>
@@ -149,14 +149,14 @@ function StartedCard({
       onClick={onClick}
       className={cn(
         pressable,
-        'bg-background-neutral-default flex cursor-pointer items-start overflow-hidden rounded-2xl text-left shadow-[0_3px_6px_rgb(13_13_13/0.05)]',
+        'bg-background-neutral-default shadow-small flex cursor-pointer items-start overflow-hidden rounded-2xl text-left',
       )}
     >
-      <span className="bg-background-neutral-strong flex aspect-4/5 w-22 shrink-0 overflow-hidden rounded-l-2xl border-2 border-white">
+      <span className="bg-background-neutral-strong border-border-overlay-default flex aspect-4/5 w-22 shrink-0 overflow-hidden rounded-l-2xl border-2">
         {image}
       </span>
       <span className="flex flex-1 items-center gap-2 self-stretch p-4">
-        <span className="flex flex-1 flex-col gap-1 text-body-large-default leading-[22px]">
+        <span className="text-body-large-default flex flex-1 flex-col gap-1">
           <span className="text-foreground-neutral-default font-semibold">
             {title}
           </span>

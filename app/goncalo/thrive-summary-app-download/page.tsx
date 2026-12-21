@@ -35,11 +35,11 @@ export default function ThriveSummaryAppDownload() {
 
 function Screen() {
   return (
-    <div className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-white text-[#0d0d0d] max-lg:bg-linear-to-b max-lg:from-white max-lg:to-[#c7ddfb]">
+    <div className="bg-background-neutral-default text-foreground-neutral-default max-lg:from-background-neutral-default max-lg:to-background-brand-faded relative isolate flex min-h-dvh flex-col overflow-hidden max-lg:bg-linear-to-b">
       <OnboardingWash />
       <OnboardingMedia />
       <Header />
-      <main className="relative z-2 mx-auto flex min-h-0 w-full max-w-[1080px] flex-1 flex-col overflow-x-clip overflow-y-auto px-6 pt-[max(64px,calc(env(safe-area-inset-top)+40px))] lg:flex-row lg:items-center lg:overflow-visible lg:px-16 lg:py-10 xl:px-0">
+      <main className="relative z-2 mx-auto flex min-h-0 w-full max-w-270 flex-1 flex-col overflow-x-clip overflow-y-auto px-6 pt-[max(64px,calc(env(safe-area-inset-top)+40px))] lg:flex-row lg:items-center lg:overflow-visible lg:px-16 lg:py-10 xl:px-0">
         <Content />
       </main>
       <Rise
@@ -55,9 +55,9 @@ function Screen() {
 function Header() {
   return (
     <header className="relative z-4 hidden h-20 shrink-0 items-center gap-12 px-6 lg:flex lg:px-16">
-      <SwordLogo className="h-6 w-[97px]" />
+      <SwordLogo className="h-6 w-24.25" />
       <div className="flex-1" />
-      <div className="hidden items-center gap-6 text-[14px] leading-5 font-semibold lg:flex">
+      <div className="text-body-medium-strong hidden items-center gap-6 lg:flex">
         <button
           type="button"
           className="flex cursor-pointer items-center gap-2"
@@ -79,7 +79,7 @@ function Header() {
         </button>
         <button
           type="button"
-          className="flex h-10 cursor-pointer items-center gap-2 rounded-xl text-[#1f222c]"
+          className="text-foreground-neutral-strong flex h-10 cursor-pointer items-center gap-2 rounded-xl"
         >
           Member Name
           <img alt="" src={assetSrc(icChevronDown20)} />
@@ -97,7 +97,7 @@ function Content() {
         <div className="relative z-1 flex flex-col">
           <CelebrationMark celebration="confetti" />
           <Rise delay={0.4} className="pt-4 lg:pt-6">
-            <p className="text-[16px] leading-6 text-foreground-neutral-faded">
+            <p className="text-body-large-default text-foreground-neutral-faded">
               You’re all set, {MEMBER_FIRST_NAME}
             </p>
           </Rise>
@@ -115,7 +115,7 @@ function Content() {
       <Rise delay={0.8} className="hidden items-center gap-6 lg:flex">
         <QrCode src={assetSrc(qrCode)} />
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-4">
-          <p className="text-[18px] leading-[26px] tracking-[0.2px]">
+          <p className="text-title-small-strong font-normal">
             <span className="font-semibold">Scan the QR code</span> to download
           </p>
           <AppRating />
@@ -140,12 +140,8 @@ function DownloadBar() {
 function AppRating({ className }: { className?: string }) {
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <span className="flex size-8 items-center justify-center overflow-clip rounded-[4px] bg-white shadow-[0_3px_6px_rgba(31,34,44,0.05)]">
-        <img
-          alt=""
-          src={assetSrc(swordSymbol)}
-          className="h-[21.33px] w-auto"
-        />
+      <span className="bg-background-neutral-default shadow-small flex size-8 items-center justify-center overflow-clip rounded-[4px]">
+        <img alt="" src={assetSrc(swordSymbol)} className="h-5.25 w-auto" />
       </span>
       <span className="flex items-center gap-1">
         <span
@@ -157,14 +153,12 @@ function AppRating({ className }: { className?: string }) {
             <Star key={index} />
           ))}
           <span className="size-4 shrink-0">
-            <span className="block w-[9.6px] overflow-hidden">
+            <span className="block w-2.5 overflow-hidden">
               <Star />
             </span>
           </span>
         </span>
-        <span className="text-[14px] leading-5 font-semibold">
-          4.8/5
-        </span>
+        <span className="text-body-medium-strong">4.8/5</span>
       </span>
     </div>
   );
@@ -176,7 +170,7 @@ function Star() {
       <img
         alt=""
         src={assetSrc(icStar)}
-        className="absolute top-[1.89px] left-[1.6px]"
+        className="absolute top-0.5 left-0.5"
       />
     </span>
   );

@@ -26,7 +26,7 @@ export function VariantA() {
 
   return (
     <EnrollmentScreen>
-      <main className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-8 px-6 pt-6 pb-48 md:px-10 md:pt-8">
+      <main className="mx-auto flex w-full max-w-280 flex-1 flex-col gap-8 px-6 pt-6 pb-48 md:px-10 md:pt-8">
         <Progress />
         <div className="flex flex-col gap-4">
           <ScreenTitle>Introduza os dados da sua prescrição</ScreenTitle>
@@ -52,8 +52,8 @@ export function VariantA() {
                   id={`${code.id}-cue`}
                   className={
                     active === code.id
-                      ? 'text-[14px] leading-5 text-[#2e2e2e]'
-                      : 'text-[14px] leading-5 text-[#5e5e5e]'
+                      ? 'text-body-medium-default text-foreground-neutral-strong'
+                      : 'text-body-medium-default text-foreground-neutral-faded'
                   }
                 >
                   {code.cue}

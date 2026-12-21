@@ -42,7 +42,7 @@ export function EnrollmentFlow() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative isolate flex h-dvh flex-col overflow-hidden bg-white text-[#0d0d0d]">
+      <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex h-dvh flex-col overflow-hidden">
         <Header />
         <AnimatePresence mode="wait">
           <motion.main
@@ -96,7 +96,7 @@ export function EnrollmentFlow() {
         {SCREENS[screen] === 'Welcome' && (
           <div
             aria-label="Welcome timeline version"
-            className="fixed top-14 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full bg-white/80 p-1 shadow-[0_8px_30px_rgba(31,34,44,0.08)] backdrop-blur-md max-lg:top-auto max-lg:bottom-40"
+            className="bg-background-neutral-default/80 shadow-large fixed top-14 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full p-1 backdrop-blur-md max-lg:top-auto max-lg:bottom-40"
           >
             {(
               [
@@ -110,10 +110,10 @@ export function EnrollmentFlow() {
                 onClick={() => setWelcomeVariant(value)}
                 aria-pressed={welcomeVariant === value}
                 className={cn(
-                  'cursor-pointer rounded-full px-3 py-1.5 text-[13px] leading-5 transition-colors',
+                  'text-body-medium-default cursor-pointer rounded-full px-3 py-1.5 transition-colors',
                   welcomeVariant === value
-                    ? 'bg-[#1f222c] font-semibold text-white'
-                    : 'text-[#1f222c] hover:bg-[#f2f2f2]',
+                    ? 'bg-background-neutral-inverse text-foreground-neutral-inverse font-semibold'
+                    : 'text-foreground-neutral-strong hover:bg-background-neutral-subtle',
                 )}
               >
                 {label}
@@ -123,7 +123,7 @@ export function EnrollmentFlow() {
         )}
         <nav
           aria-label="Prototype screens"
-          className="fixed top-3 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full bg-white/80 p-1 shadow-[0_8px_30px_rgba(31,34,44,0.08)] backdrop-blur-md max-lg:top-auto max-lg:bottom-28"
+          className="bg-background-neutral-default/80 shadow-large fixed top-3 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full p-1 backdrop-blur-md max-lg:top-auto max-lg:bottom-28"
         >
           {SCREENS.map((label, index) => (
             <button
@@ -132,10 +132,10 @@ export function EnrollmentFlow() {
               onClick={() => goTo(index)}
               aria-current={screen === index ? 'step' : undefined}
               className={cn(
-                'cursor-pointer rounded-full px-3 py-1.5 text-[13px] leading-5 transition-colors max-lg:px-2 max-lg:text-[11px]',
+                'text-body-medium-default max-lg:text-body-small-default cursor-pointer rounded-full px-3 py-1.5 transition-colors max-lg:px-2',
                 screen === index
-                  ? 'bg-[#1f222c] font-semibold text-white'
-                  : 'text-[#1f222c] hover:bg-[#f2f2f2]',
+                  ? 'bg-background-neutral-inverse text-foreground-neutral-inverse font-semibold'
+                  : 'text-foreground-neutral-strong hover:bg-background-neutral-subtle',
               )}
             >
               {label}

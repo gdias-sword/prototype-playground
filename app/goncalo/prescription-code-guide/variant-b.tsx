@@ -21,7 +21,7 @@ export function VariantB() {
 
   return (
     <EnrollmentScreen>
-      <main className="mx-auto flex w-full max-w-[560px] flex-1 flex-col gap-10 px-6 pt-6 pb-44 md:px-0 md:pt-8">
+      <main className="mx-auto flex w-full max-w-140 flex-1 flex-col gap-10 px-6 pt-6 pb-44 md:px-0 md:pt-8">
         <Progress />
         <ScreenTitle>Introduza os dados da sua prescrição</ScreenTitle>
         <div className="flex flex-col gap-10">
@@ -42,7 +42,7 @@ export function VariantB() {
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpen(isOpen ? null : code.id)}
-                  className="inline-flex w-fit cursor-pointer items-center gap-1 text-[14px] leading-5 font-semibold text-[#4a89e8] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]"
+                  className="text-body-medium-strong text-foreground-brand-default focus-visible:outline-foreground-neutral-default inline-flex w-fit cursor-pointer items-center gap-1 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   Como encontrar
                   <ChevronDown
@@ -54,7 +54,10 @@ export function VariantB() {
                 {isOpen ? (
                   <div className="flex flex-col gap-3">
                     <GuiaCrop id={code.id} />
-                    <p id={`${code.id}-cue`} className="text-[14px] leading-5 text-[#2e2e2e]">
+                    <p
+                      id={`${code.id}-cue`}
+                      className="text-body-medium-default text-foreground-neutral-strong"
+                    >
                       {code.cue} O número do exemplo não é o seu.
                     </p>
                   </div>

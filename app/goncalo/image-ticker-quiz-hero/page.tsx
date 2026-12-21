@@ -67,9 +67,9 @@ export default function ImageTickerQuizHero() {
       </header>
 
       <main className="flex w-full flex-1 items-stretch gap-16 overflow-hidden px-16">
-        <section className="flex w-full max-w-[560px] flex-col gap-8 py-16">
+        <section className="flex w-full max-w-140 flex-col gap-8 py-16">
           <div className="flex flex-col gap-6">
-            <h1 className="text-foreground-neutral-default text-[42px] leading-[48px] font-normal tracking-[-0.02em]">
+            <h1 className="text-foreground-neutral-default text-display-medium-strong font-normal">
               Get <span className="font-semibold">expert physical therapy</span>
               <br />
               from home
@@ -99,7 +99,7 @@ export default function ImageTickerQuizHero() {
                         onClick={() => setSelected(label)}
                         aria-pressed={isSelected}
                         className={cn(
-                          'text-body-medium-subtle flex flex-1 cursor-pointer items-center rounded-2xl border px-6 py-[18px] text-left transition-colors duration-200',
+                          'text-body-medium-subtle flex flex-1 cursor-pointer items-center rounded-2xl border px-6 py-4.5 text-left transition-colors duration-200',
                           isSelected
                             ? 'border-background-brand-default bg-background-brand-default/10'
                             : 'bg-background-neutral-subtle text-foreground-neutral-default hover:bg-background-neutral-strong/40 border-transparent',
@@ -144,7 +144,7 @@ export default function ImageTickerQuizHero() {
         </section>
 
         <section
-          className="relative min-h-[840px] flex-1 self-stretch overflow-hidden"
+          className="relative min-h-210 flex-1 self-stretch overflow-hidden"
           style={{ maskImage: fade, WebkitMaskImage: fade }}
         >
           <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center gap-5">
@@ -157,11 +157,11 @@ export default function ImageTickerQuizHero() {
                   key={`l-${index}`}
                   src={src}
                   alt=""
-                  className="mb-5 block h-[320px] w-[240px] rounded-2xl object-cover shadow-[0_12px_20px_rgba(0,0,0,0.05)]"
+                  className="shadow-medium mb-5 block h-80 w-60 rounded-2xl object-cover"
                 />
               ))}
             </div>
-            <div className="pt-[120px]">
+            <div className="pt-30">
               <div
                 className="flex flex-col"
                 style={{ animation: 'ticker-down 36s linear infinite' }}
@@ -171,7 +171,7 @@ export default function ImageTickerQuizHero() {
                     key={`r-${index}`}
                     src={src}
                     alt=""
-                    className="mb-5 block h-[320px] w-[240px] rounded-2xl object-cover shadow-[0_12px_20px_rgba(0,0,0,0.05)]"
+                    className="shadow-medium mb-5 block h-80 w-60 rounded-2xl object-cover"
                   />
                 ))}
               </div>

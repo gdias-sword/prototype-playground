@@ -16,11 +16,11 @@ const PROGRAM_SLOT = 'h-[49.167cqw] w-[46.667cqw]';
 const KIT_SLOT = 'h-[35cqw] w-[46.667cqw]';
 
 const LOGIN_LEAD =
-  'min-w-0 flex-1 text-[4.1667cqw] leading-[5.8333cqw] text-[#0d0d0d]';
+  'min-w-0 flex-1 text-[4.1667cqw] leading-[5.8333cqw] text-foreground-neutral-default';
 const LOGIN_BODY =
-  'min-w-0 flex-1 text-[4.5833cqw] leading-[5.8333cqw] text-[#0d0d0d]';
+  'min-w-0 flex-1 text-[4.5833cqw] leading-[5.8333cqw] text-foreground-neutral-default';
 const LOGIN_KIT =
-  'min-w-0 flex-1 text-[4.5833cqw] leading-[5.8333cqw] tracking-[0.0417cqw] text-[#0d0d0d]';
+  'min-w-0 flex-1 text-[4.5833cqw] leading-[5.8333cqw] tracking-[0.0417cqw] text-foreground-neutral-default';
 
 interface Step {
   lead: string;
@@ -87,10 +87,10 @@ export function OnboardingMedia() {
   return (
     <aside
       aria-label="Here's what comes next"
-      className="absolute inset-y-0 right-0 z-3 hidden w-[42.66%] items-center justify-center overflow-hidden bg-linear-to-b from-white to-[#c7ddfb] px-10 py-12 lg:flex"
+      className="from-background-neutral-default to-background-brand-faded absolute inset-y-0 right-0 z-3 hidden w-[42.66%] items-center justify-center overflow-hidden bg-linear-to-b px-10 py-12 lg:flex"
     >
       <Mesh />
-      <div className="relative z-1 w-full max-w-[480px]">
+      <div className="relative z-1 w-full max-w-120">
         <Steps layout="large" />
       </div>
     </aside>
@@ -111,9 +111,9 @@ function Steps({ layout }: { layout: 'compact' | 'large' }) {
   const steps = layout === 'large' ? STEPS.slice(0, -1) : STEPS;
 
   return (
-    <div className="@container mx-auto flex w-full max-w-[480px] flex-col gap-6">
+    <div className="@container mx-auto flex w-full max-w-120 flex-col gap-6">
       <Rise delay={1}>
-        <p className="text-[16px] leading-6 text-pretty text-foreground-neutral-faded">
+        <p className="text-body-large-default text-foreground-neutral-faded text-pretty">
           Here's what comes next
         </p>
       </Rise>
@@ -152,7 +152,7 @@ function StepCard({ step, index }: { step: Step; index: number }) {
   return (
     <div
       className={cn(
-        'absolute inset-0 flex items-center gap-[4.167cqw] overflow-hidden rounded-[inherit] border border-white',
+        'border-border-overlay-default absolute inset-0 flex items-center gap-[4.167cqw] overflow-hidden rounded-[inherit] border',
         step.padClassName,
       )}
       style={{
@@ -161,7 +161,7 @@ function StepCard({ step, index }: { step: Step; index: number }) {
       }}
     >
       <CardWash />
-      <span className="relative flex size-[6.667cqw] shrink-0 items-center justify-center rounded-full bg-[#0d0d0d] text-[3.3333cqw] leading-[4.5833cqw] font-semibold tracking-[0.0417cqw] text-white tabular-nums">
+      <span className="bg-background-neutral-inverse text-foreground-neutral-inverse relative flex size-[6.667cqw] shrink-0 items-center justify-center rounded-full text-[3.3333cqw] leading-[4.5833cqw] font-semibold tracking-[0.0417cqw] tabular-nums">
         {index + 1}
       </span>
       <p className={cn('relative', step.textClassName)}>
@@ -192,4 +192,3 @@ function CardImage({ step }: { step: Step }) {
     </span>
   );
 }
-

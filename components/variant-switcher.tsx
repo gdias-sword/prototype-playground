@@ -28,9 +28,7 @@ interface VariantSwitcherProps {
 function isEditableTarget(target: EventTarget | null) {
   return (
     target instanceof HTMLElement &&
-    Boolean(
-      target.closest('input, textarea, select, [contenteditable="true"]'),
-    )
+    Boolean(target.closest('input, textarea, select, [contenteditable="true"]'))
   );
 }
 
@@ -77,8 +75,7 @@ function VariantSwitcherInner({
       if (variants.length === 0) return;
       const index = variants.findIndex((variant) => variant.id === active);
       const current = index === -1 ? 0 : index;
-      const next =
-        (current + direction + variants.length) % variants.length;
+      const next = (current + direction + variants.length) % variants.length;
       setVariant(variants[next].id);
     },
     [active, setVariant, variants],
@@ -120,7 +117,7 @@ function VariantSwitcherInner({
         className={cn(
           'bg-background-neutral-inverse/90 text-foreground-neutral-inverse',
           'fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1',
-          'rounded-2xl border border-white/12 px-1.5 py-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.22)]',
+          'border-border-overlay-default/12 rounded-2xl border px-1.5 py-1.5 shadow-[0_8px_28px_color-mix(in_oklab,var(--color-background-overlay-default)_22%,transparent)]',
           'backdrop-blur-xl',
           className,
         )}
@@ -129,7 +126,7 @@ function VariantSwitcherInner({
           type="button"
           aria-label="Previous variant"
           onClick={() => cycle(-1)}
-          className="flex size-9 cursor-pointer items-center justify-center rounded-xl hover:bg-white/10"
+          className="hover:bg-background-neutral-default/10 flex size-9 cursor-pointer items-center justify-center rounded-xl"
         >
           <ChevronLeft className="size-4" />
         </button>
@@ -138,14 +135,14 @@ function VariantSwitcherInner({
           aria-live="polite"
         >
           {caption ?? activeOption.id}
-          <span className="text-white/50"> — </span>
+          <span className="text-foreground-neutral-inverse/50"> — </span>
           {activeOption.label}
         </p>
         <button
           type="button"
           aria-label="Next variant"
           onClick={() => cycle(1)}
-          className="flex size-9 cursor-pointer items-center justify-center rounded-xl hover:bg-white/10"
+          className="hover:bg-background-neutral-default/10 flex size-9 cursor-pointer items-center justify-center rounded-xl"
         >
           <ChevronRight className="size-4" />
         </button>

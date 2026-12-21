@@ -65,9 +65,9 @@ function CareBubble({
   if (message.from === 'member') {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[78%] rounded-[18px] bg-[#d7e6ff] px-3.5 py-2 text-[#1c2430]">
-          <p className="text-[15px] leading-snug">{message.text}</p>
-          <p className="mt-1 text-right text-[11px] text-[#5d6b82]">
+        <div className="bg-background-brand-faded text-foreground-neutral-strong max-w-[78%] rounded-2xl px-3.5 py-2">
+          <p className="text-body-large-default">{message.text}</p>
+          <p className="text-body-small-default text-foreground-neutral-faded mt-1 text-right">
             {message.time} ✓
           </p>
         </div>
@@ -76,29 +76,37 @@ function CareBubble({
   }
 
   return (
-    <div className={animate ? 'chat-intro-enter flex items-end gap-2' : 'flex items-end gap-2'}>
+    <div
+      className={
+        animate
+          ? 'chat-intro-enter flex items-end gap-2'
+          : 'flex items-end gap-2'
+      }
+    >
       <SenderMark from={message.from} />
-      <div className="max-w-[82%] rounded-[18px] bg-white px-3.5 py-2.5 text-[#1c2430] shadow-[0_8px_24px_rgba(80,70,140,0.06)]">
-        <p className="text-[13px] font-semibold">{message.from}</p>
-        <p className="mt-0.5 text-[15px] leading-snug">{message.text}</p>
+      <div className="bg-background-neutral-default text-foreground-neutral-strong max-w-[82%] rounded-2xl px-3.5 py-2.5 shadow-[0_8px_24px_rgba(80,70,140,0.06)]">
+        <p className="text-body-medium-strong">{message.from}</p>
+        <p className="text-body-large-default mt-0.5">{message.text}</p>
         {message.card ? (
-          <div className="relative mt-2 h-[132px] overflow-hidden rounded-xl">
+          <div className="relative mt-2 h-33 overflow-hidden rounded-xl">
             <img
               alt=""
               src={assetSrc(sessionCard)}
               className="size-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-            <div className="absolute inset-x-3 top-2 flex items-center justify-between text-[12px] text-white">
+            <div className="from-background-overlay-default/70 via-background-overlay-default/10 absolute inset-0 bg-gradient-to-t to-transparent" />
+            <div className="text-body-small-default text-foreground-neutral-inverse absolute inset-x-3 top-2 flex items-center justify-between">
               <span>{area}</span>
               <span>Day 1</span>
             </div>
-            <p className="absolute inset-x-3 bottom-2 text-[15px] font-medium text-white">
+            <p className="text-body-large-subtle text-foreground-neutral-inverse absolute inset-x-3 bottom-2">
               Your discovery score →
             </p>
           </div>
         ) : null}
-        <p className="mt-1 text-right text-[11px] text-[#8b93a0]">{message.time}</p>
+        <p className="text-body-small-default text-foreground-neutral-faded mt-1 text-right">
+          {message.time}
+        </p>
       </div>
     </div>
   );
@@ -134,8 +142,8 @@ export function ChatScene({
   }, [shown.length]);
 
   return (
-    <div className="flex h-full flex-col bg-[#f4f7ff]">
-      <div className="flex h-[104px] items-end justify-between px-4 pb-3">
+    <div className="bg-background-neutral-subtle flex h-full flex-col">
+      <div className="flex h-26 items-end justify-between px-4 pb-3">
         <div className="flex min-w-0 items-center gap-3">
           {sharedPair ? (
             <PairSlot pose="header" size={32} />
@@ -146,24 +154,29 @@ export function ChatScene({
                   <PhoenixOrb mood="breath" className="size-full" />
                 )}
               </div>
-              <div className="relative -ml-2 size-8 overflow-hidden rounded-full ring-2 ring-[#f4f7ff]">
+              <div className="ring-background-neutral-subtle relative -ml-2 size-8 overflow-hidden rounded-full ring-2">
                 <LaurenPortrait decorative />
               </div>
             </div>
           )}
           <div className="min-w-0">
-            <p className="text-[16px] font-semibold text-[#1c2430]">
+            <p className="text-body-large-strong text-foreground-neutral-strong">
               Your Care Team
             </p>
-            <p className="text-[13px] text-[#6b7280]">
+            <p className="text-body-medium-default text-[#6b7280]">
               {PT}, Phoenix, You
             </p>
           </div>
         </div>
         <Settings className="size-5 text-[#6b7280]" aria-hidden />
       </div>
-      <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 pb-2">
-        <p className="text-center text-[13px] text-[#8b93a0]">— Today —</p>
+      <div
+        ref={scrollRef}
+        className="flex-1 space-y-3 overflow-y-auto px-4 pb-2"
+      >
+        <p className="text-body-medium-default text-foreground-neutral-faded text-center">
+          — Today —
+        </p>
         {afterReward
           ? settled.map((message, index) => (
               <CareBubble
@@ -196,13 +209,13 @@ export function ChatScene({
         ))}
       </div>
       <div className="px-3 pt-2 pb-1">
-        <div className="flex h-12 items-center gap-2 rounded-full bg-white px-3 shadow-[0_8px_24px_rgba(80,70,140,0.08)]">
-          <Plus className="size-5 text-[#1c2430]" aria-hidden />
-          <span className="flex-1 text-[15px] text-[#8b93a0]">
+        <div className="bg-background-neutral-default flex h-12 items-center gap-2 rounded-full px-3 shadow-[0_8px_24px_rgba(80,70,140,0.08)]">
+          <Plus className="text-foreground-neutral-strong size-5" aria-hidden />
+          <span className="text-body-large-default text-foreground-neutral-faded flex-1">
             Talk with Phoenix
           </span>
-          <Mic className="size-5 text-[#1c2430]" aria-hidden />
-          <span className="flex size-8 items-center justify-center rounded-full bg-[#eceff4] text-[#1c2430]">
+          <Mic className="text-foreground-neutral-strong size-5" aria-hidden />
+          <span className="bg-background-neutral-subtle text-foreground-neutral-strong flex size-8 items-center justify-center rounded-full">
             ↑
           </span>
         </div>

@@ -51,8 +51,8 @@ export function MovementCheckCard({
   return (
     <div
       className={cn(
-        'relative isolate flex shrink-0 flex-col justify-end gap-4 overflow-hidden p-4 text-white',
-        isHero ? 'h-[420px] rounded-b-3xl' : 'h-[380px] rounded-2xl',
+        'text-foreground-neutral-inverse relative isolate flex shrink-0 flex-col justify-end gap-4 overflow-hidden p-4',
+        isHero ? 'h-105 rounded-b-3xl' : 'h-95 rounded-2xl',
         className,
       )}
     >
@@ -72,7 +72,7 @@ export function MovementCheckCard({
         }
       />
       <div
-        className="absolute inset-0 -z-1 bg-linear-to-b from-transparent from-50% to-black"
+        className="to-background-overlay-default absolute inset-0 -z-1 bg-linear-to-b from-transparent from-50%"
         style={
           overlay && {
             backgroundImage: overlayGradient(overlay),
@@ -83,10 +83,10 @@ export function MovementCheckCard({
         className="flex flex-col gap-2"
         style={overlay && { transform: `translateY(${overlay.titleOffset}px)` }}
       >
-        <p className="text-title-large-strong leading-[30px]">
+        <p className="text-title-large-strong">
           {isHero ? 'Show us how you’re moving' : 'Movement Assessment'}
         </p>
-        <p className="text-body-large-subtle flex items-center gap-1 leading-[22px]">
+        <p className="text-body-large-subtle flex items-center gap-1">
           <IconTimerClock /> 5 min
         </p>
       </div>

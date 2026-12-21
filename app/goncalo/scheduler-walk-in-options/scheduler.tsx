@@ -135,7 +135,7 @@ function SpecialistAvailable() {
     <span className="text-foreground-positive-default text-body-small-subtle inline-flex items-center gap-2 leading-4 font-medium">
       <span className="relative size-1.5 shrink-0" aria-hidden>
         <span className="bg-background-positive-default absolute inset-0 rounded-full motion-safe:animate-[now-pulse_1.8s_ease-out_infinite]" />
-        <span className="bg-background-positive-default relative block size-1.5 rounded-full shadow-[0_0_0_3px_rgba(44,111,44,0.22)]" />
+        <span className="bg-background-positive-default relative block size-1.5 rounded-full shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-background-positive-default)_22%,transparent)]" />
       </span>
       Specialist available
     </span>
@@ -145,10 +145,13 @@ function SpecialistAvailable() {
 function PeriodSkeleton() {
   return (
     <div className="flex flex-wrap gap-6" aria-hidden>
-      {['w-20', 'w-16', 'w-[72px]', 'w-14'].map((width) => (
+      {['w-20', 'w-16', 'w-18', 'w-14'].map((width) => (
         <div
           key={width}
-          className={cn('h-5 animate-pulse rounded-full bg-[#f2f2f2]', width)}
+          className={cn(
+            'bg-background-neutral-subtle h-5 animate-pulse rounded-full',
+            width,
+          )}
         />
       ))}
     </div>
@@ -160,7 +163,7 @@ function TimeSkeleton({ className }: { className?: string }) {
     <div
       aria-hidden
       className={cn(
-        'h-[62px] animate-pulse rounded-2xl bg-[#f2f2f2]',
+        'bg-background-neutral-subtle h-15.5 animate-pulse rounded-2xl',
         className,
       )}
     />
@@ -179,7 +182,12 @@ function CallLanguage({
   align?: 'start' | 'center';
 }) {
   return (
-    <p className={cn('text-[14px] leading-5 text-[#1f222c]', className)}>
+    <p
+      className={cn(
+        'text-body-medium-default text-foreground-neutral-strong',
+        className,
+      )}
+    >
       This call will be in{' '}
       <Select.Root
         value={value}
@@ -191,12 +199,12 @@ function CallLanguage({
       >
         <Select.Trigger
           aria-label="Call language"
-          className="inline-flex cursor-pointer items-baseline gap-0.5 rounded-md px-1 font-medium text-[#1f222c] hover:bg-[#f2f2f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414] data-popup-open:bg-[#f2f2f2]"
+          className="text-foreground-neutral-strong hover:bg-background-neutral-subtle focus-visible:outline-foreground-neutral-default data-popup-open:bg-background-neutral-subtle inline-flex cursor-pointer items-baseline gap-0.5 rounded-md px-1 font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <Select.Value />
           <Select.Icon className="self-center">
             <ChevronDown
-              className="size-3.5 text-[#5e5e5e]"
+              className="text-foreground-neutral-faded size-3.5"
               strokeWidth={1.75}
               aria-hidden
             />
@@ -209,16 +217,16 @@ function CallLanguage({
             sideOffset={8}
             alignItemWithTrigger={false}
           >
-            <Select.Popup className="z-50 min-w-40 overflow-hidden rounded-xl border border-[#e8e8e8] bg-white p-1 shadow-[0_12px_40px_rgba(20,20,40,0.12)]">
+            <Select.Popup className="border-border-neutral-subtle bg-background-neutral-default shadow-large z-50 min-w-40 overflow-hidden rounded-xl border p-1">
               {LANGUAGES.map((language) => (
                 <Select.Item
                   key={language.id}
                   value={language.id}
-                  className="group flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-[14px] leading-5 text-[#0d0d0d] outline-none data-highlighted:bg-[#f2f2f2] data-selected:font-medium"
+                  className="group text-body-medium-default text-foreground-neutral-default data-highlighted:bg-background-neutral-subtle flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 outline-none data-selected:font-medium"
                 >
                   <Select.ItemText>{language.label}</Select.ItemText>
                   <Check
-                    className="ml-auto size-4 text-[#4a89e8] opacity-0 group-data-selected:opacity-100"
+                    className="text-foreground-brand-default ml-auto size-4 opacity-0 group-data-selected:opacity-100"
                     strokeWidth={2}
                     aria-hidden
                   />
@@ -251,11 +259,11 @@ function TimeChip({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        'flex h-[62px] cursor-pointer items-center justify-center rounded-2xl border bg-white px-3 text-[14px] leading-5 text-[#0d0d0d] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]',
+        'bg-background-neutral-default text-body-medium-default text-foreground-neutral-default focus-visible:outline-foreground-neutral-default flex h-15.5 cursor-pointer items-center justify-center rounded-2xl border px-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
         now ? 'flex-col gap-0.5 font-semibold' : 'font-medium',
         selected
-          ? 'border-2 border-[#4a89e8]'
-          : 'border-[#c2c2c2] hover:border-[#8d8d8d]',
+          ? 'border-border-brand-default border-2'
+          : 'border-border-neutral-default hover:border-border-neutral-strong',
         className,
       )}
     >
@@ -330,7 +338,7 @@ export function Scheduler() {
   ];
 
   return (
-    <div className="relative isolate flex min-h-dvh flex-col bg-white text-[#0d0d0d]">
+    <div className="bg-background-neutral-default text-foreground-neutral-default relative isolate flex min-h-dvh flex-col">
       <style>{`
         @keyframes now-pulse {
           0% { transform: scale(1); opacity: 0.55; }
@@ -346,10 +354,10 @@ export function Scheduler() {
         }}
       />
 
-      <header className="flex items-center justify-between bg-white px-6 py-3 md:px-16 md:py-5">
+      <header className="bg-background-neutral-default flex items-center justify-between px-6 py-3 md:px-16 md:py-5">
         <SwordLogo className="h-6 w-auto" />
         <div className="hidden items-center gap-6 md:flex">
-          <span className="inline-flex items-center gap-2 text-[14px] leading-5 text-black">
+          <span className="text-body-medium-default text-foreground-neutral-default inline-flex items-center gap-2">
             <Globe className="size-6" strokeWidth={1.5} aria-hidden />
             <span className="font-semibold">
               US <span className="font-normal">(EN)</span>
@@ -357,7 +365,7 @@ export function Scheduler() {
             <ChevronDown className="size-4" strokeWidth={1.5} aria-hidden />
           </span>
           <Accessibility className="size-6" strokeWidth={1.5} aria-hidden />
-          <span className="inline-flex items-center gap-2 text-[14px] leading-5 font-semibold text-[#1f222c]">
+          <span className="text-body-medium-strong text-foreground-neutral-strong inline-flex items-center gap-2">
             Account
             <ChevronDown className="size-5" strokeWidth={1.5} aria-hidden />
           </span>
@@ -371,19 +379,19 @@ export function Scheduler() {
         </button>
       </header>
 
-      <main className="mx-auto flex w-full flex-1 flex-col px-6 pt-6 pb-40 md:max-w-[560px] md:px-0 md:pt-8 md:pb-28">
+      <main className="mx-auto flex w-full flex-1 flex-col px-6 pt-6 pb-40 md:max-w-140 md:px-0 md:pt-8 md:pb-28">
         {committed && selection ? (
           <div className="pt-16 text-center">
-            <h1 className="font-serif text-[26px] leading-8 font-normal">
+            <h1 className="text-title-xlarge-strong font-serif font-normal">
               You&apos;re booked.
             </h1>
-            <p className="mt-4 text-[16px] leading-[22px] text-[#1f222c]">
+            <p className="text-body-large-default text-foreground-neutral-strong mt-4">
               {summary}
             </p>
             <button
               type="button"
               onClick={() => setCommitted(false)}
-              className="mt-8 cursor-pointer text-[14px] leading-5 font-semibold text-[#4a89e8] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]"
+              className="text-body-medium-strong text-foreground-brand-default focus-visible:outline-foreground-neutral-default mt-8 cursor-pointer underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               Change time
             </button>
@@ -391,11 +399,11 @@ export function Scheduler() {
         ) : (
           <>
             <div className="flex flex-col gap-4">
-              <h1 className="font-serif text-[26px] leading-8 font-normal text-[#0d0d0d]">
+              <h1 className="text-title-xlarge-strong text-foreground-neutral-default font-serif font-normal">
                 Pick a slot that works for you, or meet with your specialist
                 now.
               </h1>
-              <p className="text-[16px] leading-[22px] text-[#1f222c]">
+              <p className="text-body-large-default text-foreground-neutral-strong">
                 Your specialist will listen to your goals and build a plan
                 together with you.
               </p>
@@ -411,10 +419,10 @@ export function Scheduler() {
                     aria-pressed={selected}
                     onClick={() => chooseDay(option.id)}
                     className={cn(
-                      'inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-4 text-[16px] leading-[22px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]',
+                      'text-body-large-subtle focus-visible:outline-foreground-neutral-default inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-4 focus-visible:outline-2 focus-visible:outline-offset-2',
                       selected
-                        ? 'bg-[#0d0d0d] text-white'
-                        : 'bg-[#f2f2f2] text-[#0d0d0d] hover:bg-[#e8e8e8]',
+                        ? 'bg-background-neutral-inverse text-foreground-neutral-inverse'
+                        : 'bg-background-neutral-subtle text-foreground-neutral-default hover:bg-background-neutral-subtle',
                     )}
                   >
                     {option.icon ? (
@@ -429,8 +437,8 @@ export function Scheduler() {
                 );
               })}
               {pickOpen ? (
-                <div className="absolute top-12 left-0 z-10 w-56 rounded-2xl border border-[#e8e8e8] bg-white p-2 shadow-[0_12px_40px_rgba(20,20,40,0.12)]">
-                  <p className="px-2 py-1.5 text-[12px] leading-[18px] font-semibold text-[#5e5e5e]">
+                <div className="border-border-neutral-subtle bg-background-neutral-default shadow-large absolute top-12 left-0 z-10 w-56 rounded-2xl border p-2">
+                  <p className="text-body-small-strong text-foreground-neutral-faded px-2 py-1.5">
                     Choose a date
                   </p>
                   {PICK_DATES.map((date) => {
@@ -442,10 +450,10 @@ export function Scheduler() {
                         type="button"
                         onClick={() => chooseDate(date)}
                         className={cn(
-                          'flex h-10 w-full cursor-pointer items-center rounded-xl px-2 text-left text-[14px] leading-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]',
+                          'text-body-medium-default focus-visible:outline-foreground-neutral-default flex h-10 w-full cursor-pointer items-center rounded-xl px-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2',
                           selected
-                            ? 'bg-[#0d0d0d] text-white'
-                            : 'hover:bg-[#f2f2f2]',
+                            ? 'bg-background-neutral-inverse text-foreground-neutral-inverse'
+                            : 'hover:bg-background-neutral-subtle',
                         )}
                       >
                         {formatPickOption(date)}
@@ -456,7 +464,7 @@ export function Scheduler() {
               ) : null}
             </div>
 
-            <div className="mt-8 hidden rounded-3xl border border-[#e8e8e8] bg-white p-6 md:block">
+            <div className="border-border-neutral-subtle bg-background-neutral-default mt-8 hidden rounded-3xl border p-6 md:block">
               {slotsLoading ? (
                 <PeriodSkeleton />
               ) : (
@@ -474,10 +482,10 @@ export function Scheduler() {
                         aria-pressed={selected}
                         onClick={() => setPeriod(item.id)}
                         className={cn(
-                          'cursor-pointer text-[14px] leading-5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]',
+                          'text-body-medium-strong focus-visible:outline-foreground-neutral-default cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2',
                           selected
-                            ? 'text-[#4a89e8]'
-                            : 'text-[#0d0d0d] hover:text-[#4a89e8]',
+                            ? 'text-foreground-brand-default'
+                            : 'text-foreground-neutral-default hover:text-foreground-brand-default',
                         )}
                       >
                         {item.label}
@@ -522,7 +530,7 @@ export function Scheduler() {
               </p>
               <div className="mt-6 flex items-center justify-between gap-4">
                 <CallLanguage value={language} onChange={chooseLanguage} />
-                <p className="inline-flex shrink-0 items-center gap-1.5 text-[12px] leading-[18px] text-[#5e5e5e]">
+                <p className="text-body-small-default text-foreground-neutral-faded inline-flex shrink-0 items-center gap-1.5">
                   <Globe className="size-3.5" strokeWidth={1.5} aria-hidden />
                   Eastern Standard Time (EST)
                 </p>
@@ -540,7 +548,7 @@ export function Scheduler() {
                       className="flex flex-col gap-4"
                       aria-hidden
                     >
-                      <div className="h-5 w-24 animate-pulse rounded-full bg-[#f2f2f2]" />
+                      <div className="bg-background-neutral-subtle h-5 w-24 animate-pulse rounded-full" />
                       <div className="@container -mx-6 [scrollbar-width:none] overflow-x-auto px-6 [&::-webkit-scrollbar]:hidden">
                         <div className="grid w-max auto-cols-[calc((100cqw-1.5rem)/3)] grid-flow-col gap-3">
                           {Array.from({ length: 3 }, (_, index) => (
@@ -556,7 +564,7 @@ export function Scheduler() {
                     if (times.length === 0 && !includeNow) return null;
                     return (
                       <section key={item.id} className="flex flex-col gap-4">
-                        <h2 className="text-[14px] leading-5 font-semibold text-[#0d0d0d]">
+                        <h2 className="text-body-medium-strong text-foreground-neutral-default">
                           {item.label}
                         </h2>
                         <div className="@container -mx-6 [scrollbar-width:none] overflow-x-auto px-6 [&::-webkit-scrollbar]:hidden">
@@ -582,7 +590,7 @@ export function Scheduler() {
                       </section>
                     );
                   })}
-              <p className="text-center text-[12px] leading-[18px] text-[#5e5e5e]">
+              <p className="text-body-small-default text-foreground-neutral-faded text-center">
                 All times shown are Eastern Standard Time (EST)
               </p>
             </div>
@@ -594,26 +602,26 @@ export function Scheduler() {
         <div className="fixed inset-x-0 bottom-0 z-20 px-6 py-6 md:static md:bg-transparent md:px-0 md:py-8">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 border-t border-white bg-linear-to-b from-white/64 to-white/80 backdrop-blur-[3px] md:hidden"
+            className="border-border-overlay-default from-background-neutral-default/64 to-background-neutral-default/80 pointer-events-none absolute inset-0 border-t bg-linear-to-b backdrop-blur-[3px] md:hidden"
           />
           <div className="relative mx-auto flex w-full flex-col gap-4 md:max-w-none md:items-center">
             <CallLanguage
               value={language}
               onChange={chooseLanguage}
               align="center"
-              className="text-center text-[#0d0d0d] md:hidden"
+              className="text-foreground-neutral-default text-center md:hidden"
             />
             <div className="flex items-center justify-center gap-4">
               <button
                 type="button"
-                className="hidden h-12 min-w-[180px] cursor-pointer items-center justify-center rounded-2xl bg-[#e8e8e8] px-8 text-[14px] leading-5 font-semibold text-[#0d0d0d] md:inline-flex"
+                className="bg-background-neutral-subtle text-body-medium-strong text-foreground-neutral-default hidden h-12 min-w-45 cursor-pointer items-center justify-center rounded-2xl px-8 md:inline-flex"
               >
                 Previous
               </button>
               <button
                 type="button"
                 aria-label="Previous"
-                className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-[#e8e8e8] text-[#0d0d0d] md:hidden"
+                className="bg-background-neutral-subtle text-foreground-neutral-default grid size-12 shrink-0 cursor-pointer place-items-center rounded-full md:hidden"
               >
                 <ChevronLeft className="size-5" aria-hidden />
               </button>
@@ -622,10 +630,10 @@ export function Scheduler() {
                 disabled={!selection}
                 onClick={() => setCommitted(true)}
                 className={cn(
-                  'h-12 min-w-[180px] flex-1 rounded-2xl px-8 text-[14px] leading-5 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414] md:flex-none',
+                  'text-body-medium-strong text-foreground-neutral-inverse focus-visible:outline-foreground-neutral-default h-12 min-w-45 flex-1 rounded-2xl px-8 focus-visible:outline-2 focus-visible:outline-offset-2 md:flex-none',
                   selection
-                    ? 'cursor-pointer bg-[#4a89e8] hover:bg-[#3b78d6]'
-                    : 'cursor-not-allowed bg-[#4a89e8]/50',
+                    ? 'bg-background-brand-default hover:bg-background-brand-strong cursor-pointer'
+                    : 'bg-background-brand-default/50 cursor-not-allowed',
                 )}
               >
                 Continue

@@ -14,10 +14,9 @@ import travelBag from '@/design/assets/kits/sword-travel-bag.webp';
 import fitbitAngled from '@/design/assets/devices/fitbit-front-left.webp';
 import type { Product } from './copy';
 
-const tile =
-  'flex items-center gap-2 rounded-2xl py-2 pr-4 pl-2 shadow-[0_6px_17px_rgb(13_13_13/0.07)]';
+const tile = 'flex items-center gap-2 rounded-2xl py-2 pr-4 pl-2 shadow-medium';
 const thumb =
-  'from-background-brand-faded flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br to-[#f5d9d9]';
+  'from-background-brand-faded flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br to-background-negative-faded';
 
 // Thumbnails per product, from the shared design assets where they exist.
 const thumbs = {
@@ -49,20 +48,20 @@ export function RewardsScreen({
   const t = thumbs[product];
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="from-background-gradient-default-start via-background-gradient-default-center to-background-gradient-default-end pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-linear-to-br mask-[linear-gradient(to_bottom,black,transparent)] opacity-70" />
+      <div className="from-background-gradient-default-start via-background-gradient-default-center to-background-gradient-default-end pointer-events-none absolute inset-x-0 top-0 h-105 bg-linear-to-br mask-[linear-gradient(to_bottom,black,transparent)] opacity-70" />
       <div className="relative flex flex-1 items-center justify-center pb-12">
         <div className="flex gap-2">
           <div className="flex w-8 flex-col items-center gap-1 self-stretch">
-            <span className="from-border-accent-subtle to-background-brand-default flex rounded-full bg-gradient-to-b p-1 text-white">
+            <span className="from-border-accent-subtle to-background-brand-default text-foreground-neutral-inverse flex rounded-full bg-gradient-to-b p-1">
               <Check className="size-4" strokeWidth={3} />
             </span>
             <span className="from-background-brand-default to-border-neutral-subtle w-px flex-1 bg-gradient-to-b" />
-            <span className="border-border-neutral-subtle size-3 rounded-full border-2 bg-white" />
+            <span className="border-border-neutral-subtle bg-background-neutral-default size-3 rounded-full border-2" />
             <span className="bg-border-neutral-subtle w-px flex-1" />
-            <span className="border-border-neutral-subtle size-3 rounded-full border-2 bg-white" />
+            <span className="border-border-neutral-subtle bg-background-neutral-default size-3 rounded-full border-2" />
           </div>
           <div className="flex flex-col items-center gap-4 py-2">
-            <div className={cn(tile, 'bg-background-brand-faded w-[264px]')}>
+            <div className={cn(tile, 'bg-background-brand-faded w-66')}>
               <div className={cn(thumb, 'size-12')}>{t.kit}</div>
               <div className="flex flex-col">
                 <span className="text-body-medium-default text-foreground-brand-default">
@@ -74,10 +73,10 @@ export function RewardsScreen({
             <div
               className={cn(
                 tile,
-                'w-[297px] border border-[#a6c9f8] bg-white shadow-[0_6px_8.5px_rgb(95_151_240/0.3)]',
+                'bg-background-neutral-default w-74.25 border border-[#a6c9f8] shadow-[0_6px_8.5px_color-mix(in_oklab,var(--color-background-brand-default)_30%,transparent)]',
               )}
             >
-              <div className={cn(thumb, 'size-[68px]')}>{t.fitbit}</div>
+              <div className={cn(thumb, 'size-17')}>{t.fitbit}</div>
               <div className="flex flex-1 flex-col">
                 <div className="flex items-start justify-between">
                   <span className="text-body-medium-default text-foreground-brand-default">
@@ -90,7 +89,7 @@ export function RewardsScreen({
                 <span className="text-body-large-strong">Fitbit</span>
               </div>
             </div>
-            <div className={cn(tile, 'w-[264px] bg-white')}>
+            <div className={cn(tile, 'bg-background-neutral-default w-66')}>
               <div className={cn(thumb, 'size-12')}>{t.extra}</div>
               <div className="flex flex-col">
                 <span className="text-body-medium-default text-foreground-brand-default">
@@ -103,9 +102,9 @@ export function RewardsScreen({
         </div>
       </div>
       <div className="relative flex flex-col gap-4 px-4 text-center">
-        <h1 className="text-foreground-neutral-default text-[24px] leading-[30px] font-semibold">
+        <h1 className="text-foreground-neutral-default text-title-large-strong">
           Keep going to earn more{' '}
-          <span className="bg-gradient-to-br from-[#ff7e7e] via-[#be95e5] to-[#4a89e8] bg-clip-text text-transparent">
+          <span className="from-foreground-gradient-default-start via-foreground-gradient-default-center to-background-brand-default bg-gradient-to-br bg-clip-text text-transparent">
             free equipment
           </span>
         </h1>

@@ -19,13 +19,25 @@ export function progressForStep(step: PhoenixStep) {
   if (step.kind === 'impact') return 0.58;
   if (step.kind === 'more') return 0.66;
   if (step.kind === 'activity') return 0.74;
-  if (step.kind === 'session' || step.kind === 'kit-teaser' || step.kind === 'offer') {
+  if (
+    step.kind === 'session' ||
+    step.kind === 'kit-teaser' ||
+    step.kind === 'offer'
+  ) {
     return 0.82;
   }
-  if (step.kind === 'safety' || step.kind === 'camera' || step.kind === 'camera-blocked') {
+  if (
+    step.kind === 'safety' ||
+    step.kind === 'camera' ||
+    step.kind === 'camera-blocked'
+  ) {
     return 0.88;
   }
-  if (step.kind === 'call' || step.kind === 'schedule' || step.kind === 'remind') {
+  if (
+    step.kind === 'call' ||
+    step.kind === 'schedule' ||
+    step.kind === 'remind'
+  ) {
     return 0.92;
   }
   return 0.96;
@@ -70,8 +82,8 @@ export function BackButton({ onClick }: { onClick: () => void }) {
         onClick();
       }}
       className={cn(
-        'flex size-[42px] shrink-0 items-center justify-center rounded-full border border-white',
-        'bg-white/80 shadow-[0_8px_24px_rgba(31,34,44,0.06)] backdrop-blur-xl',
+        'border-border-overlay-default flex size-10.5 shrink-0 items-center justify-center rounded-full border',
+        'bg-background-neutral-default/80 shadow-medium backdrop-blur-xl',
         'cursor-pointer transition-[opacity,transform] duration-200',
       )}
     >

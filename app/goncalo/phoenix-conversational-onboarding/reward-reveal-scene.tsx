@@ -12,10 +12,10 @@ export function RewardRevealScene({ onContinue }: { onContinue: () => void }) {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col px-4">
       <KitShadowFilter />
-      <h1 className="text-foreground-neutral-default mt-8 text-center font-sans text-[32px] leading-[40px] font-medium tracking-[-0.01em]">
+      <h1 className="text-foreground-neutral-default text-display-small-strong mt-8 text-center font-sans font-medium">
         You&apos;ve earned your
         <br />
-        <span className="bg-gradient-to-r from-[#5f97f0] to-[#3a70c7] bg-clip-text text-transparent">
+        <span className="from-background-brand-default to-background-brand-strong bg-gradient-to-r bg-clip-text text-transparent">
           Welcome Kit
         </span>
       </h1>
@@ -23,7 +23,7 @@ export function RewardRevealScene({ onContinue }: { onContinue: () => void }) {
         <img
           alt="Welcome kit with resistance bands"
           src={assetSrc(welcomeKitBox)}
-          className="-mb-20 h-[448px] w-auto max-w-none object-contain [filter:url(#welcome-kit-shadow)]"
+          className="-mb-20 h-112 w-auto max-w-none object-contain [filter:url(#welcome-kit-shadow)]"
         />
       </div>
       <div className="relative z-10 mt-auto w-full pt-4 pb-2">

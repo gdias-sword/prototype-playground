@@ -22,12 +22,12 @@ export function PhotoTile({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        'relative h-[120px] w-full cursor-pointer overflow-hidden rounded-2xl border-2 shadow-[0_3px_6px_rgba(31,34,44,0.05)]',
+        'shadow-small relative h-30 w-full cursor-pointer overflow-hidden rounded-2xl border-2',
         rewindSelected
           ? 'phoenix-rewind-selected border-background-brand-default/80'
           : selected
             ? 'border-background-brand-default'
-            : 'border-white',
+            : 'border-border-overlay-default',
       )}
     >
       <img
@@ -35,11 +35,11 @@ export function PhotoTile({
         src={image}
         className="absolute inset-0 size-full object-cover"
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent from-50% to-black/80" />
-      <span className="text-title-small-strong absolute inset-x-4 bottom-3 text-left text-white">
+      <div className="to-background-overlay-default/80 absolute inset-0 bg-gradient-to-b from-transparent from-50%" />
+      <span className="text-title-small-strong text-foreground-neutral-inverse absolute inset-x-4 bottom-3 text-left">
         {label}
       </span>
-      {(checkbox || selected) ? (
+      {checkbox || selected ? (
         <span
           aria-hidden
           className={cn(

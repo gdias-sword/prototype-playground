@@ -33,11 +33,11 @@ export function Results({ condition, take }: ResultsProps) {
         </div>
       }
     >
-      <div className="relative isolate overflow-hidden rounded-[28px] bg-(--color-blue-50) p-1.5">
+      <div className="bg-background-neutral-subtle relative isolate overflow-hidden rounded-3xl p-1.5">
         <img
           alt=""
           src={gradient.src}
-          className="absolute -bottom-52 -left-20 -z-10 w-[820px] max-w-none opacity-60 lg:-bottom-64 lg:left-16 lg:w-[1000px]"
+          className="absolute -bottom-52 -left-20 -z-10 w-205 max-w-none opacity-60 lg:-bottom-64 lg:left-16 lg:w-250"
         />
         <ConditionCard {...condition} />
         <OurTake {...take} />
@@ -58,12 +58,12 @@ function OurTake({ headline, first, then }: Take) {
         <img
           alt=""
           src={therapist.src}
-          className="bg-background-brand-faded size-10 shrink-0 rounded-full object-cover ring-2 ring-white"
+          className="bg-background-brand-faded ring-background-neutral-default size-10 shrink-0 rounded-full object-cover ring-2"
         />
         <h2 className="text-body-medium-strong">Our take</h2>
       </div>
       <div className="flex flex-col gap-2">
-        <p className="font-serif text-[20px] leading-7 tracking-[-0.2px] text-pretty lg:text-[22px] lg:leading-8">
+        <p className="text-title-medium-strong lg:text-title-large-strong font-serif font-normal text-pretty lg:font-normal">
           {headline}
         </p>
         <p className="text-body-large-default text-foreground-neutral-subtle text-pretty">
@@ -86,7 +86,7 @@ function ConditionCard({
   struggles,
 }: Condition) {
   return (
-    <section className="bg-background-neutral-default flex flex-col gap-6 rounded-[22px] p-4 shadow-[0_1px_2px_rgba(31,34,44,0.04),0_8px_24px_rgba(31,34,44,0.04)] lg:gap-7 lg:p-6">
+    <section className="bg-background-neutral-default flex flex-col gap-6 rounded-3xl p-4 shadow-[0_1px_2px_color-mix(in_oklab,var(--color-background-overlay-default)_4%,transparent),0_8px_24px_color-mix(in_oklab,var(--color-background-overlay-default)_4%,transparent)] lg:gap-7 lg:p-6">
       <div className="flex items-center gap-4">
         <img
           alt=""
@@ -97,7 +97,7 @@ function ConditionCard({
           <span className="text-body-medium-default text-foreground-neutral-faded">
             Your condition
           </span>
-          <h2 className="font-serif text-[24px] leading-8 tracking-[-0.3px]">
+          <h2 className="text-title-large-strong font-serif font-normal">
             {area}
           </h2>
         </div>

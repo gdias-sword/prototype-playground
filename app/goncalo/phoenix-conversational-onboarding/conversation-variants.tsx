@@ -213,7 +213,7 @@ export function ConversationShell(props: ConversationProps) {
                 return (
                   <p
                     key={turn.id}
-                    className="text-foreground-brand-default pr-1 text-right font-sans text-[26px] leading-8 font-medium"
+                    className="text-foreground-brand-default text-title-xlarge-strong pr-1 text-right font-sans font-medium"
                     style={lineMotion(fromEnd)}
                   >
                     {turn.text}

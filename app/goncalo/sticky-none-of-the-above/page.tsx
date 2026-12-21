@@ -47,7 +47,7 @@ export default function StickyNoneOfTheAbove() {
             inert={!isClipped}
             onClick={handleScroll}
             className={cn(
-              'fixed right-4 bottom-[calc(var(--footer-h)+8px)] z-30 flex size-12 cursor-pointer items-center justify-center rounded-full border border-[#dbdbdb] bg-white text-[#0d0d0d] shadow-[0_4px_16px_rgba(13,13,13,0.12)] outline-none hover:bg-[#f5f5f5] focus-visible:ring-2 focus-visible:ring-[#4a89e8] focus-visible:ring-offset-2 motion-safe:transition-[opacity,translate,background-color] motion-safe:duration-300 lg:right-auto lg:left-1/2 lg:-translate-x-1/2',
+              'border-border-neutral-default bg-background-neutral-default text-foreground-neutral-default shadow-medium hover:bg-background-neutral-subtle focus-visible:ring-background-brand-default fixed right-4 bottom-[calc(var(--footer-h)+8px)] z-30 flex size-12 cursor-pointer items-center justify-center rounded-full border outline-none focus-visible:ring-2 focus-visible:ring-offset-2 motion-safe:transition-[opacity,translate,background-color] motion-safe:duration-300 lg:right-auto lg:left-1/2 lg:-translate-x-1/2',
               !isClipped && 'pointer-events-none translate-y-3 opacity-0',
             )}
             style={{ transitionTimingFunction: EASE_OUT }}

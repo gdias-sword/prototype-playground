@@ -1,6 +1,6 @@
 export function WorldBackdrop() {
   return (
-    <div className="pointer-events-none absolute inset-0 bg-[#f2f2f2]">
+    <div className="bg-background-neutral-subtle pointer-events-none absolute inset-0">
       <svg
         aria-hidden
         className="absolute inset-0 size-full"

@@ -33,9 +33,9 @@ export function assetSrc(asset: string | { src: string }) {
 export function Header() {
   return (
     <header className="relative z-20 flex h-16 shrink-0 items-center gap-12 px-6 lg:h-20 lg:px-16">
-      <SwordLogo className="h-6 w-[97px]" />
+      <SwordLogo className="h-6 w-24.25" />
       <div className="flex-1" />
-      <div className="hidden items-center gap-6 text-[14px] leading-5 font-semibold lg:flex">
+      <div className="text-body-medium-strong hidden items-center gap-6 lg:flex">
         <button
           type="button"
           className="flex cursor-pointer items-center gap-2"
@@ -57,7 +57,7 @@ export function Header() {
         </button>
         <button
           type="button"
-          className="flex h-10 cursor-pointer items-center gap-2 rounded-xl text-[#1f222c]"
+          className="text-foreground-neutral-strong flex h-10 cursor-pointer items-center gap-2 rounded-xl"
         >
           Member Name
           <img alt="" src={assetSrc(icChevronDown20)} />
@@ -93,7 +93,7 @@ export function Footer({
       className={cn(
         'absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-4 px-6 py-6 lg:py-8',
         isSolid &&
-          'bg-white/70 [mask-image:linear-gradient(to_bottom,transparent,black_24px)] backdrop-blur-xl',
+          'bg-background-neutral-default/70 [mask-image:linear-gradient(to_bottom,transparent,black_24px)] backdrop-blur-xl',
       )}
     >
       {note}
@@ -103,7 +103,7 @@ export function Footer({
             type="button"
             onClick={onPrevious}
             aria-label="Previous"
-            className="flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-[#e8e8e8] text-[14px] leading-5 font-semibold transition-colors hover:bg-[#dedede] max-lg:w-12 lg:w-[180px]"
+            className="bg-background-neutral-subtle text-body-medium-strong hover:bg-background-neutral-strong flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl transition-colors max-lg:w-12 lg:w-45"
           >
             <ArrowLeft className="size-5 lg:hidden" strokeWidth={1.75} />
             <span className="max-lg:hidden">Previous</span>
@@ -112,7 +112,7 @@ export function Footer({
         <button
           type="button"
           onClick={onContinue}
-          className="flex h-12 cursor-pointer items-center justify-center rounded-2xl bg-[#4a89e8] px-8 text-[14px] leading-5 font-semibold text-white transition-colors hover:bg-[#3f7bd6] max-lg:flex-1 lg:min-w-[180px]"
+          className="bg-background-brand-default text-body-medium-strong text-foreground-neutral-inverse hover:bg-background-brand-strong flex h-12 cursor-pointer items-center justify-center rounded-2xl px-8 transition-colors max-lg:flex-1 lg:min-w-45"
         >
           {label}
         </button>
@@ -129,7 +129,7 @@ export function Container({
   children?: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-[608px] flex-col gap-8 px-6 pt-6 pb-40 lg:gap-10 lg:pt-8">
+    <div className="mx-auto flex w-full max-w-152 flex-col gap-8 px-6 pt-6 pb-40 lg:gap-10 lg:pt-8">
       <motion.div
         {...rise(HEADER_DELAY)}
         className="flex flex-col gap-8 lg:gap-10"
@@ -162,7 +162,9 @@ export function ProgressBar({
           key={index}
           className={cn(
             'h-1 flex-1 rounded-full',
-            index <= current ? 'bg-[#4a89e8]' : 'bg-[#c2c2c2]',
+            index <= current
+              ? 'bg-background-brand-default'
+              : 'bg-background-neutral-strong',
           )}
         />
       ))}
@@ -179,12 +181,10 @@ export function SubHeader({
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-serif text-[28px] leading-9 tracking-[-0.4px]">
+      <h1 className="text-title-xlarge-strong font-serif font-normal">
         {title}
       </h1>
-      {description && (
-        <p className="text-[16px] leading-[22px]">{description}</p>
-      )}
+      {description && <p className="text-body-large-default">{description}</p>}
     </div>
   );
 }

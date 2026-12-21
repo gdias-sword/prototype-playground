@@ -91,7 +91,7 @@ function Marker({
       </span>
       <span
         aria-hidden
-        className="bg-background-brand-default absolute top-5 size-2 -translate-x-1/2 rotate-45 rounded-[2px]"
+        className="bg-background-brand-default absolute top-5 size-2 -translate-x-1/2 rotate-45 rounded-xs"
         style={{ left: within(14) }}
       />
     </motion.div>
@@ -145,7 +145,7 @@ export function Stages({
               >
                 <span
                   aria-hidden
-                  className="h-2 overflow-hidden rounded-full bg-(--color-gray-200)"
+                  className="bg-background-neutral-subtle h-2 overflow-hidden rounded-full"
                 >
                   <motion.span
                     className="bg-background-brand-default block h-full rounded-full"
@@ -203,7 +203,7 @@ export function PainLevel({ score, word }: { score: number; word: string }) {
           {Array.from({ length: 10 }, (_, index) => (
             <span
               key={index}
-              className="relative h-2 flex-1 overflow-hidden rounded-full bg-(--color-gray-200)"
+              className="bg-background-neutral-subtle relative h-2 flex-1 overflow-hidden rounded-full"
             >
               <motion.span
                 className="absolute inset-0 rounded-full"

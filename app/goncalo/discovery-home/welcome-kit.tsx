@@ -36,7 +36,7 @@ function KitImage({ className }: { className?: string }) {
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.7, delay: 0.25, ease }}
       className={cn(
-        'pointer-events-none absolute max-w-none drop-shadow-[0_12px_18px_rgb(13_13_13/0.18)]',
+        'pointer-events-none absolute max-w-none drop-shadow-[0_12px_18px_color-mix(in_oklab,var(--color-background-overlay-default)_18%,transparent)]',
         className,
       )}
     />
@@ -46,14 +46,11 @@ function KitImage({ className }: { className?: string }) {
 export function KitTray() {
   return (
     <div className="flex flex-col">
-      <MovementCheckCard
-        layout="inset"
-        className="z-1 shadow-[0_6px_16px_rgb(13_13_13/0.12)]"
-      />
+      <MovementCheckCard layout="inset" className="shadow-medium z-1" />
       <div
         className={cn(
           brandGlow,
-          'relative -mt-5 flex min-h-26 items-center overflow-hidden rounded-b-2xl border border-t-0 border-white pt-8 pr-32 pb-4 pl-4 shadow-[0_3px_6px_rgb(13_13_13/0.05)]',
+          'border-border-overlay-default shadow-small relative -mt-5 flex min-h-26 items-center overflow-hidden rounded-b-2xl border border-t-0 pt-8 pr-32 pb-4 pl-4',
         )}
       >
         <div className="relative z-1 flex flex-col gap-0.5">
@@ -91,9 +88,9 @@ export function KitStage({
         crop={crop}
         overlay={overlay}
         hasAction={false}
-        className={cn(isCompact ? 'h-[400px]' : 'h-[480px]', 'pb-25')}
+        className={cn(isCompact ? 'h-100' : 'h-120', 'pb-25')}
       />
-      <div className="from-background-brand-faded/70 to-background-neutral-default bg-background-neutral-default relative z-1 mx-4 -mt-12 flex flex-col items-center gap-5 rounded-3xl bg-radial-[ellipse_at_50%_0%] to-60% px-5 pt-22 pb-5 text-center shadow-[0_8px_24px_rgb(13_13_13/0.08)]">
+      <div className="from-background-brand-faded/70 to-background-neutral-default bg-background-neutral-default shadow-medium relative z-1 mx-4 -mt-12 flex flex-col items-center gap-5 rounded-3xl bg-radial-[ellipse_at_50%_0%] to-60% px-5 pt-22 pb-5 text-center">
         <motion.img
           src={welcomeKit.src}
           alt=""
@@ -131,7 +128,7 @@ export function KitUnlock() {
         onClick={startAssessment}
         className={cn(
           pressable,
-          'from-background-neutral-default/80 to-background-brand-faded relative flex h-28 cursor-pointer items-center overflow-hidden rounded-2xl border border-white bg-linear-to-br from-10% to-90% py-4 pr-24 pl-5 text-left shadow-[0_2px_8px_rgb(0_0_0/0.1)]',
+          'from-background-neutral-default/80 to-background-brand-faded border-border-overlay-default shadow-small relative flex h-28 cursor-pointer items-center overflow-hidden rounded-2xl border bg-linear-to-br from-10% to-90% py-4 pr-24 pl-5 text-left',
         )}
       >
         <span className="flex flex-1 flex-col gap-1">
@@ -154,11 +151,7 @@ export function KitUnlock() {
           transition={{ duration: 0.8, delay: 0.2, ease }}
           className="pointer-events-none absolute top-1/2 -right-12 w-36 -translate-y-1/2"
         >
-          <img
-            src={welcomeKit.src}
-            alt=""
-            className="w-full"
-          />
+          <img src={welcomeKit.src} alt="" className="w-full" />
         </motion.span>
       </button>
       <MovementCheckCard layout="inset" />
@@ -172,7 +165,7 @@ export function KitGoal() {
       <div
         className={cn(
           brandGlow,
-          'relative flex min-h-28 flex-col justify-center gap-3 overflow-hidden rounded-2xl border border-white py-4 pr-24 pl-4 shadow-[0_3px_6px_rgb(13_13_13/0.05)]',
+          'border-border-overlay-default shadow-small relative flex min-h-28 flex-col justify-center gap-3 overflow-hidden rounded-2xl border py-4 pr-24 pl-4',
         )}
       >
         <div className="relative z-1 flex flex-col gap-0.5">
@@ -200,7 +193,7 @@ export function KitGoal() {
       </div>
       <span
         aria-hidden
-        className="border-border-neutral-strong ml-[52px] h-3 w-px border-l border-dashed"
+        className="border-border-neutral-strong ml-13 h-3 w-px border-l border-dashed"
       />
       <MovementCheckCard layout="inset" />
     </div>

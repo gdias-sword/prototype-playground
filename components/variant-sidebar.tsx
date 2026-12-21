@@ -98,7 +98,7 @@ function VariantSidebarInner({
         className={cn(
           'fixed top-4 bottom-4 left-4 z-50 flex w-70 flex-col',
           'bg-background-neutral-default/85 border-border-neutral-subtle rounded-3xl border',
-          'shadow-[0_1px_2px_rgba(0,0,0,0.04),0_16px_48px_rgba(0,0,0,0.10)] backdrop-blur-2xl',
+          'shadow-[0_1px_2px_color-mix(in_oklab,var(--color-background-overlay-default)_4%,transparent),0_16px_48px_color-mix(in_oklab,var(--color-background-overlay-default)_10%,transparent)] backdrop-blur-2xl',
         )}
       >
         <header className="px-5 pt-5 pb-4">
@@ -117,7 +117,7 @@ function VariantSidebarInner({
             <LayoutGroup key={group.param} id={group.param}>
               <section aria-label={group.title}>
                 <div className="flex items-center justify-between px-2 pb-2">
-                  <h2 className="text-body-small-strong text-foreground-neutral-faded tracking-wide uppercase">
+                  <h2 className="text-body-small-strong text-foreground-neutral-faded uppercase">
                     {group.title}
                   </h2>
                   <span className="text-body-small-subtle text-foreground-neutral-faded tabular-nums">

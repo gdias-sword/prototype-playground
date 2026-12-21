@@ -77,13 +77,13 @@ export function StatusBar({ light = true }: { light?: boolean }) {
     <div
       className={cn(
         'flex h-12 shrink-0 items-end justify-between px-7 pb-1.5',
-        light ? 'text-foreground-neutral-default' : 'text-white',
+        light
+          ? 'text-foreground-neutral-default'
+          : 'text-foreground-neutral-inverse',
       )}
     >
-      <span className="text-[15px] leading-none font-semibold tracking-[-0.02em] tabular-nums">
-        8:34
-      </span>
-      <div className="flex items-center gap-[6px] pb-[1px]">
+      <span className="text-body-large-strong tabular-nums">8:34</span>
+      <div className="flex items-center gap-1.5 pb-0.25">
         <CellularSignal />
         <WifiSignal />
         <BatteryLevel />
@@ -97,8 +97,10 @@ export function HomeIndicator({ light = true }: { light?: boolean }) {
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex h-12 items-center justify-center">
       <span
         className={cn(
-          'h-[5px] w-[134px] rounded-full',
-          light ? 'bg-foreground-neutral-default/80' : 'bg-white/80',
+          'h-1.25 w-33.5 rounded-full',
+          light
+            ? 'bg-foreground-neutral-default/80'
+            : 'bg-background-neutral-default/80',
         )}
       />
     </div>
@@ -111,7 +113,7 @@ export function HomeIndicatorSpace() {
 
 export function DeviceFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="border-background-neutral-inverse bg-background-neutral-default h-[812px] w-[375px] overflow-hidden rounded-[44px] border-[10px]">
+    <div className="border-background-neutral-inverse bg-background-neutral-default h-203 w-93.75 overflow-hidden rounded-[44px] border-[10px]">
       <DeviceConfettiProvider>
         {children}
         <HomeIndicator />
