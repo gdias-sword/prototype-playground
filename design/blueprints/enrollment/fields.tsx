@@ -66,7 +66,7 @@ export function Options({ options, value, onChange }: OptionsProps) {
               'bg-background-neutral-default flex cursor-pointer items-center gap-4 rounded-2xl border text-left transition-[border-color,box-shadow]',
               option.image
                 ? 'text-body-large-subtle p-4'
-                : 'text-body-medium-subtle h-15.5 px-4',
+                : 'text-body-medium-subtle h-14 px-4',
               isSelected
                 ? 'border-border-brand-default inset-ring-border-brand-default inset-ring'
                 : 'border-border-neutral-default hover:border-border-neutral-strong',
