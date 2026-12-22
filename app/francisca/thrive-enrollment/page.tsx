@@ -2,7 +2,6 @@
 
 import { CelebrationMark } from './summary/celebration';
 import { ResultsFigma } from './results';
-import { ControlsSidebar } from '@/components/controls-sidebar';
 import { VariantSidebar } from '@/components/variant-sidebar';
 import { simpleTake, takeArea } from './take';
 import { TriedHero } from './tried-heroes';
@@ -59,7 +58,6 @@ import { IconVideoCall } from '@/design/icons/video-call';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useSearchParams } from 'next/navigation';
 import { RangeQuestion } from './range';
-import { planCardControls } from './plan-card-controls';
 import {
   FitbitDisclaimer,
   IntroBanner,
@@ -1924,15 +1922,7 @@ function Enrollment({ hasFitbit }: { hasFitbit: boolean }) {
           </div>
           <div className="flex flex-col gap-4">
             <h2 className="text-title-medium-strong">What’s included</h2>
-            {/* Wired here, not at the route, so the controls only show on this screen. */}
-            <ControlsSidebar title="Plan card" controls={planCardControls}>
-              {(tuning) => (
-                <PlanHighlight
-                  hasFitbit={hasFitbit}
-                  tuning={tuning}
-                />
-              )}
-            </ControlsSidebar>
+            <PlanHighlight hasFitbit={hasFitbit} />
           </div>
           <div className="flex flex-col gap-4">
             <h2 className="text-title-medium-strong">What members say</h2>

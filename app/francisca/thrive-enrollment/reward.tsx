@@ -3,7 +3,6 @@ import { assetSrc } from '@/design/blueprints/enrollment/shell';
 import { IconCheck } from '@/design/icons/check';
 import { cn } from '@/design/utils';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import type { PlanCardTuning } from './plan-card-controls';
 import welcomeKit from './summary/assets/welcome-kit-card.webp';
 
 /** Picks up the story members clicked on in the email. The page overlaps its bottom 24px, like a card on top. */
@@ -27,34 +26,52 @@ export function IntroBanner() {
   );
 }
 
+// The plan card's background and image placement, as tuned with the controls
+// sidebar. Gradient positions are in its 700 × 200 viewBox, and horizontal values
+// run from the images' side (right) towards the text. Image X and Y are px from
+// each image's CSS position; mobile has its own, the sizes are shared.
+const CARD = {
+  blendPosition: 50,
+  blendWidth: 50,
+  blendOpacity: 50,
+  blueX: 200,
+  blueY: 160,
+  blueSize: 100,
+  blueOpacity: 50,
+  peachX: 100,
+  peachY: -40,
+  peachSize: 100,
+  peachOpacity: 50,
+  kitX: -24,
+  kitY: 16,
+  kitScale: 100,
+  fitbitX: -40,
+  fitbitY: 2,
+  fitbitScale: 110,
+  kitXMobile: 18,
+  kitYMobile: 16,
+  fitbitXMobile: 12,
+  fitbitYMobile: 4,
+};
+
 /** What's included. Everything that ships to the member is one step: kit and Fitbit, or the kit alone. */
-export function PlanHighlight({
-  hasFitbit,
-  tuning,
-}: {
-  hasFitbit: boolean;
-  tuning: PlanCardTuning;
-}) {
+export function PlanHighlight({ hasFitbit }: { hasFitbit: boolean }) {
   // Positive X moves towards the text, on the left.
   const place = (x: number, y: number, scale: number) =>
     `translate(${-x}px, ${y}px) scale(${scale / 100})`;
   const placement = {
-    '--kit': place(tuning.kitXMobile, tuning.kitYMobile, tuning.kitScale),
-    '--kit-lg': place(tuning.kitX, tuning.kitY, tuning.kitScale),
-    '--fitbit': place(
-      tuning.fitbitXMobile,
-      tuning.fitbitYMobile,
-      tuning.fitbitScale,
-    ),
-    '--fitbit-lg': place(tuning.fitbitX, tuning.fitbitY, tuning.fitbitScale),
+    '--kit': place(CARD.kitXMobile, CARD.kitYMobile, CARD.kitScale),
+    '--kit-lg': place(CARD.kitX, CARD.kitY, CARD.kitScale),
+    '--fitbit': place(CARD.fitbitXMobile, CARD.fitbitYMobile, CARD.fitbitScale),
+    '--fitbit-lg': place(CARD.fitbitX, CARD.fitbitY, CARD.fitbitScale),
   } as CSSProperties;
   const [images, fill] = useFillHeight();
   // Scale from the Fitbit's left edge, so the gap to the text holds as it grows.
   const fitbitLeft = (anchor: number, x: number) =>
-    `${anchor - x - (FITBIT_WIDTH * (tuning.fitbitScale / 100 - 1)) / 2}px 50%`;
+    `${anchor - x - (FITBIT_WIDTH * (CARD.fitbitScale / 100 - 1)) / 2}px 50%`;
   const origin = {
-    '--origin': hasFitbit ? fitbitLeft(4, tuning.fitbitXMobile) : 'left',
-    '--origin-lg': hasFitbit ? fitbitLeft(8, tuning.fitbitX) : 'left',
+    '--origin': hasFitbit ? fitbitLeft(4, CARD.fitbitXMobile) : 'left',
+    '--origin-lg': hasFitbit ? fitbitLeft(8, CARD.fitbitX) : 'left',
   } as CSSProperties;
 
   return (
@@ -73,21 +90,21 @@ export function PlanHighlight({
           <div className="relative isolate flex min-h-28 items-center overflow-hidden rounded-3xl">
             <Gradient
               blend={{
-                position: 100 - tuning.blendPosition,
-                width: tuning.blendWidth,
-                opacity: tuning.blendOpacity,
+                position: 100 - CARD.blendPosition,
+                width: CARD.blendWidth,
+                opacity: CARD.blendOpacity,
               }}
               blue={{
-                x: GRADIENT_WIDTH - tuning.blueX,
-                y: tuning.blueY,
-                size: tuning.blueSize,
-                opacity: tuning.blueOpacity,
+                x: GRADIENT_WIDTH - CARD.blueX,
+                y: CARD.blueY,
+                size: CARD.blueSize,
+                opacity: CARD.blueOpacity,
               }}
               peach={{
-                x: GRADIENT_WIDTH - tuning.peachX,
-                y: tuning.peachY,
-                size: tuning.peachSize,
-                opacity: tuning.peachOpacity,
+                x: GRADIENT_WIDTH - CARD.peachX,
+                y: CARD.peachY,
+                size: CARD.peachSize,
+                opacity: CARD.peachOpacity,
               }}
             />
             <div className="flex min-w-0 flex-1 flex-col gap-1 py-4 pr-7.5 pl-5 lg:-mr-2.5 lg:pr-0 lg:pl-6">
