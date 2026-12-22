@@ -22,7 +22,7 @@ export function PlaygroundItem({ prototype }: PlaygroundItemProps) {
     <li>
       <Link
         href={`/${prototype.username}/${prototype.slug}`}
-        className="border-border-neutral-subtle bg-background-neutral-default group flex min-h-56 flex-col gap-5 rounded-2xl border p-5 transition-all"
+        className="border-border-neutral-subtle bg-background-neutral-default group flex min-h-56 flex-col gap-5 rounded-2xl border p-5"
       >
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
