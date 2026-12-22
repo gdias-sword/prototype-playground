@@ -1928,6 +1928,8 @@ function Enrollment({ hasFitbit }: { hasFitbit: boolean }) {
             <h2 className="text-title-medium-strong">What members say</h2>
             <QuoteCarousel quotes={MEMBER_QUOTES} />
           </div>
+          {/* The Fitbit small print sits at the bottom, tied to the card title by its asterisk. */}
+          {hasFitbit && <FitbitDisclaimer />}
         </div>
       );
       footer = (

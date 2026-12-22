@@ -81,13 +81,11 @@ export function PlanHighlight({ hasFitbit }: { hasFitbit: boolean }) {
             <div className="flex min-w-0 flex-1 flex-col gap-1 py-4 pr-7.5 pl-5 lg:-mr-2.5 lg:pr-0 lg:pl-6">
               <h3 className="text-title-small-strong text-balance">
                 {hasFitbit
-                  ? 'Your welcome kit and free Fitbit®'
+                  ? 'Your free welcome kit and Fitbit®*'
                   : 'Your free welcome kit'}
               </h3>
               <p className="text-body-medium-default">
-                {hasFitbit
-                  ? 'Exercise from home and track your progress.'
-                  : 'Shipped to your door once you start.'}
+                Shipped to your door once you start.
               </p>
             </div>
             <div
@@ -125,7 +123,6 @@ export function PlanHighlight({ hasFitbit }: { hasFitbit: boolean }) {
           </div>
         </li>
       </ul>
-      {hasFitbit && <FitbitDisclaimer isMarked={false} />}
     </>
   );
 }
@@ -172,8 +169,7 @@ export function FitbitDisclaimer({
       )}
     >
       {isMarked && '*'}Available for enrollments through December 31, 2026.
-      Subject to stock availability. Fitbit® is received after completing 5
-      sessions. Fitbit model may be the one shown above or a newer model.
+      Your Fitbit® ships after your 5th session. Model may vary.
     </p>
   );
 }
