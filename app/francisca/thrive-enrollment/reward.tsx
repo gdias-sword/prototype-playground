@@ -85,7 +85,9 @@ export function PlanHighlight({ hasFitbit }: { hasFitbit: boolean }) {
                   : 'Your free welcome kit'}
               </h3>
               <p className="text-body-medium-default">
-                Shipped to your door once you start.
+                {hasFitbit
+                  ? 'Shipped to your door.'
+                  : 'Shipped to your door once you start.'}
               </p>
             </div>
             <div

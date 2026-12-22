@@ -354,8 +354,12 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
   ],
 ];
 // Prototype-only: where each screen stands with the team.
-type ScreenStatus = 'dev' | 'specs' | 'cms' | 'out';
+type ScreenStatus = 'live' | 'dev' | 'specs' | 'cms' | 'out';
 const STATUS_TAGS: Record<ScreenStatus, [string, string]> = {
+  live: [
+    'Live',
+    'bg-background-positive-default text-foreground-neutral-inverse',
+  ],
   dev: ['Ready for dev', 'bg-green-100 text-green-900'],
   specs: ['Specs not closed', 'bg-amber-100 text-amber-800'],
   cms: ['CMS', 'bg-background-brand-faded text-foreground-brand-default'],
@@ -367,26 +371,25 @@ const STATUS_TAGS: Record<ScreenStatus, [string, string]> = {
 const SCREEN_STATUS: Record<string, ScreenStatus> = {
   ...Object.fromEntries(
     [
-      'gender',
       'socialProof',
       'digitalPT',
       'digitalInfo',
+      'reason',
+      'reasonInfo',
       'loader1',
+      'summary',
       'email',
       'eligibility',
       'covered',
       'account',
-      'summary',
-    ].map((id) => [id, 'dev' as const]),
+    ].map((id) => [id, 'live' as const]),
+  ),
+  // Screens with the Fitbit offer: its banner, plan card and summary card.
+  ...Object.fromEntries(
+    ['gender', 'projection', 'end'].map((id) => [id, 'dev' as const]),
   ),
   ...Object.fromEntries(
-    ['reason', 'reasonInfo', 'projection'].map((id) => [
-      id,
-      'specs' as const,
-    ]),
-  ),
-  ...Object.fromEntries(
-    ['end', 'callBooked', 'stop'].map((id) => [id, 'out' as const]),
+    ['callBooked', 'stop'].map((id) => [id, 'out' as const]),
   ),
 };
 // Every screen in flow order. Also the valid values of ?step=.
