@@ -3,6 +3,7 @@ import icChevronDown16 from '@/app/goncalo/thrive-summary-app-download/assets/ic
 import icChevronDown20 from '@/app/goncalo/thrive-summary-app-download/assets/ic-chevron-down-20.svg';
 import icWorld from '@/app/goncalo/thrive-summary-app-download/assets/ic-world.svg';
 import { SwordLogo } from '@/design/assets/logos/sword';
+import { Button } from '@/design/components/button';
 import { cn } from '@/design/utils';
 import { ArrowLeft, Menu } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -99,23 +100,28 @@ export function Footer({
       {note}
       <div className="flex w-full items-center justify-center gap-4">
         {onPrevious && (
-          <button
-            type="button"
-            onClick={onPrevious}
-            aria-label="Previous"
-            className="bg-background-neutral-subtle text-body-medium-strong hover:bg-background-neutral-strong flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl transition-colors max-lg:w-12 lg:w-45"
-          >
-            <ArrowLeft className="size-5 lg:hidden" strokeWidth={1.75} />
-            <span className="max-lg:hidden">Previous</span>
-          </button>
+          <>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Previous"
+              className="lg:hidden"
+              onClick={onPrevious}
+            >
+              <ArrowLeft className="size-5" strokeWidth={1.75} />
+            </Button>
+            <Button
+              variant="ghost"
+              className="hidden w-45 lg:inline-flex"
+              onClick={onPrevious}
+            >
+              Previous
+            </Button>
+          </>
         )}
-        <button
-          type="button"
-          onClick={onContinue}
-          className="bg-background-brand-default text-body-medium-strong text-foreground-neutral-inverse hover:bg-background-brand-strong flex h-12 cursor-pointer items-center justify-center rounded-2xl px-8 transition-colors max-lg:flex-1 lg:min-w-45"
-        >
+        <Button className="max-lg:flex-1 lg:min-w-45" onClick={onContinue}>
           {label}
-        </button>
+        </Button>
       </div>
     </motion.div>
   );

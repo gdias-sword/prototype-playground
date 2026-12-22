@@ -4,7 +4,7 @@ import { assetSrc } from '@/design/blueprints/enrollment/shell';
 import { IconCheck } from '@/design/icons/check';
 import { IconChevronDown } from '@/design/icons/chevron-down';
 import { IconChevronRight } from '@/design/icons/chevron-right';
-import { pressable } from '@/design/components/button';
+import { Button, pressable } from '@/design/components/button';
 import { cn } from '@/design/utils';
 import gradient from '@/design/assets/gradients/thrive-mesh-gradient.webp';
 import { SwordLogo } from '@/design/assets/logos/sword';
@@ -362,24 +362,16 @@ export function Footer({
           secondary ? 'flex-col gap-3 lg:w-80' : 'flex-row justify-center',
         )}
       >
-        <button
-          type="button"
+        <Button
           onClick={missing ? () => setIsReminding(true) : onContinue}
-          className={cn(
-            'text-body-medium-strong text-foreground-neutral-inverse bg-background-brand-default hover:bg-background-brand-strong flex h-12 cursor-pointer items-center justify-center rounded-2xl px-8 transition-colors',
-            !secondary && 'flex-1 lg:min-w-[180px] lg:flex-none',
-          )}
+          className={cn(!secondary && 'flex-1 lg:min-w-45 lg:flex-none')}
         >
           {label}
-        </button>
+        </Button>
         {secondary && (
-          <button
-            type="button"
-            onClick={secondary.onClick}
-            className="text-body-medium-strong border-border-neutral-strong hover:bg-background-neutral-subtle flex h-12 cursor-pointer items-center justify-center rounded-2xl border px-8 transition-colors"
-          >
+          <Button variant="outline" onClick={secondary.onClick}>
             {secondary.label}
-          </button>
+          </Button>
         )}
       </div>
     </div>

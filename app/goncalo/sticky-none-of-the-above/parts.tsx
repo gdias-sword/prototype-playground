@@ -332,18 +332,10 @@ export function Screen({
         >
           <ArrowLeft className="size-5" strokeWidth={1.75} />
         </Button>
-        <Button
-          variant="ghost"
-          size="large"
-          className="hidden w-45 lg:inline-flex"
-        >
+        <Button variant="ghost" className="hidden w-45 lg:inline-flex">
           Previous
         </Button>
-        <Button
-          size="large"
-          disabled={!canContinue}
-          className="flex-1 lg:w-45 lg:flex-none"
-        >
+        <Button disabled={!canContinue} className="flex-1 lg:w-45 lg:flex-none">
           Continue
         </Button>
       </div>
