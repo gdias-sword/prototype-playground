@@ -24,9 +24,9 @@ const buttonVariants = cva(
         link: 'underline-offset-4 hover:underline',
       },
       size: {
-        small: 'py-2.5 gap-2 px-4 rounded-xl',
-        medium: 'py-3 gap-2 px-5 rounded-2xl',
-        large: 'py-3.5 gap-2 px-6 rounded-2xl',
+        small: 'h-10 gap-2 px-4 rounded-xl',
+        medium: 'h-12 gap-2 px-5 rounded-2xl',
+        large: 'h-14 gap-2 px-6 rounded-2xl',
         icon: 'size-12 rounded-full',
       },
     },

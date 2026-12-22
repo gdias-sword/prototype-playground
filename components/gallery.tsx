@@ -61,7 +61,7 @@ export function Gallery({ prototypes, author }: GalleryProps) {
               type="button"
               aria-pressed={category === item}
               onClick={() => setCategory(item)}
-              className="text-body-medium-strong text-foreground-neutral-faded hover:text-foreground-neutral-default aria-pressed:text-foreground-neutral-default relative rounded-lg px-3 py-2 transition-colors"
+              className="text-body-medium-strong text-foreground-neutral-faded hover:text-foreground-neutral-default aria-pressed:text-foreground-neutral-default relative h-10 rounded-lg px-3 transition-colors"
             >
               {category === item && (
                 <motion.span

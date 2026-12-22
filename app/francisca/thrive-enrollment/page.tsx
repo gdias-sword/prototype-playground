@@ -2279,7 +2279,7 @@ function Enrollment({ hasFitbit }: { hasFitbit: boolean }) {
           {/* The email they gave earlier, so they know which one to log in with. */}
           <div className="flex flex-col gap-3">
             <span className="text-body-medium-strong">Email</span>
-            <div className="bg-background-neutral-faded flex h-[52px] items-center gap-3 rounded-2xl px-4">
+            <div className="bg-background-neutral-faded flex h-14 items-center gap-3 rounded-2xl px-4">
               <IconMail className="text-foreground-neutral-faded size-5 shrink-0" />
               <span className="text-body-medium-default min-w-0 flex-1 truncate">
                 {email || 'alex.morgan@email.com'}

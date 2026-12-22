@@ -1620,7 +1620,7 @@ export function ListCard({
 }
 
 const fieldBox =
-  'border-border-neutral-default bg-background-neutral-default text-body-medium-default text-foreground-neutral-default focus-visible:ring-background-brand-default h-[52px] w-full rounded-2xl border px-4 focus-visible:ring-2 focus-visible:outline-none';
+  'border-border-neutral-default bg-background-neutral-default text-body-medium-default text-foreground-neutral-default focus-visible:ring-background-brand-default h-14 w-full rounded-2xl border px-4 focus-visible:ring-2 focus-visible:outline-none';
 
 /** Date of birth: number keypad, and the slashes fill in as you type. */
 export function DateField({ label }: { label: string }) {

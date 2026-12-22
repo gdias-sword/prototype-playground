@@ -65,11 +65,11 @@ function CreatePrototypeForm({
             {products.map((product) => (
               <label
                 key={product}
-                className="group/field-label border-border-neutral-default has-data-checked:border-background-brand-default has-data-checked:bg-background-brand-default/5 hover:bg-background-neutral-faded has-[:focus-visible]:border-background-brand-default has-[:focus-visible]:ring-background-brand-default flex w-full cursor-pointer rounded-xl border has-[:focus-visible]:ring-2"
+                className="group/field-label border-border-neutral-default has-data-checked:border-background-brand-default has-data-checked:bg-background-brand-default/5 hover:bg-background-neutral-faded has-[:focus-visible]:border-background-brand-default has-[:focus-visible]:ring-background-brand-default flex h-12 w-full cursor-pointer rounded-xl border has-[:focus-visible]:ring-2"
               >
                 <span
                   data-slot="field"
-                  className="flex w-full items-center gap-2 py-3 pr-3 pl-4"
+                  className="flex w-full items-center gap-2 pr-3 pl-4"
                 >
                   <span className="text-body-medium-strong text-foreground-neutral-default flex-1">
                     {labels[product]}
