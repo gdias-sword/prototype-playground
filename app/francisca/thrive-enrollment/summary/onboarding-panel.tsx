@@ -6,6 +6,7 @@ import meshGradient from './assets/thrive-mesh-gradient-01.webp';
 import programCard from './assets/program-card.webp';
 import welcomeKitCard from './assets/welcome-kit-card.webp';
 import { Rise } from './celebration';
+import { fitbitKitCopy, type FitbitKit } from './fitbit-kit';
 import { CardWash, KitCard, KitHero } from './kit-emphasis';
 
 const CARD_ENTER = 1.2;
@@ -75,15 +76,19 @@ export function OnboardingWash() {
   );
 }
 
-export function OnboardingMobileStage() {
+export function OnboardingMobileStage({
+  fitbitKit,
+}: {
+  fitbitKit?: FitbitKit;
+}) {
   return (
     <div className="pt-2 lg:hidden">
-      <Steps layout="compact" />
+      <Steps layout="compact" fitbitKit={fitbitKit} />
     </div>
   );
 }
 
-export function OnboardingMedia() {
+export function OnboardingMedia({ fitbitKit }: { fitbitKit?: FitbitKit }) {
   return (
     <aside
       aria-label="Here's what comes next"
@@ -91,7 +96,7 @@ export function OnboardingMedia() {
     >
       <Mesh />
       <div className="relative z-1 w-full max-w-[480px]">
-        <Steps layout="large" />
+        <Steps layout="large" fitbitKit={fitbitKit} />
       </div>
     </aside>
   );
@@ -107,7 +112,17 @@ function Mesh() {
   );
 }
 
-function Steps({ layout }: { layout: 'compact' | 'large' }) {
+function Steps({
+  layout,
+  fitbitKit,
+}: {
+  layout: 'compact' | 'large';
+  fitbitKit?: FitbitKit;
+}) {
+  const kit = {
+    ...STEPS[STEPS.length - 1],
+    ...(fitbitKit && fitbitKitCopy(fitbitKit)),
+  };
   const steps = layout === 'large' ? STEPS.slice(0, -1) : STEPS;
 
   return (
@@ -126,7 +141,7 @@ function Steps({ layout }: { layout: 'compact' | 'large' }) {
               className="relative isolate size-full rounded-[3.333cqw]"
             >
               {step.beam && layout === 'compact' ? (
-                <KitCard step={step} index={index} />
+                <KitCard step={kit} index={index} fitbitKit={fitbitKit} />
               ) : (
                 <StepCard step={step} index={index} />
               )}
@@ -136,7 +151,8 @@ function Steps({ layout }: { layout: 'compact' | 'large' }) {
         {layout === 'large' ? (
           <li>
             <KitHero
-              kit={STEPS[STEPS.length - 1]}
+              kit={kit}
+              fitbitKit={fitbitKit}
               number={STEPS.length}
               delay={CARD_ENTER + (STEPS.length - 1) * CARD_STAGGER}
               duration={CARD_DURATION}
