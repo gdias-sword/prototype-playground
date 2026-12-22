@@ -1,6 +1,7 @@
 'use client';
 
 import { SwordLogo } from '@/design/assets/logos/sword';
+import { Button } from '@/design/components/button';
 import { IconAccessibility } from '@/design/icons/accessibility';
 import { IconChevronDown } from '@/design/icons/chevron-down';
 import { IconChevronDownSmall } from '@/design/icons/chevron-down-small';
@@ -93,23 +94,28 @@ export function Footer({
       {note}
       <div className="flex w-full items-center justify-center gap-4">
         {onPrevious && (
-          <button
-            type="button"
-            onClick={onPrevious}
-            aria-label="Previous"
-            className="text-body-medium-strong bg-background-neutral-subtle hover:bg-background-neutral-strong flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors max-lg:w-12 lg:w-45 lg:rounded-2xl"
-          >
-            <ArrowLeft className="size-5 lg:hidden" strokeWidth={1.75} />
-            <span className="max-lg:hidden">Previous</span>
-          </button>
+          <>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Previous"
+              className="lg:hidden"
+              onClick={onPrevious}
+            >
+              <ArrowLeft className="size-5" strokeWidth={1.75} />
+            </Button>
+            <Button
+              variant="ghost"
+              className="hidden w-45 lg:inline-flex"
+              onClick={onPrevious}
+            >
+              Previous
+            </Button>
+          </>
         )}
-        <button
-          type="button"
-          onClick={onContinue}
-          className="text-body-medium-strong bg-background-brand-default text-foreground-neutral-inverse hover:bg-background-brand-strong flex h-12 cursor-pointer items-center justify-center rounded-2xl px-8 transition-colors max-lg:flex-1 lg:min-w-45"
-        >
+        <Button className="max-lg:flex-1 lg:min-w-45" onClick={onContinue}>
           {label}
-        </button>
+        </Button>
       </div>
     </motion.div>
   );
