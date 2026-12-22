@@ -2,8 +2,7 @@ import fitbitPhoto from '@/design/assets/devices/fitbit-front-right.webp';
 import { assetSrc } from '@/design/blueprints/enrollment/shell';
 import { IconCheck } from '@/design/icons/check';
 import { cn } from '@/design/utils';
-import { useId, type CSSProperties } from 'react';
-import giftIcon from './assets/gift.svg';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import type { PlanCardTuning } from './plan-card-controls';
 import welcomeKit from './summary/assets/welcome-kit-card.webp';
 
@@ -28,7 +27,7 @@ export function IntroBanner() {
   );
 }
 
-/** What's included, on the same icon column as the milestones above. Everything that ships to the member is one step: kit and Fitbit, or the kit alone. */
+/** What's included. Everything that ships to the member is one step: kit and Fitbit, or the kit alone. */
 export function PlanHighlight({
   hasFitbit,
   tuning,
@@ -40,14 +39,22 @@ export function PlanHighlight({
   const place = (x: number, y: number, scale: number) =>
     `translate(${-x}px, ${y}px) scale(${scale / 100})`;
   const placement = {
-    '--kit': place(tuning.kitXMobile, tuning.kitYMobile, tuning.kitScaleMobile),
+    '--kit': place(tuning.kitXMobile, tuning.kitYMobile, tuning.kitScale),
     '--kit-lg': place(tuning.kitX, tuning.kitY, tuning.kitScale),
     '--fitbit': place(
       tuning.fitbitXMobile,
       tuning.fitbitYMobile,
-      tuning.fitbitScaleMobile,
+      tuning.fitbitScale,
     ),
     '--fitbit-lg': place(tuning.fitbitX, tuning.fitbitY, tuning.fitbitScale),
+  } as CSSProperties;
+  const [images, fill] = useFillHeight();
+  // Scale from the Fitbit's left edge, so the gap to the text holds as it grows.
+  const fitbitLeft = (anchor: number, x: number) =>
+    `${anchor - x - (FITBIT_WIDTH * (tuning.fitbitScale / 100 - 1)) / 2}px 50%`;
+  const origin = {
+    '--origin': hasFitbit ? fitbitLeft(4, tuning.fitbitXMobile) : 'left',
+    '--origin-lg': hasFitbit ? fitbitLeft(8, tuning.fitbitX) : 'left',
   } as CSSProperties;
 
   return (
@@ -57,27 +64,13 @@ export function PlanHighlight({
           'Your own licensed physical therapist',
           'Unlimited sessions, anytime, from home',
         ].map((item) => (
-          <li key={item} className="flex gap-4">
-            <span className="bg-background-brand-default/10 text-foreground-brand-default flex size-8 shrink-0 items-center justify-center rounded-full">
-              <IconCheck className="size-4" />
-            </span>
-            <span className="text-body-large-default py-1 text-balance">
-              {item}
-            </span>
+          <li key={item} className="text-body-large-default flex gap-3">
+            <IconCheck className="text-foreground-brand-default mt-1 size-4 shrink-0" />
+            {item}
           </li>
         ))}
-        <li className="mt-1 flex gap-4">
-          {/* The entry journey's gift step (Figma 20683:9730), in the card's blue to peach. */}
-          <span
-            className="mt-2 flex size-8 shrink-0 items-center justify-center rounded-full"
-            style={{
-              backgroundImage:
-                'linear-gradient(120deg, #C8DCFA, #DDEBFD 37.5%, #FAEEEC 62.5%, #FDDBC8)',
-            }}
-          >
-            <img alt="" src={assetSrc(giftIcon)} className="size-5" />
-          </span>
-          <div className="relative isolate flex min-h-28 min-w-0 flex-1 items-center overflow-hidden rounded-3xl">
+        <li className="mt-1">
+          <div className="relative isolate flex min-h-28 items-center overflow-hidden rounded-3xl">
             <Gradient
               blend={{
                 position: 100 - tuning.blendPosition,
@@ -97,10 +90,10 @@ export function PlanHighlight({
                 opacity: tuning.peachOpacity,
               }}
             />
-            <div className="flex min-w-0 flex-1 flex-col gap-1 py-4 pl-5 lg:pl-6">
+            <div className="flex min-w-0 flex-1 flex-col gap-1 py-4 pr-7.5 pl-5 lg:-mr-2.5 lg:pr-0 lg:pl-6">
               <h3 className="text-title-small-strong text-balance">
                 {hasFitbit
-                  ? 'Your welcome kit and free Fitbit®*'
+                  ? 'Your welcome kit and free Fitbit®'
                   : 'Your free welcome kit'}
               </h3>
               <p className="text-body-medium-default">
@@ -110,36 +103,79 @@ export function PlanHighlight({
               </p>
             </div>
             <div
+              ref={images}
               aria-hidden
               style={placement}
               className={cn(
                 'relative shrink-0 self-stretch',
-                hasFitbit ? 'w-28 lg:w-56' : 'w-24 lg:w-48',
+                hasFitbit ? 'w-36 lg:w-56' : 'w-32 lg:w-48',
               )}
             >
-              <img
-                alt=""
-                src={assetSrc(welcomeKit)}
-                className="absolute top-1/2 -right-16 h-32 w-auto max-w-none -translate-y-1/2 transform-(--kit) lg:-right-6 lg:h-36 lg:transform-(--kit-lg)"
-              />
-              {hasFitbit && (
+              {/* Composed for the one-line desktop card, then scaled from its left edge
+                  to fill a taller card. The kit crops at the right. */}
+              <div
+                className="absolute top-1/2 left-0 h-28 w-full origin-(--origin) lg:origin-(--origin-lg)"
+                style={{
+                  ...origin,
+                  transform: `translateY(-50%) scale(${fill})`,
+                }}
+              >
                 <img
                   alt=""
-                  src={assetSrc(fitbitPhoto)}
-                  className="absolute top-1/2 left-1 h-32 w-auto max-w-none -translate-y-2/5 transform-(--fitbit) lg:left-2 lg:transform-(--fitbit-lg)"
+                  src={assetSrc(welcomeKit)}
+                  className="absolute top-1/2 -right-16 h-32 w-auto max-w-none -translate-y-1/2 transform-(--kit) lg:-right-6 lg:h-36 lg:transform-(--kit-lg)"
                 />
-              )}
+                {hasFitbit && (
+                  <img
+                    alt=""
+                    src={assetSrc(fitbitPhoto)}
+                    className="absolute top-1/2 left-1 h-32 w-auto max-w-none -translate-y-2/5 transform-(--fitbit) lg:left-2 lg:transform-(--fitbit-lg)"
+                  />
+                )}
+              </div>
             </div>
           </div>
         </li>
       </ul>
-      {hasFitbit && <FitbitDisclaimer className="pl-12" />}
+      {hasFitbit && <FitbitDisclaimer isMarked={false} />}
     </>
   );
 }
 
+// The one-line desktop card the images are composed for, and how far they may grow.
+const COMPOSED_HEIGHT = 112;
+const MAX_FILL = 1.6;
+// The Fitbit photo's width at its 128px height (h-32), before scaling.
+const FITBIT_WIDTH = 115.2;
+
+/** How much to scale the images so they fill the card's height as they do at COMPOSED_HEIGHT. */
+function useFillHeight() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [fill, setFill] = useState(1);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const height = entry.contentRect.height;
+      setFill(Math.min(MAX_FILL, Math.max(1, height / COMPOSED_HEIGHT)));
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return [ref, fill] as const;
+}
+
 /** The same terms as the emails. Sits below a Fitbit photo, which "shown above" refers to. */
-export function FitbitDisclaimer({ className }: { className?: string }) {
+export function FitbitDisclaimer({
+  className,
+  isMarked = true,
+}: {
+  className?: string;
+  /** Leads with "*" to point back at a claim elsewhere on the screen. Off when it sits right under the claim. */
+  isMarked?: boolean;
+}) {
   return (
     <p
       className={cn(
@@ -147,9 +183,9 @@ export function FitbitDisclaimer({ className }: { className?: string }) {
         className,
       )}
     >
-      *Available for enrollments through December 31, 2026. Subject to stock
-      availability. Fitbit® is received after completing 5 sessions. Fitbit
-      model may be the one shown above or a newer model.
+      {isMarked && '*'}Available for enrollments through December 31, 2026.
+      Subject to stock availability. Fitbit® is received after completing 5
+      sessions. Fitbit model may be the one shown above or a newer model.
     </p>
   );
 }

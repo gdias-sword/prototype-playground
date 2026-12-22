@@ -18,7 +18,7 @@ export const planCardControls = {
   },
   blendWidth: {
     label: 'Softness',
-    value: 25,
+    value: 50,
     min: 0,
     max: 100,
     step: 0.5,
@@ -27,15 +27,15 @@ export const planCardControls = {
   },
   blendOpacity: {
     label: 'Opacity',
-    value: 60,
+    value: 50,
     min: 0,
     max: 100,
     unit: '%',
     group: 'Color blend',
   },
 
-  blueX: { label: 'X', value: 570, min: -100, max: 800, group: 'Blue glow' },
-  blueY: { label: 'Y', value: 210, min: -100, max: 300, group: 'Blue glow' },
+  blueX: { label: 'X', value: 200, min: -100, max: 800, group: 'Blue glow' },
+  blueY: { label: 'Y', value: 160, min: -100, max: 300, group: 'Blue glow' },
   blueSize: {
     label: 'Size',
     value: 100,
@@ -46,15 +46,15 @@ export const planCardControls = {
   },
   blueOpacity: {
     label: 'Opacity',
-    value: 35,
+    value: 50,
     min: 0,
     max: 100,
     unit: '%',
     group: 'Blue glow',
   },
 
-  peachX: { label: 'X', value: 110, min: -100, max: 800, group: 'Orange glow' },
-  peachY: { label: 'Y', value: -10, min: -100, max: 300, group: 'Orange glow' },
+  peachX: { label: 'X', value: 100, min: -100, max: 800, group: 'Orange glow' },
+  peachY: { label: 'Y', value: -40, min: -100, max: 300, group: 'Orange glow' },
   peachSize: {
     label: 'Size',
     value: 100,
@@ -73,7 +73,7 @@ export const planCardControls = {
   },
 
   // Offsets from each image's CSS position. The card is narrower and taller on
-  // mobile, so each breakpoint has its own set.
+  // mobile, so each breakpoint has its own position; the sizes are shared.
   kitX: {
     label: 'X',
     value: -24,
@@ -91,12 +91,12 @@ export const planCardControls = {
     group: 'Welcome kit, desktop',
   },
   kitScale: {
-    label: 'Size',
+    label: 'Welcome kit',
     value: 100,
     min: 50,
     max: 200,
     unit: '%',
-    group: 'Welcome kit, desktop',
+    group: 'Image size, both',
   },
   fitbitX: {
     label: 'X',
@@ -115,17 +115,17 @@ export const planCardControls = {
     group: 'Fitbit, desktop',
   },
   fitbitScale: {
-    label: 'Size',
+    label: 'Fitbit',
     value: 110,
     min: 50,
     max: 200,
     unit: '%',
-    group: 'Fitbit, desktop',
+    group: 'Image size, both',
   },
 
   kitXMobile: {
     label: 'X',
-    value: 11,
+    value: 18,
     min: -120,
     max: 120,
     unit: 'px',
@@ -133,23 +133,15 @@ export const planCardControls = {
   },
   kitYMobile: {
     label: 'Y',
-    value: 20,
+    value: 16,
     min: -80,
     max: 80,
     unit: 'px',
     group: 'Welcome kit, mobile',
   },
-  kitScaleMobile: {
-    label: 'Size',
-    value: 74,
-    min: 50,
-    max: 200,
-    unit: '%',
-    group: 'Welcome kit, mobile',
-  },
   fitbitXMobile: {
     label: 'X',
-    value: 26,
+    value: 12,
     min: -120,
     max: 120,
     unit: 'px',
@@ -157,18 +149,10 @@ export const planCardControls = {
   },
   fitbitYMobile: {
     label: 'Y',
-    value: 8,
+    value: 4,
     min: -80,
     max: 80,
     unit: 'px',
-    group: 'Fitbit, mobile',
-  },
-  fitbitScaleMobile: {
-    label: 'Size',
-    value: 74,
-    min: 50,
-    max: 200,
-    unit: '%',
     group: 'Fitbit, mobile',
   },
 } as const satisfies ControlSchema;
