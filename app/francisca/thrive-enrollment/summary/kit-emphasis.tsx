@@ -4,7 +4,7 @@ import { cn } from '@/design/utils';
 import { motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { Rise } from './celebration';
-import { FitbitKitImages, fitbitHeight, type FitbitKit } from './fitbit-kit';
+import { FitbitKitImages } from './fitbit-kit';
 
 const SWORD_GRADIENT =
   'linear-gradient(135deg, #ff7e7e 0.17%, #be95e5 50%, #4a89e8 99.83%)';
@@ -118,11 +118,11 @@ function KitImage({ step, float = false }: { step: KitStep; float?: boolean }) {
 export function KitCard({
   step,
   index,
-  fitbitKit,
+  hasFitbit,
 }: {
   step: KitStep;
   index: number;
-  fitbitKit?: FitbitKit;
+  hasFitbit: boolean;
 }) {
   const reduceMotion = useReducedMotion();
 
@@ -144,12 +144,14 @@ export function KitCard({
         <CardWash strong />
         <GradientNumber className="relative">{index + 1}</GradientNumber>
         <div
-          className={cn('relative', fitbitKit ? 'z-1' : 'min-w-0 flex-1')}
-          style={fitbitKit && { width: `${fitbitKit.textWidthMobile}cqw` }}
+          className={cn(
+            'relative',
+            hasFitbit ? 'z-1 w-[50cqw]' : 'min-w-0 flex-1',
+          )}
         >
           <KitText step={step} />
         </div>
-        {fitbitKit ? (
+        {hasFitbit ? (
           <motion.div
             aria-hidden
             className="pointer-events-none absolute inset-0"
@@ -158,7 +160,7 @@ export function KitCard({
             }
             transition={{ duration: 5.4, repeat: Infinity, ease: 'easeInOut' }}
           >
-            <FitbitKitImages fitbitKit={fitbitKit} layout="compact" />
+            <FitbitKitImages layout="compact" />
           </motion.div>
         ) : (
           <KitImage step={step} float />
@@ -170,13 +172,13 @@ export function KitCard({
 
 export function KitHero({
   kit,
-  fitbitKit,
+  hasFitbit,
   number,
   delay,
   duration,
 }: {
   kit: KitStep;
-  fitbitKit?: FitbitKit;
+  hasFitbit: boolean;
   number: number;
   delay: number;
   duration: number;
@@ -185,14 +187,7 @@ export function KitHero({
 
   return (
     <Rise delay={delay} duration={duration}>
-      <div
-        className={cn(
-          'relative isolate w-full rounded-[5cqw]',
-          fitbitKit ? 'grid' : 'aspect-[480/240]',
-        )}
-        // As tall as the text or the Fitbit, whichever is taller.
-        style={fitbitKit && { minHeight: fitbitHeight(fitbitKit) }}
-      >
+      <div className="relative isolate w-full rounded-[5cqw]">
         <motion.span
           aria-hidden
           className="pointer-events-none absolute -inset-[0.313cqw] -z-10 rounded-[5.313cqw] p-[0.313cqw]"
@@ -205,13 +200,13 @@ export function KitHero({
           animate={reduceMotion ? undefined : drift}
           transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
         />
-        <div className="relative size-full overflow-hidden rounded-[inherit] bg-white shadow-[0_4cqw_8cqw_-3cqw_rgba(74,137,232,0.28)]">
+        <div className="relative overflow-hidden rounded-[inherit] bg-white shadow-[0_4cqw_8cqw_-3cqw_rgba(74,137,232,0.28)]">
           <CardWash strong />
           <span
             aria-hidden
             className="pointer-events-none absolute right-[-4cqw] bottom-[8%] h-[5cqw] w-[36cqw] rounded-[50%] bg-[#0d0d0d]/16 blur-[2.5cqw]"
           />
-          {fitbitKit ? (
+          {hasFitbit ? (
             <motion.div
               aria-hidden
               className="pointer-events-none absolute inset-0"
@@ -224,14 +219,14 @@ export function KitHero({
                 ease: 'easeInOut',
               }}
             >
-              <FitbitKitImages fitbitKit={fitbitKit} layout="large" />
+              <FitbitKitImages layout="large" />
             </motion.div>
           ) : (
             <motion.img
               alt=""
               src={assetSrc(kit.image)}
               draggable={false}
-              className="pointer-events-none absolute top-[-0.2cqw] left-[54.4cqw] h-[50cqw] w-[62.5cqw] max-w-none object-cover object-center select-none"
+              className="pointer-events-none absolute bottom-0 left-[60.5cqw] h-[43.333cqw] w-[54.167cqw] max-w-none object-cover object-center select-none"
               animate={
                 reduceMotion ? undefined : { y: ['0cqw', '-1.35cqw', '0cqw'] }
               }
@@ -242,11 +237,13 @@ export function KitHero({
               }}
             />
           )}
-          <div className="relative flex h-full flex-col justify-between gap-[3.333cqw] p-[5cqw]">
+          <div className="relative flex flex-col gap-[13.333cqw] p-[5cqw]">
             <GradientNumber>{number}</GradientNumber>
             <p
-              className="w-[58%] text-[5.833cqw] leading-[7.083cqw] tracking-[-0.05cqw] text-[#0d0d0d]"
-              style={fitbitKit && { width: `${fitbitKit.textWidth}cqw` }}
+              className={cn(
+                'text-[5.833cqw] leading-[7.083cqw] tracking-[-0.05cqw] text-[#0d0d0d]',
+                hasFitbit ? 'w-[50cqw]' : 'w-[58%]',
+              )}
             >
               {kit.lead}
               <br />

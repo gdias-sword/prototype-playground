@@ -16,7 +16,6 @@ import {
   OnboardingMobileStage,
   OnboardingWash,
 } from './onboarding-panel';
-import type { FitbitKit } from './fitbit-kit';
 import { QrCode } from './qr-attention';
 
 // Last page, copied from Gonçalo's "Thrive summary app download" prototype.
@@ -28,17 +27,16 @@ function assetSrc(asset: string | { src: string }) {
 export function EndScreen({
   name,
   area,
-  fitbitKit,
+  hasFitbit,
 }: {
   name: string;
   area: string;
-  /** Set for members who get a Fitbit. Without it, card 3 is the kit alone. */
-  fitbitKit?: FitbitKit;
+  hasFitbit: boolean;
 }) {
   return (
     <div className="relative isolate flex min-h-full flex-col text-[#0d0d0d]">
       <OnboardingWash />
-      <OnboardingMedia fitbitKit={fitbitKit} />
+      <OnboardingMedia hasFitbit={hasFitbit} />
       <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col px-6 pt-6 pb-8 lg:flex-row lg:items-center lg:px-16 lg:py-10 xl:px-0">
         <div className="flex w-full flex-1 flex-col gap-6 lg:max-w-[min(600px,calc(57.34vw-128px))] lg:flex-none lg:gap-10">
           <div className="relative">
@@ -60,7 +58,7 @@ export function EndScreen({
               </Rise>
             </div>
           </div>
-          <OnboardingMobileStage fitbitKit={fitbitKit} />
+          <OnboardingMobileStage hasFitbit={hasFitbit} />
           <Rise delay={0.8} className="hidden items-center gap-6 lg:flex">
             <QrCode src={assetSrc(qrCode)} />
             <div className="flex min-w-0 flex-1 flex-col justify-center gap-4">

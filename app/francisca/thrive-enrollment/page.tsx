@@ -2,7 +2,6 @@
 
 import { CelebrationMark } from './summary/celebration';
 import { ResultsFigma } from './results';
-import { ControlsSidebar } from '@/components/controls-sidebar';
 import { VariantSidebar } from '@/components/variant-sidebar';
 import { simpleTake, takeArea } from './take';
 import { TriedHero } from './tried-heroes';
@@ -64,7 +63,6 @@ import {
   IntroBanner,
   PlanHighlight,
 } from './reward';
-import { fitbitKitControls, type FitbitKit } from './summary/fitbit-kit';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import {
   ALSO,
@@ -464,27 +462,12 @@ export default function ThriveEnrollment() {
         },
       ]}
     >
-      {({ member }) => (
-        <ControlsSidebar title="Summary card 3" controls={fitbitKitControls}>
-          {(fitbitKit) => (
-            <Enrollment
-              hasFitbit={member === 'fitbit'}
-              fitbitKit={fitbitKit}
-            />
-          )}
-        </ControlsSidebar>
-      )}
+      {({ member }) => <Enrollment hasFitbit={member === 'fitbit'} />}
     </VariantSidebar>
   );
 }
 
-function Enrollment({
-  hasFitbit,
-  fitbitKit,
-}: {
-  hasFitbit: boolean;
-  fitbitKit: FitbitKit;
-}) {
+function Enrollment({ hasFitbit }: { hasFitbit: boolean }) {
   const requested = useSearchParams().get('step') ?? '';
   const current = JUMP_ORDER.includes(requested) ? requested : JUMP_ORDER[0];
   const [givenAnswers, setAnswers] = useState<Answers>({});
@@ -2436,7 +2419,7 @@ function Enrollment({
         <EndScreen
           name={firstName.trim()}
           area={areaName}
-          fitbitKit={hasFitbit ? fitbitKit : undefined}
+          hasFitbit={hasFitbit}
         />
       );
       // On phones the app buttons sit in the page; this is a big tap target too.
