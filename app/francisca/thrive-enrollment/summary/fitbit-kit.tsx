@@ -4,7 +4,7 @@ import welcomeKit from './assets/welcome-kit-card.webp';
 
 export const FITBIT_KIT_COPY = {
   lead: 'Get your kit and',
-  emphasis: 'free\u00a0Fitbit®',
+  emphasis: 'free\u00a0Fitbit®*',
 };
 
 /** The plan card's crop: the Fitbit in front, cropped at the bottom, and the kit behind, cropped at the right. */

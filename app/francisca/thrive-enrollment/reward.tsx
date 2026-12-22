@@ -169,7 +169,8 @@ export function FitbitDisclaimer({
       )}
     >
       {isMarked && '*'}Available for enrollments through December 31, 2026.
-      Your Fitbit® ships after your 5th session. Model may vary.
+      Subject to availability. Your Fitbit® ships after your 5th session. Model
+      may vary.
     </p>
   );
 }

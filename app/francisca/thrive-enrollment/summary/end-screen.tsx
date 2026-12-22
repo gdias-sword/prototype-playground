@@ -17,6 +17,7 @@ import {
   OnboardingWash,
 } from './onboarding-panel';
 import { QrCode } from './qr-attention';
+import { FitbitDisclaimer } from '../reward';
 
 // Last page, copied from Gonçalo's "Thrive summary app download" prototype.
 
@@ -73,6 +74,12 @@ export function EndScreen({
               </div>
             </div>
           </Rise>
+          {/* The small print for the asterisk on "free Fitbit®" in the kit card. */}
+          {hasFitbit && (
+            <Rise delay={1.2}>
+              <FitbitDisclaimer />
+            </Rise>
+          )}
         </div>
       </div>
     </div>
