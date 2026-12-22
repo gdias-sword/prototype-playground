@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="2000" height="2000" viewBox="0 0 2000 2000" fill="none" xmlns="http://www.w3.org/2000/svg">
+<ellipse id="Layer 02" cx="1000" cy="1000" rx="1000" ry="1000" fill="url(#paint0_linear_0_870)"/>
+<defs>
+<linearGradient id="paint0_linear_0_870" x1="8.44997e-06" y1="1006.99" x2="2000" y2="1006.99" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF7E7E"/>
+<stop offset="0.5" stop-color="#BE95E5"/>
+<stop offset="1" stop-color="#4A89E8"/>
+</linearGradient>
+</defs>
+</svg>
