@@ -13,7 +13,7 @@ export function TextField(props: ComponentProps<typeof Input>) {
 export function Checkbox({ children }: { children: ReactNode }) {
   const [isChecked, setIsChecked] = useState(false);
   return (
-    <label className="text-body-medium-default flex cursor-pointer items-start gap-4">
+    <label className="text-body-medium-subtle flex cursor-pointer items-start gap-4">
       <span
         className={cn(
           'flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors',

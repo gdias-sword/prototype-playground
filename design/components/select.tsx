@@ -9,7 +9,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { ReactNode } from 'react';
 
 const selectVariants = cva(
-  'border-border-neutral-default bg-background-neutral-default text-body-medium-default text-foreground-neutral-default data-placeholder:text-foreground-neutral-faded focus-visible:ring-background-brand-default data-invalid:border-border-negative-default data-invalid:focus-visible:ring-border-negative-default flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border px-4 text-left focus-visible:ring-2 focus-visible:outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50',
+  'border-border-neutral-default bg-background-neutral-default text-body-medium-subtle text-foreground-neutral-default data-placeholder:text-foreground-neutral-faded focus-visible:ring-background-brand-default data-invalid:border-border-negative-default data-invalid:focus-visible:ring-border-negative-default flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border px-4 text-left focus-visible:ring-2 focus-visible:outline-none data-disabled:cursor-not-allowed data-disabled:opacity-50',
   {
     variants: {
       size: {
@@ -107,7 +107,7 @@ export function Select({
                 <SelectPrimitive.Item
                   key={option.value}
                   value={option.value}
-                  className="text-body-medium-default text-foreground-neutral-default data-highlighted:bg-background-neutral-subtle flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-xl px-3 py-2 outline-none select-none"
+                  className="text-body-medium-subtle text-foreground-neutral-default data-highlighted:bg-background-neutral-subtle flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-xl px-3 py-2 outline-none select-none"
                 >
                   <SelectPrimitive.ItemText>
                     {option.label}

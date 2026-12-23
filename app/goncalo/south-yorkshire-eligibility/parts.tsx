@@ -237,7 +237,7 @@ export function WorkField({
             <label
               key={option}
               className={cn(
-                'text-body-medium-default bg-background-neutral-default hover:bg-background-neutral-faded has-data-checked:border-border-brand-default has-data-checked:bg-background-brand-default/5 has-focus-visible:ring-background-brand-default relative flex min-h-16 cursor-pointer items-center rounded-2xl border px-4 py-3 capitalize transition-colors has-focus-visible:ring-2',
+                'text-body-medium-subtle bg-background-neutral-default hover:bg-background-neutral-faded has-data-checked:border-border-brand-default has-data-checked:bg-background-brand-default/5 has-focus-visible:ring-background-brand-default relative flex min-h-16 cursor-pointer items-center rounded-2xl border px-4 py-3 capitalize transition-colors has-focus-visible:ring-2',
                 error
                   ? 'border-border-negative-default'
                   : 'border-border-neutral-default',
