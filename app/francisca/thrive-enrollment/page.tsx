@@ -7,6 +7,7 @@ import { urgentNotice } from './adaptations';
 import {
   AdaptationList,
   careChanges,
+  hearAnswers,
   readAnswers,
   sessionChanges,
 } from './got-you';
@@ -16,6 +17,7 @@ import {
   SessionThatChanges,
   TherapistBrief,
 } from './got-you-directions';
+import { HEARD_DIRECTIONS } from './got-you-heard';
 import { simpleTake, takeArea } from './take';
 import { TriedHero } from './tried-heroes';
 import { IconChevronRight } from '@/design/icons/chevron-right';
@@ -260,6 +262,7 @@ function buildFlow(
       ...(isFlagged || moves.length || limits.some((l) => l !== 'none')
         ? ['gotYou']
         : []),
+      ...(isFlagged ? ['clearance'] : []),
     ],
     [...goalsStart, 'wantBack', 'mindset'],
   ];
@@ -333,6 +336,7 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
       ['limitations', 'Limits to exercise'],
       ['healthFlags', 'Health flags'],
       ['gotYou', 'We got you'],
+      ['clearance', 'Doctor clearance'],
     ],
   ],
   [
@@ -503,11 +507,15 @@ export default function ThriveEnrollment() {
           title: 'We got you: direction',
           start: { step: 'gotYou', health: 'movements' },
           options: [
-            { id: 'A', label: 'A · Edited plan' },
-            { id: 'B', label: 'B · Session that changes' },
-            { id: 'C', label: 'C · Physical therapist’s brief' },
-            { id: 'D', label: 'D · Comfort zone' },
-            { id: 'E', label: 'E · Say it back' },
+            { id: 'F', label: 'F · Another way' },
+            { id: 'G', label: 'G · Known from day one' },
+            { id: 'H', label: 'H · Chosen for you' },
+            { id: 'I', label: 'I · Start from today' },
+            { id: 'A', label: 'A · Edited plan', hint: 'Round 1' },
+            { id: 'B', label: 'B · Session that changes', hint: 'Round 1' },
+            { id: 'C', label: 'C · Physical therapist’s brief', hint: 'Round 1' },
+            { id: 'D', label: 'D · Comfort zone', hint: 'Round 1' },
+            { id: 'E', label: 'E · Say it back', hint: 'Round 1' },
           ],
         },
         {
@@ -1866,6 +1874,13 @@ function Enrollment({
           health: writeIns.health ?? '',
         },
       };
+      const heard = hearAnswers(healthAnswers);
+      const Direction = HEARD_DIRECTIONS[direction];
+      if (Direction) {
+        screen = <Direction heard={heard} />;
+        break;
+      }
+      // Round 1, kept to compare.
       if (!isFlagged && direction !== 'A') {
         const given = readAnswers(healthAnswers);
         if (direction === 'B') screen = <SessionThatChanges answers={given} />;
@@ -1886,48 +1901,45 @@ function Enrollment({
         }
         break;
       }
-      if (!isFlagged) {
-        const changes = sessionChanges(healthAnswers);
+      if (isFlagged) {
+        const changes = careChanges(healthAnswers);
         title = changes.title;
-        description = changes.description;
+        description = 'It helps us keep you safe.';
         content = (
           <AdaptationList
-            heading="What changes for you"
+            heading="How we’ll plan around it"
             items={changes.items}
           />
         );
         break;
       }
-      const changes = careChanges(healthAnswers);
+      const changes = sessionChanges(healthAnswers);
       title = changes.title;
-      description =
-        'It helps us keep you safe. We have one more question before we plan your sessions.';
+      description = changes.description;
       content = (
-        <div className="flex flex-col gap-10">
-          <AdaptationList
-            heading="How we’ll plan around it"
-            items={changes.items}
-          />
-          <div className="flex flex-col gap-4">
-            <h2 className="text-title-medium-strong">
-              Has a doctor cleared you for a light to moderate exercise program?
-            </h2>
-            {choiceWithFeedback(
-              'clearance',
-              QUESTION_OPTIONS.clearance,
-              (value) =>
-                value === 'yes'
-                  ? { body: 'Great, you’re ready to go!' }
-                  : {
-                      head: 'No problem',
-                      body: 'A member of your care team will go over this with you on your onboarding call and decide the best next steps for your care.',
-                    },
-            )}
-          </div>
-        </div>
+        <AdaptationList heading="What changes for you" items={changes.items} />
       );
       break;
     }
+    case 'clearance':
+      title =
+        'Has a doctor cleared you for a light to moderate exercise program?';
+      content = choiceWithFeedback(
+        'clearance',
+        QUESTION_OPTIONS.clearance,
+        (value) =>
+          value === 'yes'
+            ? {
+                body: 'Great, you’re ready to go!',
+              }
+            : value === 'no'
+              ? {
+                  head: 'No problem',
+                  body: 'A member of your care team will go over this with you on your onboarding call and decide the best next steps for your care.',
+                }
+              : null,
+      );
+      break;
     case 'loader1': {
       screen = (
         <AnalyzingScreen

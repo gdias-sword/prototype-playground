@@ -76,6 +76,8 @@ interface Support {
 
 interface LimitationSupport extends Support {
   title: string;
+  /** A few words, for tags over a photo. */
+  short: string;
   /** A tag on each exercise it changes. */
   tag: string;
   /** Reads inside "You ___, so ___." */
@@ -88,6 +90,7 @@ export const LIMITATION_SUPPORT: Record<string, LimitationSupport> = {
     label: 'Help or a device to stand or walk',
     response: 'Standing exercises become seated or supported',
     title: 'Your first sessions will work seated or with support',
+    short: 'Help to stand or walk',
     tag: 'Seated or supported',
     said: 'need help or a device to stand or walk',
     so: 'standing exercises will be seated or supported',
@@ -96,6 +99,7 @@ export const LIMITATION_SUPPORT: Record<string, LimitationSupport> = {
     label: 'Artificial limb or prosthesis',
     response: 'Exercises chosen to work with your prosthesis',
     title: 'Your first sessions will work with your prosthesis',
+    short: 'Prosthesis',
     tag: 'Works with your prosthesis',
     said: 'use an artificial limb or prosthesis',
     so: 'we’ll choose exercises that work with it',
@@ -149,6 +153,18 @@ interface UrgentNotice {
   body: string;
   action: string;
 }
+
+/** Reads inside "You told us about ___." */
+export const HEALTH_MENTION: Record<string, string> = {
+  pregnant: 'your pregnancy',
+  cancer: 'your cancer',
+  condition: 'your medical condition',
+  falls: 'your balance',
+  trauma: 'how your pain started',
+  strength: 'the weakness or numbness you’ve felt',
+  bowel: 'your bladder or bowel symptoms',
+  fever: 'the fever, redness or swelling you’ve had',
+};
 
 /** Most urgent first: the first match sets the screen. */
 const URGENT_NOTICES: UrgentNotice[] = [

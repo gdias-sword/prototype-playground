@@ -4,6 +4,7 @@ import { cn } from '@/design/utils';
 import { motion } from 'motion/react';
 import {
   CLEARANCE_SUPPORT,
+  HEALTH_MENTION,
   LIMITATION_SUPPORT,
   MOVEMENT_SWAPS,
 } from './adaptations';
@@ -194,3 +195,41 @@ export function readAnswers(answers: HealthAnswers) {
 }
 
 export type ReadAnswers = ReturnType<typeof readAnswers>;
+
+const list = new Intl.ListFormat('en-US', { type: 'conjunction' });
+const lowerFirst = (text: string) => text[0].toLowerCase() + text.slice(1);
+
+/** What they told us and nothing more: there is no plan yet to describe. */
+export function hearAnswers(answers: HealthAnswers) {
+  const { swaps, supports, wrote } = readAnswers(answers);
+  const { flags, limitations, written } = answers;
+  const mentions = [...flags, ...limitations].flatMap(
+    (id) => HEALTH_MENTION[id] ?? [],
+  );
+  const quotes = [
+    wrote,
+    flags.includes('other') ? written.health.trim() : '',
+  ].filter(Boolean);
+  const sentences = [
+    mentions.length > 0 && `You told us about ${list.format(mentions)}.`,
+    swaps.length > 0 &&
+      `You ${mentions.length ? 'also ' : ''}told us that ${list.format(swaps.map(({ label }) => lowerFirst(label)))} ${swaps.length > 1 ? 'are' : 'is'} hard for you right now.`,
+    supports.length > 0 &&
+      `You ${list.format(supports.map(({ said }) => said))}.`,
+    quotes.length > 0 && `You also wrote ${list.format(quotes.map(quote))}.`,
+  ];
+  return {
+    area: answers.area,
+    movements: answers.movements,
+    limitations,
+    summary: sentences.filter(Boolean).join(' '),
+    // Health conditions stay in the text: they don't belong on a photo.
+    tags: [
+      ...swaps.map(({ label }) => label),
+      ...supports.map(({ short }) => short),
+      ...(wrote ? [quote(wrote)] : []),
+    ],
+  };
+}
+
+export type HeardAnswers = ReturnType<typeof hearAnswers>;
