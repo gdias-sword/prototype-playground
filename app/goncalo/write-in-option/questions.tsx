@@ -9,7 +9,7 @@ import {
   SubHeader,
 } from '@/design/blueprints/enrollment/shell';
 import { MotionConfig } from 'motion/react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { CheckboxOption, RadioOption, WriteInOption } from './options';
 
 const SURGERIES = [
@@ -18,6 +18,7 @@ const SURGERIES = [
   'Spinal fusion',
 ];
 const SURGERY_UNSURE = 'I’m not sure';
+const SURGERY_OTHER = 'Something else';
 
 const SURGERY_DATES = [
   'Less than 6 weeks ago',
@@ -50,12 +51,34 @@ interface ScreenProps {
   children: ReactNode;
 }
 
+// iOS Safari scrolls the page to clear the keyboard and can leave it there once the keyboard closes.
+// The screen never scrolls as a whole, so outside of typing any offset goes back to the top.
+function useKeyboardScrollReset() {
+  useEffect(() => {
+    const viewport = window.visualViewport!;
+    function handleChange() {
+      const isTyping = document.activeElement?.matches('textarea');
+      if (!isTyping && window.scrollY > 0) window.scrollTo(0, 0);
+    }
+    viewport.addEventListener('resize', handleChange);
+    window.addEventListener('scroll', handleChange);
+    return () => {
+      viewport.removeEventListener('resize', handleChange);
+      window.removeEventListener('scroll', handleChange);
+    };
+  }, []);
+}
+
 function Screen({ step, title, description, footer, children }: ScreenProps) {
+  useKeyboardScrollReset();
   return (
     <MotionConfig reducedMotion="user">
       <div className="bg-background-neutral-default text-foreground-neutral-default relative flex h-dvh flex-col overflow-hidden">
         <Header />
-        <main key={step} className="min-h-0 flex-1 overflow-y-auto">
+        <main
+          key={step}
+          className="min-h-0 flex-1 scroll-pb-32 overflow-y-auto"
+        >
           <Container
             header={
               <>
@@ -177,13 +200,18 @@ export function SurgeryQuestion() {
     >
       <RadioGroup
         aria-label={title}
-        value={isWritten ? '' : preset}
-        onValueChange={(next) => handlePreset(next as string)}
+        value={isWritten ? SURGERY_OTHER : preset}
+        onValueChange={(next) =>
+          next === SURGERY_OTHER
+            ? setIsWritten(true)
+            : handlePreset(next as string)
+        }
         className="gap-4"
       >
         {SURGERIES.map(renderPreset)}
         <WriteInOption
-          label="Something else"
+          label={SURGERY_OTHER}
+          radioValue={SURGERY_OTHER}
           text={text}
           isSelected={isWritten}
           onTextChange={setText}
@@ -280,7 +308,6 @@ export function MovementsQuestion() {
           label="Something else"
           text={text}
           isSelected={isWritten}
-          hasCheckbox
           onTextChange={handleTextChange}
           onSelectedChange={handleWrittenChange}
         />
