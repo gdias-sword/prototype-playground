@@ -368,7 +368,6 @@ export const QUESTION_OPTIONS: Record<string, Option[]> = {
     ['varies', 'It varies', IconClock],
   ]),
   // Red flag 1. 'falls' and 'condition' need a doctor's clearance.
-  // These icons show on "We got you", next to how we'll adapt, not next to the label.
   limitations: opts([
     [
       'condition',

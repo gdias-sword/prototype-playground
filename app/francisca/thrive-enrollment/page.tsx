@@ -3,6 +3,19 @@
 import { CelebrationMark } from './summary/celebration';
 import { ResultsFigma } from './results';
 import { VariantSidebar } from '@/components/variant-sidebar';
+import { urgentNotice } from './adaptations';
+import {
+  AdaptationList,
+  careChanges,
+  readAnswers,
+  sessionChanges,
+} from './got-you';
+import {
+  ComfortZone,
+  SayItBack,
+  SessionThatChanges,
+  TherapistBrief,
+} from './got-you-directions';
 import { simpleTake, takeArea } from './take';
 import { TriedHero } from './tried-heroes';
 import { IconChevronRight } from '@/design/icons/chevron-right';
@@ -247,7 +260,6 @@ function buildFlow(
       ...(isFlagged || moves.length || limits.some((l) => l !== 'none')
         ? ['gotYou']
         : []),
-      ...(isFlagged ? ['clearance'] : []),
     ],
     [...goalsStart, 'wantBack', 'mindset'],
   ];
@@ -321,7 +333,6 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
       ['limitations', 'Limits to exercise'],
       ['healthFlags', 'Health flags'],
       ['gotYou', 'We got you'],
-      ['clearance', 'Doctor clearance'],
     ],
   ],
   [
@@ -398,16 +409,39 @@ const JUMP_ORDER = JUMP_GROUPS.flatMap(([, items]) => items.map(([id]) => id));
 const LOADERS = ['loader1', 'loader2'];
 const PLANNED_SURGERY = ['plannedSurgery', 'plannedWhen'];
 
+// Prototype-only: sample answers for each version of "We got you".
+const HEALTH_SAMPLES: Record<string, { answers: Answers; flags: string[] }> = {
+  movements: {
+    answers: {
+      area: 'back',
+      where: 'lower',
+      movements: ['bend', 'lift'],
+      limitations: ['aid'],
+    },
+    flags: [],
+  },
+  clearance: {
+    answers: {
+      area: 'back',
+      where: 'lower',
+      gender: 'female',
+      movements: ['bend'],
+      limitations: ['falls'],
+    },
+    flags: ['pregnant'],
+  },
+  urgent: {
+    answers: { area: 'back', where: 'lower', when: 'lt2' },
+    flags: ['bowel'],
+  },
+};
+
 /** Fills in the answers a screen depends on when it's opened without them. */
 function withSamples(id: string, answers: Answers): Answers {
   const samples = { ...answers };
   // v1 is back pain only: screens after the area question talk about the back.
   if (JUMP_ORDER.indexOf(id) > JUMP_ORDER.indexOf('area'))
     samples.area ??= 'back';
-  if (id === 'gotYou' && !answers.movements && !answers.limitations) {
-    samples.movements = ['bend', 'lift'];
-    samples.limitations = ['aid', 'prosthesis'];
-  }
   if (PLANNED_SURGERY.includes(id)) samples.surgeryPlanned = 'yes';
   if (id === 'surgeryDetails' || id === 'surgeryWhen') {
     if (!answers.movements?.length) samples.movements = ['bend'];
@@ -464,18 +498,71 @@ export default function ThriveEnrollment() {
             { id: 'standard', label: 'No Fitbit', hint: 'Welcome kit only' },
           ],
         },
+        {
+          param: 'variant',
+          title: 'We got you: direction',
+          start: { step: 'gotYou', health: 'movements' },
+          options: [
+            { id: 'A', label: 'A · Edited plan' },
+            { id: 'B', label: 'B · Session that changes' },
+            { id: 'C', label: 'C · Physical therapist’s brief' },
+            { id: 'D', label: 'D · Comfort zone' },
+            { id: 'E', label: 'E · Say it back' },
+          ],
+        },
+        {
+          param: 'health',
+          title: 'We got you: answers',
+          start: { step: 'gotYou' },
+          options: [
+            {
+              id: 'answers',
+              label: 'From your answers',
+              hint: 'Uses a sample if you skipped the questions',
+            },
+            { id: 'movements', label: 'Movements and limitations' },
+            { id: 'clearance', label: 'Needs doctor clearance' },
+            { id: 'urgent', label: 'Urgent symptoms' },
+          ],
+        },
       ]}
     >
-      {({ member }) => <Enrollment hasFitbit={member === 'fitbit'} />}
+      {({ member, variant, health }) => (
+        <Enrollment
+          hasFitbit={member === 'fitbit'}
+          direction={variant}
+          health={health}
+        />
+      )}
     </VariantSidebar>
   );
 }
 
-function Enrollment({ hasFitbit }: { hasFitbit: boolean }) {
+function Enrollment({
+  hasFitbit,
+  direction,
+  health,
+}: {
+  hasFitbit: boolean;
+  direction: string;
+  health: string;
+}) {
   const requested = useSearchParams().get('step') ?? '';
   const current = JUMP_ORDER.includes(requested) ? requested : JUMP_ORDER[0];
   const [givenAnswers, setAnswers] = useState<Answers>({});
-  const answers = withSamples(current, givenAnswers);
+  const [givenFlags, setFlags] = useState<string[]>([]);
+  const hasHealthAnswers =
+    !!givenAnswers.movements || !!givenAnswers.limitations || !!givenFlags.length;
+  const sample =
+    current === 'gotYou'
+      ? (HEALTH_SAMPLES[health] ??
+        (hasHealthAnswers ? undefined : HEALTH_SAMPLES.movements))
+      : undefined;
+  const flags = sample?.flags ?? givenFlags;
+  const answers = withSamples(
+    current,
+    sample ? { ...givenAnswers, ...sample.answers } : givenAnswers,
+  );
   const [pain, setPain] = useState(0);
   const [givenChance, setSurgeryChance] = useState(0);
   const surgeryChance = PLANNED_SURGERY.includes(current)
@@ -496,7 +583,8 @@ function Enrollment({ hasFitbit }: { hasFitbit: boolean }) {
     return () => document.removeEventListener('pointerdown', close);
   }, [isMenuOpen]);
   const [sliders, setSliders] = useState<Record<string, 'moving' | 'set'>>({});
-  const [flags, setFlags] = useState<string[]>([]);
+  // Urgent symptoms a doctor has already checked.
+  const [hasSeenDoctor, setHasSeenDoctor] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [email, setEmail] = useState('');
   const [conditionName, setConditionName] = useState('');
@@ -1697,13 +1785,14 @@ function Enrollment({ hasFitbit }: { hasFitbit: boolean }) {
               description={item.description}
               isMulti
               isSelected={flags.includes(item.id)}
-              onSelect={() =>
+              onSelect={() => {
+                setHasSeenDoctor(false);
                 setFlags((all) =>
                   all.includes(item.id)
                     ? all.filter((value) => value !== item.id)
                     : [...all, item.id],
-                )
-              }
+                );
+              }}
             >
               {item.id === 'other' && (
                 <TextField
@@ -1745,32 +1834,100 @@ function Enrollment({ hasFitbit }: { hasFitbit: boolean }) {
       );
       break;
     }
-    case 'gotYou':
-      // Just the check, title and subtitle.
-      hero = <IconBadge icon={IconCheck} size="small" />;
-      title = 'We got you!';
+    case 'gotYou': {
+      const shownFlags = healthFlags(flagInput(answers))
+        .map((item) => item.id)
+        .filter((id) => flags.includes(id));
+      const urgent = urgentNotice(shownFlags);
+      if (urgent && !hasSeenDoctor) {
+        title = urgent.title;
+        description = urgent.body;
+        footer = (
+          <Footer
+            label={urgent.action}
+            onContinue={() => {}}
+            secondary={{
+              label: 'A doctor has already checked this',
+              onClick: () => setHasSeenDoctor(true),
+            }}
+          />
+        );
+        break;
+      }
+      const healthAnswers = {
+        area: areaItem.id,
+        areaName,
+        movements: (answers.movements as string[] | undefined) ?? [],
+        limitations: (answers.limitations as string[] | undefined) ?? [],
+        flags: shownFlags,
+        written: {
+          movement: writeIns.movement ?? '',
+          condition: conditionName,
+          health: writeIns.health ?? '',
+        },
+      };
+      if (!isFlagged && direction !== 'A') {
+        const given = readAnswers(healthAnswers);
+        if (direction === 'B') screen = <SessionThatChanges answers={given} />;
+        if (direction === 'C') screen = <TherapistBrief answers={given} />;
+        if (direction === 'D') screen = <ComfortZone answers={given} />;
+        if (direction === 'E') {
+          screen = <SayItBack answers={given} reason={reason} onEdit={goTo} />;
+          footer = (
+            <Footer
+              label="Yes, that’s right"
+              onContinue={() => next()}
+              secondary={{
+                label: 'Change my answers',
+                onClick: () => goTo('movements'),
+              }}
+            />
+          );
+        }
+        break;
+      }
+      if (!isFlagged) {
+        const changes = sessionChanges(healthAnswers);
+        title = changes.title;
+        description = changes.description;
+        content = (
+          <AdaptationList
+            heading="What changes for you"
+            items={changes.items}
+          />
+        );
+        break;
+      }
+      const changes = careChanges(healthAnswers);
+      title = changes.title;
       description =
-        'Your physical therapist will adapt your sessions to what you told us.';
-      break;
-    case 'clearance':
-      title =
-        'Has a doctor cleared you for a light to moderate exercise program?';
-      content = choiceWithFeedback(
-        'clearance',
-        QUESTION_OPTIONS.clearance,
-        (value) =>
-          value === 'yes'
-            ? {
-                body: 'Great, you’re ready to go!',
-              }
-            : value === 'no'
-              ? {
-                  head: 'No problem',
-                  body: 'A member of your care team will go over this with you on your onboarding call and decide the best next steps for your care.',
-                }
-              : null,
+        'It helps us keep you safe. We have one more question before we plan your sessions.';
+      content = (
+        <div className="flex flex-col gap-10">
+          <AdaptationList
+            heading="How we’ll plan around it"
+            items={changes.items}
+          />
+          <div className="flex flex-col gap-4">
+            <h2 className="text-title-medium-strong">
+              Has a doctor cleared you for a light to moderate exercise program?
+            </h2>
+            {choiceWithFeedback(
+              'clearance',
+              QUESTION_OPTIONS.clearance,
+              (value) =>
+                value === 'yes'
+                  ? { body: 'Great, you’re ready to go!' }
+                  : {
+                      head: 'No problem',
+                      body: 'A member of your care team will go over this with you on your onboarding call and decide the best next steps for your care.',
+                    },
+            )}
+          </div>
+        </div>
       );
       break;
+    }
     case 'loader1': {
       screen = (
         <AnalyzingScreen
