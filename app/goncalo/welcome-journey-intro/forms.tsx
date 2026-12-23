@@ -117,7 +117,7 @@ export function AccountSetup() {
         </div>
         <div className="flex flex-col gap-3">
           <span className="text-body-medium-strong">Phone number</span>
-          <div className="border-border-neutral-default bg-background-neutral-default text-body-large-default focus-within:ring-background-brand-default flex h-14 items-center gap-6 rounded-2xl border px-4 focus-within:ring-2">
+          <div className="border-border-neutral-default bg-background-neutral-default text-body-large-default focus-within:ring-background-brand-default flex h-16 items-center gap-6 rounded-2xl border px-4 focus-within:ring-2">
             <span className="text-body-medium-default flex items-center gap-2">
               <span aria-hidden>🇺🇸</span>+1
             </span>
@@ -184,7 +184,7 @@ export function Address() {
               value={country}
               onChange={(event) => setCountry(event.target.value)}
               autoComplete="country"
-              className={`text-body-medium-default border-border-neutral-default bg-background-neutral-default focus:ring-background-brand-default h-14 w-full cursor-pointer appearance-none rounded-2xl border px-3 pr-10 outline-none focus:ring-2 ${country ? 'text-foreground-neutral-default' : 'text-foreground-neutral-faded'}`}
+              className={`text-body-medium-default border-border-neutral-default bg-background-neutral-default focus:ring-background-brand-default h-16 w-full cursor-pointer appearance-none rounded-2xl border px-3 pr-10 outline-none focus:ring-2 ${country ? 'text-foreground-neutral-default' : 'text-foreground-neutral-faded'}`}
             >
               <option value="" disabled>
                 Choose
