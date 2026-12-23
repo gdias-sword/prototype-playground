@@ -13,9 +13,9 @@ const selectVariants = cva(
   {
     variants: {
       size: {
-        small: 'h-10',
-        medium: 'h-12',
-        large: 'h-14',
+        small: 'h-12',
+        medium: 'h-14',
+        large: 'h-16',
       },
     },
     defaultVariants: {

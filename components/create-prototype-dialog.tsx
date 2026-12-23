@@ -37,6 +37,7 @@ function CreatePrototypeForm({
   return (
     <form action={formAction} className="flex flex-col gap-5">
       <Input
+        size="small"
         label="Title"
         id="title"
         name="title"

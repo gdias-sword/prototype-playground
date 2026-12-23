@@ -76,6 +76,7 @@ export function Gallery({ prototypes, author }: GalleryProps) {
         </div>
         <div className="w-full lg:max-w-sm">
           <Input
+            size="small"
             icon={<Search aria-hidden />}
             aria-label="Search prototypes"
             placeholder="Search prototypes..."

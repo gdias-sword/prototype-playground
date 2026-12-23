@@ -131,7 +131,7 @@ export default function DataTableLoading() {
 
       <div className="mx-auto flex w-full max-w-288 flex-col gap-6">
         <Input
-          size="large"
+          size="medium"
           icon={<Search strokeWidth={1.5} />}
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
