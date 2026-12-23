@@ -305,6 +305,7 @@ const JUMP_GROUPS: [string, [string, string][]][] = [
       ['plannedSurgery', 'Which surgery (planned)'],
       ['plannedWhen', 'When is the surgery (planned)'],
       ['tried', 'What have you tried?'],
+      ['triedInfo', 'What you tried: reassurance'],
     ],
   ],
   [
