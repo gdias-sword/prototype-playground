@@ -8,7 +8,7 @@ import { Container, ProgressBar, SubHeader } from './shell';
 function Checkbox({ children }: { children: ReactNode }) {
   const [isChecked, setIsChecked] = useState(false);
   return (
-    <label className="text-body-medium-default flex cursor-pointer items-start gap-4">
+    <label className="text-body-medium-subtle flex cursor-pointer items-start gap-4">
       <span
         className={`flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${isChecked ? 'border-border-brand-default bg-background-brand-default' : 'border-border-neutral-default bg-background-neutral-default'}`}
       >
@@ -117,14 +117,14 @@ export function AccountSetup() {
         </div>
         <div className="flex flex-col gap-3">
           <span className="text-body-medium-strong">Phone number</span>
-          <div className="border-border-neutral-default bg-background-neutral-default text-body-large-default focus-within:ring-background-brand-default flex h-16 items-center gap-6 rounded-2xl border px-4 focus-within:ring-2">
-            <span className="text-body-medium-default flex items-center gap-2">
+          <div className="border-border-neutral-default bg-background-neutral-default text-body-large-subtle focus-within:ring-background-brand-default flex h-16 items-center gap-6 rounded-2xl border px-4 focus-within:ring-2">
+            <span className="text-body-medium-subtle flex items-center gap-2">
               <span aria-hidden>🇺🇸</span>+1
             </span>
             <input
               type="tel"
               placeholder="Phone number"
-              className="text-body-medium-default placeholder:text-foreground-neutral-default min-w-0 flex-1 bg-transparent outline-none"
+              className="text-body-medium-subtle placeholder:text-foreground-neutral-default min-w-0 flex-1 bg-transparent outline-none"
             />
           </div>
         </div>
@@ -184,7 +184,7 @@ export function Address() {
               value={country}
               onChange={(event) => setCountry(event.target.value)}
               autoComplete="country"
-              className={`text-body-medium-default border-border-neutral-default bg-background-neutral-default focus:ring-background-brand-default h-16 w-full cursor-pointer appearance-none rounded-2xl border px-3 pr-10 outline-none focus:ring-2 ${country ? 'text-foreground-neutral-default' : 'text-foreground-neutral-faded'}`}
+              className={`text-body-medium-subtle border-border-neutral-default bg-background-neutral-default focus:ring-background-brand-default h-16 w-full cursor-pointer appearance-none rounded-2xl border px-3 pr-10 outline-none focus:ring-2 ${country ? 'text-foreground-neutral-default' : 'text-foreground-neutral-faded'}`}
             >
               <option value="" disabled>
                 Choose

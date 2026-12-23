@@ -6,7 +6,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps, ReactNode } from 'react';
 
 const textareaVariants = cva(
-  'border-border-neutral-default bg-background-neutral-default text-body-medium-default text-foreground-neutral-default placeholder:text-foreground-neutral-faded focus-visible:ring-background-brand-default block w-full resize-y rounded-2xl border px-4 focus-visible:ring-2 focus-visible:outline-none',
+  'border-border-neutral-default bg-background-neutral-default text-body-medium-subtle text-foreground-neutral-default placeholder:text-foreground-neutral-faded focus-visible:ring-background-brand-default block w-full resize-y rounded-2xl border px-4 focus-visible:ring-2 focus-visible:outline-none',
   {
     variants: {
       size: {
