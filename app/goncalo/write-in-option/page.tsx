@@ -3,10 +3,9 @@
 import { VariantSidebar } from '@/components/variant-sidebar';
 import { MovementsQuestion, SurgeryQuestion } from './questions';
 
-// Variants: how a typed answer is submitted.
-// A — single select, the footer's Continue submits every answer
-// B — single select, no footer: options advance on tap, a button inside the field sends typed text
-// C — multi-select, typed text is one more checked answer and Continue submits them all
+// Variants: the same write-in option in both kinds of question.
+// A — single select, the chosen direction
+// B — multi-select, typed text is one more checked answer
 export default function WriteInOptionPrototype() {
   return (
     <VariantSidebar
@@ -15,20 +14,18 @@ export default function WriteInOptionPrototype() {
       groups={[
         {
           param: 'variant',
-          title: 'Submitting the answer',
+          title: 'Question type',
           options: [
-            { id: 'A', label: 'A · Single select, Continue' },
-            { id: 'B', label: 'B · Single select, send in field' },
-            { id: 'C', label: 'C · Multi-select' },
+            { id: 'A', label: 'A · Single select' },
+            { id: 'B', label: 'B · Multi-select' },
           ],
         },
       ]}
     >
       {({ variant }) => (
         <>
-          {variant === 'A' && <SurgeryQuestion key="A" submit="footer" />}
-          {variant === 'B' && <SurgeryQuestion key="B" submit="field" />}
-          {variant === 'C' && <MovementsQuestion />}
+          {variant === 'A' && <SurgeryQuestion />}
+          {variant === 'B' && <MovementsQuestion />}
         </>
       )}
     </VariantSidebar>

@@ -1,5 +1,6 @@
 'use client';
 
+import { RadioGroup } from '@/design/components/radio-group';
 import {
   Container,
   Footer,
@@ -9,7 +10,7 @@ import {
 } from '@/design/blueprints/enrollment/shell';
 import { MotionConfig } from 'motion/react';
 import { useState, type ReactNode } from 'react';
-import { Option, WriteInOption } from './options';
+import { CheckboxOption, RadioOption, WriteInOption } from './options';
 
 const SURGERIES = [
   'Discectomy or microdiscectomy',
@@ -99,21 +100,25 @@ function FollowUp({ title, options, onPrevious }: FollowUpProps) {
         <Footer delay={0.6} onPrevious={onPrevious} onContinue={() => {}} />
       }
     >
-      <div role="radiogroup" aria-label={title} className="grid gap-4">
+      <RadioGroup
+        aria-label={title}
+        value={value}
+        onValueChange={(next) => setValue(next as string)}
+        className="gap-4"
+      >
         {options.map((option) => (
-          <Option
+          <RadioOption
             key={option}
             label={option}
             isSelected={option === value}
-            onSelect={() => setValue(option)}
           />
         ))}
-      </div>
+      </RadioGroup>
     </Screen>
   );
 }
 
-export function SurgeryQuestion({ submit }: { submit: 'footer' | 'field' }) {
+export function SurgeryQuestion() {
   const [isDone, setIsDone] = useState(false);
   const [isReminding, setIsReminding] = useState(false);
   const [preset, setPreset] = useState('');
@@ -130,7 +135,6 @@ export function SurgeryQuestion({ submit }: { submit: 'footer' | 'field' }) {
   function handlePreset(option: string) {
     setPreset(option);
     setIsWritten(false);
-    if (submit === 'field') setTimeout(() => setIsDone(true), 250);
   }
 
   if (isDone) {
@@ -144,11 +148,10 @@ export function SurgeryQuestion({ submit }: { submit: 'footer' | 'field' }) {
   }
 
   const renderPreset = (option: string) => (
-    <Option
+    <RadioOption
       key={option}
       label={option}
       isSelected={!isWritten && option === preset}
-      onSelect={() => handlePreset(option)}
     />
   );
 
@@ -157,37 +160,38 @@ export function SurgeryQuestion({ submit }: { submit: 'footer' | 'field' }) {
       step={1}
       title={title}
       footer={
-        submit === 'footer' && (
-          <Footer
-            delay={0.6}
-            note={
-              <Reminder>
-                {isReminding &&
-                  !answer &&
-                  (isWritten
-                    ? 'Type the name of your surgery to continue'
-                    : 'Choose an option to continue')}
-              </Reminder>
-            }
-            onContinue={handleContinue}
-          />
-        )
+        <Footer
+          delay={0.6}
+          note={
+            <Reminder>
+              {isReminding &&
+                !answer &&
+                (isWritten
+                  ? 'Type the name of your surgery to continue'
+                  : 'Choose an option to continue')}
+            </Reminder>
+          }
+          onContinue={handleContinue}
+        />
       }
     >
-      <div role="radiogroup" aria-label={title} className="grid gap-4">
+      <RadioGroup
+        aria-label={title}
+        value={isWritten ? '' : preset}
+        onValueChange={(next) => handlePreset(next as string)}
+        className="gap-4"
+      >
         {SURGERIES.map(renderPreset)}
         <WriteInOption
           label="Something else"
-          prompt="Type the name of your surgery"
           text={text}
           isSelected={isWritten}
-          action={submit === 'field' ? 'send' : undefined}
           onTextChange={setText}
           onSelectedChange={setIsWritten}
           onSubmit={handleContinue}
         />
         {renderPreset(SURGERY_UNSURE)}
-      </div>
+      </RadioGroup>
     </Screen>
   );
 }
@@ -265,26 +269,23 @@ export function MovementsQuestion() {
     >
       <div role="group" aria-label={title} className="grid gap-4">
         {MOVEMENTS.map((option) => (
-          <Option
+          <CheckboxOption
             key={option}
             label={option}
-            isMulti
             isSelected={presets.includes(option)}
             onSelect={() => handleToggle(option)}
           />
         ))}
         <WriteInOption
           label="Something else"
-          prompt="Which movement?"
           text={text}
           isSelected={isWritten}
-          action="check"
+          hasCheckbox
           onTextChange={handleTextChange}
           onSelectedChange={handleWrittenChange}
         />
-        <Option
+        <CheckboxOption
           label={MOVEMENTS_NONE}
-          isMulti
           isSelected={presets.includes(MOVEMENTS_NONE)}
           onSelect={handleNone}
         />
